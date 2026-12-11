@@ -126,6 +126,8 @@ $('captureBtn').onclick = () => {
 
 $('analyzeBtn').onclick = async () => {
   if (!selectedFile || isAnalyzing) return;
+  stopScanReading();
+  spokenScan = null;
   isAnalyzing = true;
   const button = $('analyzeBtn');
   button.disabled = true;
@@ -228,6 +230,8 @@ function renderFertilizerGuide(crop, status) {
 }
 
 function displayResult(data) {
+  stopScanReading();
+  spokenScan = data;
   $('resultDisease').textContent = data.disease;
   const status = data.health_status || 'Uncertain';
   const statusBadge = $('healthStatus');
@@ -420,3 +424,41 @@ function escapeHtml(value) {
 updateDashboard();
 
 $('homeMic').addEventListener('click',()=> $('voiceNav').click());
+
+let spokenScan = null;
+let scanUtterance = null;
+const scanVoiceCopy = {
+ en:{intro:'Plant screening result.',crop:'Crop:',disease:'Possible disease:',status:'Health status:',advice:'Suggested next steps:',fert:'Fertilizer guidance:',reading:'Reading your result…',unavailable:'Voice playback is unavailable in this browser.',error:'Could not play the result. Check your browser voice settings.',healthy:'Healthy',attention:'Needs attention',uncertain:'Uncertain'},
+ hi:{intro:'पौधे की जाँच का परिणाम।',crop:'फसल:',disease:'संभावित रोग:',status:'स्वास्थ्य स्थिति:',advice:'अगले कदम:',fert:'खाद की सलाह:',reading:'परिणाम पढ़ रहा हूँ…',unavailable:'इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।',error:'आवाज़ नहीं चल सकी। ब्राउज़र की सेटिंग जाँचें।',healthy:'स्वस्थ',attention:'ध्यान देने की ज़रूरत',uncertain:'अनिश्चित'},
+ mr:{intro:'पिकाच्या तपासणीचा निकाल.',crop:'पीक:',disease:'संभाव्य रोग:',status:'आरोग्य स्थिती:',advice:'पुढील उपाय:',fert:'खताचा सल्ला:',reading:'निकाल वाचत आहे…',unavailable:'या ब्राउझरमध्ये आवाज उपलब्ध नाही.',error:'आवाज सुरू झाला नाही. ब्राउझर सेटिंग तपासा.',healthy:'निरोगी',attention:'लक्ष देणे आवश्यक',uncertain:'अनिश्चित'}
+};
+function stopScanReading(){
+  if(scanUtterance){scanUtterance=null;if('speechSynthesis' in window)speechSynthesis.cancel();}
+  $('readScan').disabled=false;
+  $('stopScanVoice').disabled=true;
+  $('scanVoiceStatus').textContent='';
+}
+$('stopScanVoice').onclick=stopScanReading;
+$('readScan').onclick=()=>{
+  if(!spokenScan || $('resultContent').hidden)return;
+  const lang=window.leafcareLanguage?.()||'en';
+  const t=scanVoiceCopy[lang]||scanVoiceCopy.en;
+  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('scanVoiceStatus').textContent=t.unavailable;return;}
+  stopScanReading();
+  speechSynthesis.cancel();
+  renderFertilizerGuide(spokenScan.crop,spokenScan.health_status);
+  const status=spokenScan.health_status==='Healthy'?t.healthy:spokenScan.health_status==='Needs attention'?t.attention:t.uncertain;
+  const message=[t.intro,t.crop+' '+spokenScan.crop,t.disease+' '+spokenScan.disease,t.status+' '+status,t.advice+' '+$('adviceText').textContent,t.fert+' '+$('fertilizerRecommendation').textContent,$('fertilizerCaution').textContent].join('. ');
+  const u=new SpeechSynthesisUtterance(message);
+  u.lang={en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[lang]||'en-IN';
+  u.rate=.9;
+  const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()===u.lang.toLowerCase());
+  if(voice)u.voice=voice;
+  scanUtterance=u;
+  $('readScan').disabled=true;$('stopScanVoice').disabled=false;$('scanVoiceStatus').textContent=t.reading;
+  u.onend=()=>{if(scanUtterance===u)stopScanReading();};
+  u.onerror=()=>{if(scanUtterance===u){stopScanReading();$('scanVoiceStatus').textContent=t.error;}};
+  try{speechSynthesis.speak(u);}catch(e){stopScanReading();$('scanVoiceStatus').textContent=t.error;}
+};
+document.addEventListener('leafcare:languagechange',stopScanReading);
+$('voiceNav').addEventListener('click',stopScanReading,true);

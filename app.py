@@ -696,7 +696,12 @@ def create_app(test_config=None):
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/chat/completions",
                 data=json.dumps(params).encode(),
-                headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+                headers={
+                    "Authorization": "Bearer " + key,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "LeafCareAI/1.0 (compatible; Groq-API-client; +https://leaf-care-ai-idwq.onrender.com)",
+                },
                 method="POST",
             )
             try:
@@ -713,6 +718,9 @@ def create_app(test_config=None):
                 # Groq returns structured codes. Log ONLY an allowlisted code, not
                 # the provider message/body, request headers or credentials.
                 provider_code = "unknown"
+                # Recognize Cloudflare HTML blocks without logging response bodies.
+                response_type = (exc.headers.get("Content-Type") or "").lower()
+                cf_mitigated = (exc.headers.get("cf-mitigated") or "").lower()
                 try:
                     response_error = json.loads(exc.read(4096)).get("error", {})
                     candidate_code = response_error.get("code") if isinstance(response_error, dict) else None
@@ -727,6 +735,8 @@ def create_app(test_config=None):
                         provider_code = candidate_code
                 except (ValueError, UnicodeDecodeError, OSError, AttributeError):
                     pass
+                if exc.code == 403 and ("text/html" in response_type or cf_mitigated == "challenge"):
+                    provider_code = "edge_security_block"
                 app.logger.warning(
                     "Assistant provider HTTP %s, code %s, model %s",
                     exc.code, provider_code, model,
@@ -738,6 +748,7 @@ def create_app(test_config=None):
                         "model_permission_blocked_project": "assistant_model_blocked_project",
                         "model_permission_blocked_org": "assistant_model_blocked_org",
                         "model_terms_required": "assistant_model_terms",
+                        "edge_security_block": "assistant_edge_blocked",
                     }.get(provider_code, "assistant_provider_forbidden")
                     # Both models could be independently blocked. Keep the
                     # explicit error code when a later fallback also fails.

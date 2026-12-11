@@ -138,6 +138,7 @@ $('analyzeBtn').onclick = async () => {
   const formData = new FormData();
   formData.append('image', selectedFile);
   formData.append('crop', $('crop').value);
+  formData.append('language', window.leafcareLanguage ? window.leafcareLanguage() : 'en');
 
   try {
     const response = await fetch('/api/analyze', {
@@ -272,7 +273,14 @@ $('voiceNav').onclick = () => {
     toast('Voice assistant is not supported in this browser.');
     return;
   }
-  const message = new SpeechSynthesisUtterance(`Welcome to LeafCare AI, ${document.querySelector('.profile-copy b').textContent}. Upload a clear photo of a plant leaf, choose the crop, and select analyze leaf. AI screening results should be confirmed by an agriculture expert.`);
+  const language = window.leafcareLanguage ? window.leafcareLanguage() : 'en';
+  const messages = {
+    en: `Welcome to LeafCare AI, ${document.querySelector('.profile-copy b').textContent}. Upload a clear photo of a plant leaf, choose the crop, and select analyze leaf. AI screening results should be confirmed by an agriculture expert.`,
+    hi: `LeafCare AI में आपका स्वागत है। पौधे की पत्ती की साफ़ फोटो अपलोड करें, फसल चुनें और जाँच करें। AI के परिणाम की पुष्टि कृषि विशेषज्ञ से करवाएँ।`,
+    mr: `LeafCare AI मध्ये तुमचे स्वागत आहे. पानाचा स्पष्ट फोटो अपलोड करा, पीक निवडा आणि तपासणी करा. AI निष्कर्षांची खात्री कृषी तज्ज्ञांकडून करून घ्या.`
+  };
+  const message = new SpeechSynthesisUtterance(messages[language] || messages.en);
+  message.lang = language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-IN';
   message.rate = 0.95;
   speechSynthesis.speak(message);
   toast('Voice assistant is speaking.');

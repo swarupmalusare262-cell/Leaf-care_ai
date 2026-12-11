@@ -7,10 +7,11 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='cinematic-40') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
+<div class="farm-atmosphere" id="farmAtmosphere" aria-hidden="true"></div>
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✿</div><div>LeafCare<span>AI</span><small>SMART FARMING · INDIA</small></div></div>
   <div class="nav-label">YOUR FARM</div>
@@ -52,7 +53,7 @@
     </div>
     <div class="hero">
       <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
-      <div class="hero-art farm-landscape" aria-hidden="true"></div>
+      <div class="hero-art farm-landscape" aria-hidden="true"><div class="farm-hud" aria-hidden="true"><div class="farm-hud-grid"></div><svg class="farm-hud-leaf" viewBox="0 0 180 225" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="farmLeafGradient" x1="32" y1="25" x2="157" y2="201" gradientUnits="userSpaceOnUse"><stop stop-color="#b4ed88"/><stop offset=".44" stop-color="#31ab7b"/><stop offset="1" stop-color="#075b4b"/></linearGradient></defs><path d="M76 191C14 167 5 74 158 17c15 79-22 163-82 174Z" fill="url(#farmLeafGradient)" stroke="#aef8c3" stroke-width="2"/><path d="M54 212C81 145 117 83 153 29M79 158l-40-54m61 16 36-15m-20-21 21-16M62 185l-17-21" stroke="#d3ffd4" stroke-opacity=".73" stroke-width="3" stroke-linecap="round"/></svg><span class="farm-scan-line"></span><div class="farm-hud-label">LEAFCARE // SCANNING</div></div><div class="farm-signal"><span></span><span></span><span></span><span></span><span></span></div></div>
     </div>
     <div class="farmer-quote" aria-label="A fun thought for farmers">
       <div class="farmer-quote-mark">“</div>
@@ -132,7 +133,7 @@
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='language.js') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='assistant-clean-speech-39') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='assistant-cinematic-40') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 </body>
 </html>

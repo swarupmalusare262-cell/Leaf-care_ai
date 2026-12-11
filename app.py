@@ -13,7 +13,7 @@ import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for, send_from_directory
 from flask_login import current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import CSRFError
 from gradio_client import Client, handle_file
@@ -424,6 +424,17 @@ def create_app(test_config=None):
     @app.errorhandler(413)
     def too_large(_error):
         return jsonify(error="Image is too large. Please upload an image under 8 MB."), 413
+
+    @app.get("/sw.js")
+    def pwa_service_worker():
+        # Root-level route lets the worker control both /login and /dashboard.
+        # The worker caches only public install assets, never account pages.
+        response = send_from_directory(
+            app.static_folder, "sw.js", mimetype="application/javascript"
+        )
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @app.get("/")
     def home():

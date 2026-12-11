@@ -619,3 +619,60 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
  repeating-linear-gradient(164deg,#15776c 0 4px,#0a4949 5px 22px,#136556 23px 26px),
  linear-gradient(170deg,#07303e,#0b5b59)!important;
 }
+
+
+/* PWA install button and responsive touch navigation. */
+[data-install-app][hidden]{display:none!important}
+.install-app-button,.cinematic-auth .auth-install-button{
+ background:linear-gradient(110deg,#b77d2e,#e8be70)!important;
+ color:#1d292c!important;border:1px solid #ffdfa2!important;
+ box-shadow:0 0 13px #e8ba6a4e!important;
+ border-radius:10px!important;cursor:pointer;
+ font:800 12px 'DM Sans',sans-serif;
+ padding:11px 16px;min-height:42px;white-space:nowrap;
+ transition:transform .2s,box-shadow .2s;
+}
+.install-app-button:hover,.cinematic-auth .auth-install-button:hover{transform:translateY(-2px);box-shadow:0 0 22px #fac77d80!important}
+.cinematic-auth .auth-install-button{width:max-content;max-width:100%;margin:0 0 20px auto;display:block}
+.mobile-app-nav{display:none}
+.pwa-install-dialog{
+ max-width:min(90vw,440px);border-radius:18px;border:1px solid #52cfc4;
+ background:linear-gradient(150deg,#0d3040,#071f2b);color:#eafffb;
+ padding:24px;box-shadow:0 15px 70px #0009;
+}
+.pwa-install-dialog::backdrop{background:#001620ae;backdrop-filter:blur(5px)}
+.pwa-install-dialog h2{font:800 20px Manrope,sans-serif;color:#a2ffe5;margin:0 0 15px}
+.pwa-install-dialog p{line-height:1.7;font-size:14px;color:#d7f5ef}
+.pwa-close-instructions{
+ background:#bc8b42!important;color:#192b2d!important;
+ border:1px solid #f1d08a;border-radius:9px;padding:11px 22px;cursor:pointer;
+ font-weight:800;
+}
+@media(max-width:760px){
+  .farm-workspace .main{padding-bottom:calc(89px + env(safe-area-inset-bottom))!important}
+  .farm-workspace .sidebar{display:none}
+  .mobile-app-nav{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:8px max(9px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+    gap:3px;border-top:1px solid #3f8b94;
+    background:linear-gradient(110deg,#061b29f8,#0d3440f8)!important;
+    box-shadow:0 -8px 28px #00151c88;backdrop-filter:blur(14px);
+  }
+  .mobile-app-nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    border:1px solid transparent;border-radius:12px;min-height:56px;padding:5px 2px;
+    background:transparent!important;color:#c9e8e6!important;
+    font:650 10px 'DM Sans',sans-serif;cursor:pointer;
+    min-width:0;
+  }
+  .mobile-app-nav button span{font:700 22px/1 Manrope,sans-serif}
+  .mobile-app-nav button small{font-size:10px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .mobile-app-nav button.active{border-color:#4bdfd0!important;background:#125260!important;color:#eeffff!important;box-shadow:0 0 14px #3adfca36}
+  .mobile-app-nav button:focus-visible{outline:2px solid #ffd68d;outline-offset:2px}
+  .farm-workspace .home-actions{flex-wrap:wrap;gap:8px}
+  .farm-workspace .install-app-button{font-size:11px}
+  .cinematic-auth .auth-install-button{margin:3px 0 14px auto}
+}
+@media(max-width:380px){.mobile-app-nav button small{font-size:9px}.mobile-app-nav{gap:0;padding-left:4px;padding-right:4px}}
+@media(prefers-reduced-motion:reduce){.install-app-button,.cinematic-auth .auth-install-button{transition:none!important;transform:none!important}}

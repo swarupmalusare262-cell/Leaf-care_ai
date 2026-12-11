@@ -17,6 +17,37 @@ get general next-step guidance.
 - General, conservative next-step guidance and browser text-to-speech
 - Render-ready Gunicorn configuration and SQLite persistent-disk support
 
+
+## Install LeafCare AI as a mobile app (PWA)
+
+LeafCare AI is an installable **Progressive Web App** for Android and iPhone.
+It uses the same hosted Flask backend, login, live plant screening, voice AI,
+and weather dashboard as the website. It is **not** a standalone Android APK
+or a Play Store/App Store binary.
+
+- **Android (Chrome):** Open `https://leaf-care-ai-idwq.onrender.com/login`,
+  then tap **Install app** on the page (if the browser offers a native prompt).
+  Otherwise use Chrome's **⋮ → Install app** or **Add to Home screen** menu.
+- **iPhone (Safari):** Open the site, tap **Share → Add to Home Screen → Add**.
+  The in-page Install app button also explains these manual steps.
+- **Desktop (Chrome/Edge):** Open the site, click the browser's install icon
+  or the in-page **Install app** button.
+
+After installation, LeafCare opens in its own app-style window with a home-screen
+icon. On small screens it has bottom tabs for Home, Scan, Weather, History, and
+the Assistant. The interface supports English, Hindi, and Marathi.
+
+**Internet connection:** Live scanning, AI assistant answers, weather, account
+login, and scan history all require the internet. When offline, the service
+worker can show only a lightweight offline/retry page. For privacy, it does
+**not** save private history, API responses, account HTML, or uploaded images
+for offline access.
+
+**Assets and security:** The root-scope service worker is served at `/sw.js`,
+the web manifest is `/static/manifest.webmanifest`, and both 192px and
+512px PNG icons are in `/static/icons/`. The PWA requires HTTPS outside
+localhost (Render already serves the production domain over HTTPS).
+
 ## Windows setup
 
 Use Python 3.10 or later. In PowerShell, from the project directory:

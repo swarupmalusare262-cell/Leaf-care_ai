@@ -4,10 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#07353d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LeafCare AI">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest', v='1') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <title>{{ "Create account" if mode == "register" else "Log in" }} | LeafCare AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='auth-no-photo-42') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='auth-pwa-v1') }}">
 </head>
 <body class="auth-page cinematic-auth">
   <div class="auth-atmosphere" id="authAtmosphere" aria-hidden="true"></div>
@@ -37,6 +44,7 @@
             <button type="button" data-language-choice="mr">मराठी</button>
           </div>
         </div>
+        <button class="auth-install-button" type="button" data-install-app hidden>↓ Install app</button>
         <div class="auth-card-heading">
           <div class="auth-mobile-brand">✿ LeafCare AI</div>
           <span class="eyebrow">{{ "FARMER ACCOUNT" if mode == "register" else "NAMASTE, FARMER" }}</span>
@@ -110,5 +118,6 @@
   <script src="{{ url_for('static', filename='language.js') }}"></script>
   <script src="{{ url_for('static', filename='auth.js') }}"></script>
   <script src="{{ url_for('static', filename='auth-effects.js', v='1') }}"></script>
+  <script src="{{ url_for('static', filename='pwa.js', v='1') }}"></script>
 </body>
 </html>

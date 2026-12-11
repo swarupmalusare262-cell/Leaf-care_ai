@@ -1,0 +1,46 @@
+{
+  "id": "/login",
+  "name": "LeafCare AI – Smart Farming",
+  "short_name": "LeafCare AI",
+  "description": "Plant health screening, farming guidance, voice assistant and weather forecasts.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#061723",
+  "theme_color": "#07353d",
+  "lang": "en",
+  "dir": "auto",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "LeafCare dashboard",
+      "short_name": "Dashboard",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -97,6 +97,16 @@
           <span id="healthStatus" class="health-status"></span>
           <h2 id="resultDisease">—</h2>
           <div class="advice-box"><b>Suggested next steps</b><p id="adviceText"></p></div>
+          <section class="fertilizer-card" id="fertilizerCard" aria-live="polite">
+            <div class="fertilizer-heading"><span>🌿</span><div><b id="fertilizerTitle">Fertilizer &amp; nutrient guide</b><small id="fertilizerSubtitle">General crop guidance — not a confirmed deficiency diagnosis</small></div></div>
+            <p id="fertilizerRecommendation"></p>
+            <div class="nutrient-grid">
+              <div><b>N</b><span id="nutrientN"></span></div>
+              <div><b>P</b><span id="nutrientP"></span></div>
+              <div><b>K</b><span id="nutrientK"></span></div>
+            </div>
+            <p class="fertilizer-caution" id="fertilizerCaution"></p>
+          </section>
           <div class="advice-box"><b>Other likely predictions (up to 3)</b><div id="topPredictions" class="top-predictions"><span>Not provided by the model</span></div></div>
           <button class="secondary result-print" id="printResult" type="button">🖨 Print result</button>
         </div>

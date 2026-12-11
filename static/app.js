@@ -20,7 +20,7 @@ function showPage(id) {
   document.querySelectorAll('.nav[data-target]').forEach(nav => {
     nav.classList.toggle('active', nav.dataset.target === id);
   });
-  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : 'Scan history';
+  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
   window.scrollTo(0, 0);
   if (id === 'history') renderHistory();
 }

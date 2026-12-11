@@ -710,9 +710,39 @@ def create_app(test_config=None):
                     continue
                 return jsonify(reply=reply.strip()[:3000])
             except urllib.error.HTTPError as exc:
-                app.logger.warning("Assistant provider HTTP %s for model %s", exc.code, model)
+                # Groq returns structured codes. Log ONLY an allowlisted code, not
+                # the provider message/body, request headers or credentials.
+                provider_code = "unknown"
+                try:
+                    response_error = json.loads(exc.read(4096)).get("error", {})
+                    candidate_code = response_error.get("code") if isinstance(response_error, dict) else None
+                    allowed_codes = {
+                        "model_permission_blocked_project",
+                        "model_permission_blocked_org",
+                        "model_terms_required",
+                        "model_not_found",
+                        "model_decommissioned",
+                    }
+                    if isinstance(candidate_code, str) and candidate_code in allowed_codes:
+                        provider_code = candidate_code
+                except (ValueError, UnicodeDecodeError, OSError, AttributeError):
+                    pass
+                app.logger.warning(
+                    "Assistant provider HTTP %s, code %s, model %s",
+                    exc.code, provider_code, model,
+                )
                 if exc.code == 401:
                     return jsonify(error="assistant_invalid_key"), 503
+                if exc.code == 403:
+                    failure = {
+                        "model_permission_blocked_project": "assistant_model_blocked_project",
+                        "model_permission_blocked_org": "assistant_model_blocked_org",
+                        "model_terms_required": "assistant_model_terms",
+                    }.get(provider_code, "assistant_provider_forbidden")
+                    # Both models could be independently blocked. Keep the
+                    # explicit error code when a later fallback also fails.
+                    if provider_code in {"model_permission_blocked_project", "model_permission_blocked_org", "model_terms_required"}:
+                        return jsonify(error=failure), 503
                 if exc.code == 429:
                     failure = "assistant_rate_limited"
             except Exception as exc:

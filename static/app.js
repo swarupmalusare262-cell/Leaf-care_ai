@@ -1,3 +1,9 @@
+function indianSpeechVoice(locale){
+  const target=locale.toLowerCase();
+  const voices=window.speechSynthesis?.getVoices()||[];
+  const exact=voices.filter(v=>v.lang.toLowerCase().replace(/_/g,'-')===target);
+  return exact.find(v=>/google|natural|neural|online/i.test(v.name))||exact[0]||null;
+}
 const $ = id => document.getElementById(id);
 let selectedFile = null;
 let stream = null;
@@ -399,10 +405,9 @@ $('voiceNav').onclick = () => {
   const voiceNotice={en:'Matching voice unavailable. You can still read the answer.',hi:'हिंदी आवाज़ उपलब्ध नहीं है। उत्तर पढ़ सकते हैं।',mr:'मराठी आवाज उपलब्ध नाही. उत्तर वाचू शकता.'}[lang];
   function speak(message){
     if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){state.textContent=voiceNotice;return;}
-    const voices=speechSynthesis.getVoices();
-    const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().split('-')[0]===lang);
-    if(!voice && lang!=='en'){state.textContent=voiceNotice;return;}
-    const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.88;if(voice)u.voice=voice;
+    const voice=indianSpeechVoice(locale);
+    if(!voice){state.textContent=lang==='en'?'Indian English voice is not available on this device. Please enable an English (India) voice.':voiceNotice;phase('idle');return;}
+    const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.95;u.pitch=1;u.voice=voice;
     activeSpeech=u;phase('speaking');state.textContent=copy[3];u.onend=()=>{if(activeSpeech!==u)return;activeSpeech=null;phase('idle');state.textContent=t[14];resume();};u.onerror=()=>{if(activeSpeech!==u)return;activeSpeech=null;phase('idle');if(d.open)state.textContent=voiceNotice;};
     try{speechSynthesis.speak(u);}catch(e){state.textContent=voiceNotice;}
   }
@@ -495,8 +500,9 @@ $('readScan').onclick=()=>{
   const u=new SpeechSynthesisUtterance(message);
   u.lang={en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[lang]||'en-IN';
   u.rate=.9;
-  const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()===u.lang.toLowerCase());
-  if(voice)u.voice=voice;
+  const voice=indianSpeechVoice(u.lang);
+  if(!voice){$('scanVoiceStatus').textContent=({en:'Indian English voice is unavailable on this device.',hi:'भारतीय हिंदी आवाज़ इस डिवाइस पर उपलब्ध नहीं है।',mr:'भारतीय मराठी आवाज या उपकरणावर उपलब्ध नाही.'})[lang];return;}
+  u.voice=voice;u.rate=.95;u.pitch=1;
   scanUtterance=u;
   $('readScan').disabled=true;$('stopScanVoice').disabled=false;$('scanVoiceStatus').textContent=t.reading;
   u.onend=()=>{if(scanUtterance===u)stopScanReading();};

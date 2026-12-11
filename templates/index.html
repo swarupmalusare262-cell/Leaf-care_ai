@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#07353d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LeafCare AI">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest', v='1') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -49,7 +57,7 @@
   <section id="dashboard" class="page active-page">
     <div class="welcome">
       <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
-      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
+      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero">
       <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
@@ -130,10 +138,18 @@
   <section id="weather" class="page"><div class="page-heading"><h1 data-weather-text="title">Farm weather</h1><p data-weather-text="intro">Search your town for local forecasts and field guidance.</p></div><div class="panel weather-panel"><button type="button" class="secondary" onclick="showPage('dashboard')" data-weather-text="back">Back to overview</button><form id="weatherSearch"><label for="weatherTown" data-weather-text="town">Village or town</label><div class="weather-search-row"><input id="weatherTown" required minlength="2" maxlength="100" autocomplete="off"><button class="primary" data-weather-text="search">Search</button></div></form><div id="weatherPlaces"></div><p id="weatherStatus" role="status" aria-live="polite"></p><div id="weatherResult" hidden><h2 id="weatherLocation"></h2><p id="weatherTime"></p><div id="weatherMetrics" class="weather-grid"></div><h3 data-weather-text="forecast">7-day forecast</h3><div id="weatherDays" class="weather-days"></div><h3 data-weather-text="guidance">Field guidance</h3><div id="weatherAdvice"></div><p data-weather-text="caution">General weather guidance, not a crop-specific prescription or official warning. Check local conditions and official alerts.</p><button type="button" id="weatherRefresh" class="secondary" data-weather-text="refresh">Refresh forecast</button></div><p><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data: Open-Meteo</a></p></div></section>
   <footer>LeafCare AI · Plant health screening <span>Private farmer workspace</span></footer>
 </main>
+<nav class="mobile-app-nav" aria-label="App navigation">
+  <button type="button" class="active" data-mobile-target="dashboard" aria-current="page" aria-label="Home"><span aria-hidden="true">⌂</span><small data-app-nav-label="home">Home</small></button>
+  <button type="button" data-mobile-target="scanner" aria-label="Scan"><span aria-hidden="true">◈</span><small data-app-nav-label="scanner">Scan</small></button>
+  <button type="button" data-mobile-target="weather" aria-label="Weather"><span aria-hidden="true">☀</span><small data-app-nav-label="weather">Weather</small></button>
+  <button type="button" data-mobile-target="history" aria-label="History"><span aria-hidden="true">▤</span><small data-app-nav-label="history">History</small></button>
+  <button type="button" id="mobileVoiceNav" aria-label="Assistant"><span aria-hidden="true">♩</span><small data-app-nav-label="voice">Assistant</small></button>
+</nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='language.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js', v='assistant-cinematic-40') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
+<script src="{{ url_for('static', filename='pwa.js', v='1') }}"></script>
 </body>
 </html>

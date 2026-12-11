@@ -591,3 +591,36 @@ document.addEventListener('click',event=>{
  }
  document.body.appendChild(fx);setTimeout(()=>fx.remove(),1100);
 },true);
+
+
+/* Gentle ambient leaf drift. Separate from click-triggered leaf rain. */
+(function setupFarmAtmosphere(){
+ const layer=document.getElementById('farmAtmosphere');
+ if(!layer || !window.matchMedia)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const picture='<svg viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 47C-4 32 0 13 35 3c9 27-1 41-16 44Z" fill="#4cc79c" stroke="#aeedc3" stroke-width="1"/><path d="M11 50 30 10M19 35 8 23M24 25 34 18" stroke="#c6f2d8" stroke-width="1.2" fill="none"/></svg>';
+ function draw(){
+  layer.replaceChildren();
+  if(reduced.matches)return;
+  const count=window.innerWidth<760?5:11;
+  const nodes=document.createDocumentFragment();
+  for(let i=0;i<count;i++){
+   const leaf=document.createElement('span');
+   leaf.className='ambient-leaf';
+   leaf.setAttribute('aria-hidden','true');
+   leaf.style.setProperty('--leaf-x',(4+Math.random()*92).toFixed(2)+'%');
+   leaf.style.setProperty('--leaf-size',(13+Math.random()*15).toFixed(0)+'px');
+   leaf.style.setProperty('--leaf-drift',((Math.random()-.5)*185).toFixed(0)+'px');
+   leaf.style.setProperty('--leaf-duration',(11+Math.random()*12).toFixed(1)+'s');
+   leaf.style.setProperty('--leaf-delay',(-Math.random()*20).toFixed(1)+'s');
+   leaf.innerHTML=picture;
+   nodes.appendChild(leaf);
+  }
+  layer.appendChild(nodes);
+ }
+ const toggle=()=>{layer.style.display=document.hidden?'none':'';};
+ if(reduced.addEventListener)reduced.addEventListener('change',draw);
+ else if(reduced.addListener)reduced.addListener(draw);
+ document.addEventListener('visibilitychange',toggle);
+ draw();toggle();
+})();

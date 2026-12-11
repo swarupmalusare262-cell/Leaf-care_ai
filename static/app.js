@@ -176,6 +176,57 @@ $('analyzeBtn').onclick = async () => {
   }
 };
 
+
+function renderFertilizerGuide(crop, status) {
+  const language = window.leafcareLanguage ? window.leafcareLanguage() : 'en';
+  const copy = {
+    en: {
+      title:'Fertilizer & nutrient guide', subtitle:'General crop guidance — not a confirmed deficiency diagnosis',
+      n:'Supports leafy and stem growth.', p:'Supports root development and flowering.', k:'Supports water balance, plant strength and fruit/tuber quality.',
+      caution:'Important: A leaf photo cannot confirm which nutrient is deficient. Fertilizer type and amount depend on soil test, crop stage, variety and local recommendations. Do not apply extra fertilizer to treat a disease.',
+      advice:{
+        Tomato:'Use well-decomposed compost and a soil-test-based balanced NPK fertilizer. Avoid excess nitrogen once flowering and fruiting begin; adequate potassium is important for fruit development.',
+        Potato:'Use compost and an NPK plan based on soil testing. Potassium is important for tuber development; avoid excess nitrogen late in the crop cycle.',
+        Chilli:'Use compost and a balanced, soil-test-based NPK plan. Maintain adequate potassium during flowering and fruit development; avoid excess nitrogen that encourages leafy growth.',
+        Rice:'Use a soil-test-based rice fertilizer plan, generally with nitrogen, phosphorus and potassium applied at the locally recommended crop stages. Check local guidance before adding zinc or other micronutrients.',
+        Other:'Select fertilizer only after identifying the crop and checking soil fertility. Start with a soil test and well-decomposed organic matter where suitable; avoid guessing an NPK grade.'
+      }
+    },
+    hi: {
+      title:'खाद और पोषक तत्व सलाह', subtitle:'सामान्य फसल मार्गदर्शन — कमी की पक्की जाँच नहीं',
+      n:'पत्तियों और तने की वृद्धि में मदद करता है।', p:'जड़ों के विकास और फूल आने में मदद करता है।', k:'पानी का संतुलन, पौधे की मजबूती और फल/कंद की गुणवत्ता में मदद करता है।',
+      caution:'ज़रूरी: केवल पत्ती की फोटो से पोषक तत्वों की कमी की पुष्टि नहीं होती। खाद का प्रकार और मात्रा मिट्टी की जाँच, फसल की अवस्था, किस्म और स्थानीय सलाह पर निर्भर करते हैं। बीमारी के इलाज के लिए अतिरिक्त खाद न डालें।',
+      advice:{
+        Tomato:'अच्छी तरह सड़ी हुई कम्पोस्ट और मिट्टी की जाँच के आधार पर संतुलित NPK खाद चुनें। फूल और फल आने पर नाइट्रोजन अधिक न दें; फल विकास के लिए पर्याप्त पोटैशियम ज़रूरी है।',
+        Potato:'कम्पोस्ट और मिट्टी की जाँच के अनुसार NPK योजना अपनाएँ। कंद विकास के लिए पोटैशियम महत्वपूर्ण है; फसल के अंतिम चरण में अधिक नाइट्रोजन से बचें।',
+        Chilli:'कम्पोस्ट और मिट्टी की जाँच पर आधारित संतुलित NPK दें। फूल और फल बनने के दौरान पर्याप्त पोटैशियम रखें; अधिक नाइट्रोजन से पत्तियाँ ज़्यादा बढ़ सकती हैं।',
+        Rice:'मिट्टी की जाँच और स्थानीय कृषि सलाह के अनुसार धान के लिए NPK योजना अपनाएँ। जिंक या अन्य सूक्ष्म पोषक तत्व केवल सलाह/कमी की पुष्टि के बाद दें।',
+        Other:'फसल की पहचान और मिट्टी की जाँच के बाद ही खाद चुनें। उपयुक्त होने पर अच्छी तरह सड़ी जैविक खाद का उपयोग करें; बिना जाँच NPK ग्रेड का अनुमान न लगाएँ।'
+      }
+    },
+    mr: {
+      title:'खत आणि अन्नद्रव्य मार्गदर्शक', subtitle:'पिकासाठी सामान्य मार्गदर्शन — कमतरतेचे निश्चित निदान नाही',
+      n:'पाने आणि खोडाच्या वाढीस मदत करते.', p:'मुळांची वाढ आणि फुलधारणेस मदत करते.', k:'पाण्याचा समतोल, रोपाची ताकद आणि फळ/कंद गुणवत्ता सुधारण्यास मदत करते.',
+      caution:'महत्त्वाचे: केवळ पानाच्या फोटोवरून अन्नद्रव्यांची कमतरता निश्चित करता येत नाही. खताचा प्रकार व मात्रा माती परीक्षण, पिकाची अवस्था, जात आणि स्थानिक शिफारशींवर अवलंबून असतात. रोग बरा करण्यासाठी जास्त खत देऊ नका.',
+      advice:{
+        Tomato:'चांगले कुजलेले कंपोस्ट आणि माती परीक्षणानुसार संतुलित NPK खत वापरा. फुलोरा व फळधारणेदरम्यान नत्राचा अतिरेक टाळा; फळांच्या वाढीसाठी पुरेसे पालाश महत्त्वाचे आहे.',
+        Potato:'कंपोस्ट आणि माती परीक्षणावर आधारित NPK नियोजन करा. कंद वाढीसाठी पालाश महत्त्वाचे आहे; पीक शेवटच्या टप्प्यात जास्त नत्र देऊ नका.',
+        Chilli:'कंपोस्ट आणि माती परीक्षणानुसार संतुलित NPK वापरा. फुलोरा व फळधारणेदरम्यान पुरेसे पालाश द्या; जास्त नत्रामुळे पानांची अनावश्यक वाढ होऊ शकते.',
+        Rice:'माती परीक्षण व स्थानिक कृषी सल्ल्यानुसार भातासाठी NPK नियोजन करा. झिंक किंवा इतर सूक्ष्म अन्नद्रव्ये कमतरता/तज्ज्ञ सल्ल्यानंतरच द्या.',
+        Other:'पीक ओळखून आणि माती परीक्षण केल्यानंतरच खत निवडा. योग्य असल्यास चांगले कुजलेले सेंद्रिय खत वापरा; तपासणीशिवाय NPK ग्रेड ठरवू नका.'
+      }
+    }
+  };
+  const t = copy[language] || copy.en;
+  $('fertilizerTitle').textContent=t.title;
+  $('fertilizerSubtitle').textContent=t.subtitle;
+  $('fertilizerRecommendation').textContent=t.advice[crop] || t.advice.Other;
+  $('nutrientN').textContent=t.n;
+  $('nutrientP').textContent=t.p;
+  $('nutrientK').textContent=t.k;
+  $('fertilizerCaution').textContent=t.caution;
+}
+
 function displayResult(data) {
   $('resultDisease').textContent = data.disease;
   const status = data.health_status || 'Uncertain';
@@ -183,6 +234,7 @@ function displayResult(data) {
   statusBadge.textContent = status;
   statusBadge.className = `health-status ${status === 'Healthy' ? 'healthy' : status === 'Needs attention' ? 'attention' : 'uncertain'}`;
   $('adviceText').textContent = data.advice || 'Follow up with a local agricultural expert to confirm the result.';
+  renderFertilizerGuide(data.crop || $('crop').value, status);
 
   const topPredictions = $('topPredictions');
   topPredictions.replaceChildren();
@@ -281,7 +333,9 @@ $('printResult').onclick = () => {
   const status = $('healthStatus').textContent;
   const advice = $('adviceText').textContent;
   const predictions = Array.from($('topPredictions').querySelectorAll('span')).map(node => node.textContent);
-  popup.document.write('<!doctype html><html><head><title>LeafCare AI report</title><meta charset="utf-8"><style>body{font:16px Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#24382b}h1{color:#1d714e}.status{font-weight:bold;padding:8px 12px;background:#edf6ef;border-radius:8px;display:inline-block}.box{border:1px solid #dce7df;border-radius:10px;padding:16px;margin:18px 0;line-height:1.6}small{color:#64756b}</style></head><body><h1>LeafCare AI</h1><small>Plant health screening report</small><h2>' + escapeHtml(disease) + '</h2><p class="status">' + escapeHtml(status) + '</p><div class="box"><b>Suggested next steps</b><p>' + escapeHtml(advice) + '</p></div><div class="box"><b>Other likely predictions</b><p>' + predictions.map(escapeHtml).join('<br>') + '</p></div><small>AI screening is not a confirmed diagnosis. Consult a qualified agricultural expert.</small><script>window.onload=()=>window.print()<\/script></body></html>');
+  const fertilizer = $('fertilizerRecommendation').textContent;
+  const nutrientCaution = $('fertilizerCaution').textContent;
+  popup.document.write('<!doctype html><html><head><title>LeafCare AI report</title><meta charset="utf-8"><style>body{font:16px Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#24382b}h1{color:#1d714e}.status{font-weight:bold;padding:8px 12px;background:#edf6ef;border-radius:8px;display:inline-block}.box{border:1px solid #dce7df;border-radius:10px;padding:16px;margin:18px 0;line-height:1.6}small{color:#64756b}</style></head><body><h1>LeafCare AI</h1><small>Plant health screening report</small><h2>' + escapeHtml(disease) + '</h2><p class="status">' + escapeHtml(status) + '</p><div class="box"><b>Suggested next steps</b><p>' + escapeHtml(advice) + '</p></div><div class="box"><b>Fertilizer &amp; nutrient guide</b><p>' + escapeHtml(fertilizer) + '</p><small>' + escapeHtml(nutrientCaution) + '</small></div><div class="box"><b>Other likely predictions</b><p>' + predictions.map(escapeHtml).join('<br>') + '</p></div><small>AI screening is not a confirmed diagnosis. Consult a qualified agricultural expert.</small><script>window.onload=()=>window.print()<\/script></body></html>');
   popup.document.close();
 };
 

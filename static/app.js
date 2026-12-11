@@ -499,3 +499,25 @@ themeToggle.onclick=()=>{
  syncTheme();
 };
 syncTheme();
+
+/* Falling leaves on scan actions, without delaying navigation or analysis. */
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button || button.disabled || !button.matches('.home-actions .primary,.hero-button,#analyzeBtn,[data-target="scanner"]'))return;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelector('.leaf-fall-layer')?.remove();
+ const layer=document.createElement('div');layer.className='leaf-fall-layer';layer.setAttribute('aria-hidden','true');
+ const rect=button.getBoundingClientRect();
+ for(let i=0;i<22;i++){
+  const leaf=document.createElement('span');leaf.className='falling-farm-leaf';
+  leaf.style.setProperty('--x',Math.max(0,Math.min(window.innerWidth-25,rect.left+rect.width/2+(Math.random()-.5)*Math.min(window.innerWidth,560)))+'px');
+  leaf.style.setProperty('--drift',((Math.random()-.5)*240)+'px');
+  leaf.style.setProperty('--spin',((Math.random()-.5)*1000)+'deg');
+  leaf.style.setProperty('--duration',(1.6+Math.random()*1.1)+'s');
+  leaf.style.setProperty('--delay',(Math.random()*.4)+'s');
+  leaf.style.setProperty('--size',(15+Math.random()*18)+'px');
+  leaf.innerHTML='<svg viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="leafTone'+i+'" x2="1" y2="1"><stop stop-color="#a4bc62"/><stop offset=".48" stop-color="#527d37"/><stop offset="1" stop-color="#294c2a"/></linearGradient></defs><path d="M20 46C-5 33 1 13 35 2c9 28-1 43-15 44Z" fill="url(#leafTone'+i+')"/><path d="M12 51 30 10M19 36 7 23M23 27 34 19M26 19 17 12" stroke="#d0dba0" stroke-width=".8" fill="none"/></svg>';
+  layer.appendChild(leaf);
+ }
+ document.body.appendChild(layer);setTimeout(()=>layer.remove(),3300);
+},true);

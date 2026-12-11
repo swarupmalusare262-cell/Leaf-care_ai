@@ -46,7 +46,7 @@
   <section id="dashboard" class="page active-page">
     <div class="welcome">
       <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} <span>🌱</span></h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
-      <button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button>
+      <div class="home-actions"><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero">
       <div class="hero-copy"><span class="pill">✦ AI-POWERED PLANT CARE</span><h2>Every leaf tells<br> a <em>story.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>

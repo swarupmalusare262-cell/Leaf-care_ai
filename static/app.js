@@ -418,3 +418,5 @@ function escapeHtml(value) {
 }
 
 updateDashboard();
+
+$('homeMic').addEventListener('click',()=> $('voiceNav').click());

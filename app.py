@@ -62,22 +62,26 @@ def sqlite_uri_for_path(path_value):
 
 def database_uri_from_environment():
     database_url = os.environ.get("DATABASE_URL")
+
     if database_url:
         if database_url.startswith("postgres://"):
-            database_url = "postgresql://" + database_url[len("postgres://"):]
-        return database_url
+            database_url = database_url.replace(
+                "postgres://", "postgresql://", 1
+            )
 
-    database_path = os.environ.get("DATABASE_PATH")
-    if database_path:
-        if database_path.startswith("sqlite:"):
-            return database_path
-        return sqlite_uri_for_path(database_path)
+        if database_url.startswith("postgresql://"):
+            database_url = database_url.replace(
+                "postgresql://", "postgresql+psycopg://", 1
+            )
+
+        return database_url
 
     if is_production():
         raise RuntimeError(
-            "Production requires DATABASE_URL. "
-            "Configure your Supabase PostgreSQL connection string."
+            "DATABASE_URL is required in production. "
+            "Configure your Supabase PostgreSQL connection."
         )
+
     return sqlite_uri_for_path(BASE_DIR / "leafcare.db")
 
 

@@ -7,7 +7,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='cinematic-40') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='farm-no-photo-42') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -128,7 +128,7 @@
   </section>
 
   <section id="weather" class="page"><div class="page-heading"><h1 data-weather-text="title">Farm weather</h1><p data-weather-text="intro">Search your town for local forecasts and field guidance.</p></div><div class="panel weather-panel"><button type="button" class="secondary" onclick="showPage('dashboard')" data-weather-text="back">Back to overview</button><form id="weatherSearch"><label for="weatherTown" data-weather-text="town">Village or town</label><div class="weather-search-row"><input id="weatherTown" required minlength="2" maxlength="100" autocomplete="off"><button class="primary" data-weather-text="search">Search</button></div></form><div id="weatherPlaces"></div><p id="weatherStatus" role="status" aria-live="polite"></p><div id="weatherResult" hidden><h2 id="weatherLocation"></h2><p id="weatherTime"></p><div id="weatherMetrics" class="weather-grid"></div><h3 data-weather-text="forecast">7-day forecast</h3><div id="weatherDays" class="weather-days"></div><h3 data-weather-text="guidance">Field guidance</h3><div id="weatherAdvice"></div><p data-weather-text="caution">General weather guidance, not a crop-specific prescription or official warning. Check local conditions and official alerts.</p><button type="button" id="weatherRefresh" class="secondary" data-weather-text="refresh">Refresh forecast</button></div><p><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data: Open-Meteo</a></p></div></section>
-  <footer>LeafCare AI · Plant health screening <span>Private farmer workspace</span><span class="workspace-photo-credit"><a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Maharashtra_.jpg" target="_blank" rel="noopener noreferrer">Farm photo: Shagil Kannur</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · cropped display</span></footer>
+  <footer>LeafCare AI · Plant health screening <span>Private farmer workspace</span></footer>
 </main>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

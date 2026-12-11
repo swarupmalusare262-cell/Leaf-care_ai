@@ -150,3 +150,19 @@
 .home-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.home-mic{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #a8cdb1;border-radius:12px;background:#eaf5e9;color:#236744;padding:12px 15px;font:700 13px inherit;cursor:pointer;transition:background .2s,transform .2s}.home-mic:hover{background:#d6ecd8;transform:translateY(-1px)}.home-mic:focus-visible{outline:2px solid #236744;outline-offset:3px}@media(max-width:600px){.home-actions{width:100%;gap:8px}.home-mic{flex:1;min-height:44px}}
 
 .result-voice-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}.result-voice-controls button{min-height:44px}.result-voice-controls p{flex-basis:100%;margin:0;color:#637468;font-size:12px}.result-voice-controls button:disabled{opacity:.5;cursor:not-allowed}
+
+.theme-toggle{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--ink);font:700 11px 'DM Sans';cursor:pointer;white-space:nowrap}.theme-toggle span:first-child{font-size:20px;line-height:1}.theme-toggle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+:root{--muted:#52645a}
+.welcome p,.page-heading p,.section-head p,.panel-title p,.stat-label,.stat-card small,.privacy-note,.dropzone small,.dropzone p,.result-empty p,.empty-state,.profile small,.crumb,.top-right,.history-label,footer{color:var(--muted)}
+html[data-theme=dark]{color-scheme:dark;--green:#8ad7a4;--deep:#d5f5df;--mint:#243c30;--ink:#edf6ef;--muted:#bdcec2;--line:#40564a;--bg:#101b15;--white:#1b2b21}
+html[data-theme=dark] :is(.sidebar,.panel,.stat-card,.date-chip,.account-trigger,.account-panel,.language-control,.language-control select,.history-filters input,.history-filters select,select,.dropzone,.top-prediction-row,.nutrient-grid>div){background:var(--white);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] :is(.help-card,.tip-panel,.advice-box,.fertilizer-card,.farmer-quote,.scan-illustration,.step,.secondary,.home-mic,.nav.active,.nav:hover,.avatar,.top-avatar,.upload-symbol,.stat-icon){background:#253e30;color:#e0f4e5;border-color:var(--line)}
+html[data-theme=dark] :is(.welcome h1,.page-heading h1,.crumb b,.empty-state b,.advice-box b,.advice-box p,.history-advice span,.fertilizer-heading small,.nutrient-grid span,.account-panel dt,.nav,.help-card p,.tip-panel p,.farmer-quote p,.farmer-quote small,.analysis-loading b,.analysis-loading p,.result-voice-controls p,.file-name,.eyebrow,.nav-label,.brand small,.recent-scan-row small,.scan-history-head){color:var(--muted)}
+html[data-theme=dark] :is(.welcome h1,.page-heading h1,.advice-box b,.nutrient-grid b,.text-button,.inline-link,.tip-panel button){color:#a8e7b9}
+html[data-theme=dark] :is(.health-status.attention,.history-status,.result-tag,.fertilizer-caution){background:#49351e;color:#ffdda2;border-color:#705b38}
+html[data-theme=dark] .health-status.healthy{background:#244832;color:#a8e7b9}
+html[data-theme=dark] .health-status.uncertain{background:#39443d;color:#e0e9e2}
+html[data-theme=dark] :is(.analysis-error,.auth-alert.error,.account-logout){background:#492a2a;color:#ffd0c9;border-color:#785050}
+html[data-theme=dark] #farmVoiceDialog{background:var(--white)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme=dark] #farmVoiceDialog [aria-live],html[data-theme=dark] #farmVoiceDialog input{background:#253e30!important;color:var(--ink);border-color:var(--line)!important}
+@media(max-width:760px){.topbar{height:auto;min-height:60px;padding:8px 0;gap:8px}.theme-toggle{min-height:36px}.top-right{flex-wrap:wrap;justify-content:flex-end}}

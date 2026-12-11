@@ -628,7 +628,7 @@ def create_app(test_config=None):
                 if isinstance(item, dict) and item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str):
                     messages.append({"role": item["role"], "content": item["content"][:1500]})
         messages.append({"role": "user", "content": question.strip()})
-        payload = json.dumps({"model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"), "messages": messages, "max_tokens": 650, "temperature": 0.3}).encode()
+        payload = json.dumps({"model": (os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"), "messages": messages, "max_completion_tokens": 1800, "temperature": 0.3}).encode()
         req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=payload, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=15) as response:

@@ -17,12 +17,12 @@
         <span>LeafCare<span class="brand-ai">AI</span><small>SMART FARMING</small></span>
       </a>
       <div class="auth-story-copy">
-        <span class="eyebrow">A HEALTHIER HARVEST STARTS HERE</span>
-        <h1>Grow with a little more <em>insight.</em></h1>
-        <p>Keep your plant screenings and practical next steps together in one private farmer workspace.</p>
-        <div class="auth-story-note"><span>✦</span> Your scans are saved to your account, not shared with other farmers.</div>
+        <span class="eyebrow">FROM INDIAN SOIL TO A BETTER TOMORROW</span>
+        <h1>Rooted in the soil.<br><em>Growing with AI.</em></h1>
+        <p>Your digital farming companion for healthier crops and informed decisions.</p>
+        <div class="auth-farm-features"><span>🌱 <b>Plant health</b></span><span>🎙 <b>Voice guidance</b></span><span>🌾 <b>Smart farming</b></span></div><div class="auth-story-note"><span>✦</span> Your scans are saved to your account, not shared with other farmers.</div>
       </div>
-      <div class="auth-leaf-art" aria-hidden="true"><i></i><b></b><span></span></div>
+      <div class="auth-farm-landscape" aria-hidden="true"><svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="farmSky" x2="0" y2="1"><stop stop-color="#e6a45b"/><stop offset="1" stop-color="#f9df9c"/></linearGradient></defs><path fill="url(#farmSky)" d="M0 0H640V320H0Z"/><circle cx="460" cy="72" r="39" fill="#fff0bc"/><path fill="#84935d" d="M0 143Q80 45 190 132Q290 29 410 132Q540 58 640 137V320H0Z"/><path fill="#537747" d="M0 161Q180 104 320 159T640 150V320H0Z"/><path fill="#9eae50" d="M0 187Q330 130 640 181V320H0Z"/><path fill="#4d792f" d="M0 223L320 170 640 215V320H0Z"/><path fill="#b9bf62" d="M0 275L320 170 85 320H0ZM220 320L320 170 300 320ZM430 320L320 170 510 320ZM640 280L320 170 640 240Z"/><path fill="#d4b47c" d="M350 320L320 170 376 320Z"/><g transform="translate(510 132)"><path fill="#e5c18d" d="M0 20H64V62H0Z"/><path fill="#a34f32" d="M-9 22L32 -4 73 22Z"/><path fill="#64452f" d="M25 39H40V62H25Z"/></g><g fill="#365b35"><path d="M580 164h7v-67h-7z"/><circle cx="583" cy="91" r="26"/><circle cx="565" cy="104" r="19"/><circle cx="602" cy="105" r="20"/></g><g transform="translate(400 205)" stroke="#553c29" stroke-width="4" stroke-linecap="round"><path d="M0 27L-5 54M0 27L13 54M0 9L-14 28M0 9L19 22" fill="none"/><path d="M-7 6H8L13 30H-10Z" fill="#f1e4ca" stroke="none"/><circle cx="0" cy="-2" r="8" fill="#a46c43" stroke="none"/><path d="M-12 -6Q0 -20 13 -6L9 -2H-12Z" fill="#e6a147" stroke="none"/></g><g stroke="#d9d58a" stroke-width="2" fill="none"><path d="M18 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M53 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M88 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M123 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M158 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M193 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M228 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M263 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M298 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M333 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M368 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M403 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M438 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M473 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M508 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M543 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M578 320v-20m0 12l-6 -8m6 4l6 -9"/><path d="M613 320v-20m0 12l-6 -8m6 4l6 -9"/></g></svg></div>
     </section>
 
     <section class="auth-form-side">
@@ -35,11 +35,11 @@
             <button type="button" data-language-choice="mr">मराठी</button>
           </div>
         </div>
-        <div class="auth-card-heading">
+        <div class="auth-card-heading"><div class="auth-harvest-icon" aria-hidden="true">🌾</div>
           <div class="auth-mobile-brand">✿ LeafCare AI</div>
-          <span class="eyebrow">{{ "FARMER ACCOUNT" if mode == "register" else "WELCOME BACK" }}</span>
+          <span class="eyebrow">{{ "FARMER ACCOUNT" if mode == "register" else "NAMASTE, FARMER" }}</span>
           <h2>{{ "Create your account" if mode == "register" else "Log in to LeafCare" }}</h2>
-          <p>{{ "Sign up to keep your plant health history in one place." if mode == "register" else "Your farm health workspace is ready when you are." }}</p>
+          <p>{{ "Sign up to keep your plant health history in one place." if mode == "register" else "A new day, a healthier harvest. Sign in to your farm." }}</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}

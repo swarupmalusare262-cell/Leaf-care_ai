@@ -14,11 +14,11 @@
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✿</div><div>LeafCare<span>AI</span><small>SMART FARMING · INDIA</small></div></div>
   <div class="nav-label">YOUR FARM</div>
-  <button class="nav active" data-target="dashboard"><span>🏡</span> Overview</button>
-  <button class="nav" data-target="scanner"><span>🌿</span> Disease scanner</button>
-  <button class="nav" data-target="history"><span>📒</span> Scan history</button>
+  <button class="nav active" data-target="dashboard"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11H3zM9 21v-7h6v7"/></svg></span> Overview</button>
+  <button class="nav" data-target="scanner"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C7 3 3 9 6 17c8 4 15-1 14-13ZM4 21 16 9"/></svg></span> Disease scanner</button>
+  <button class="nav" data-target="history"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span> Scan history</button>
   <div class="nav-label tools-label">FARM HELP</div>
-  <button class="nav" id="voiceNav"><span>🎙</span> Voice assistant</button>
+  <button class="nav" id="voiceNav"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span> Voice assistant</button>
   <div class="sidebar-bottom">
     <div class="help-card"><div class="help-leaf">✳</div><b>Growing better, together.</b><p>Your scans are private to your farmer account. Confirm uncertain results with an expert.</p></div>
     <div class="profile"><div class="avatar">{{ current_user.full_name[:1]|upper }}</div><div class="profile-copy"><b>{{ current_user.full_name }}</b><small>{{ current_user.email }}</small></div></div>
@@ -46,19 +46,19 @@
 
   <section id="dashboard" class="page active-page">
     <div class="welcome">
-      <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} <span>🌱</span></h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
+      <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
       <div class="home-actions"><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero">
-      <div class="hero-copy"><div class="farm-welcome-sign">🌾 <span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
+      <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
       <div class="hero-art farm-landscape" aria-hidden="true"></div>
     </div>
     <div class="farmer-quote" aria-label="A fun thought for farmers">
       <div class="farmer-quote-mark">“</div>
-      <div><span class="eyebrow">A FARMER'S DAILY WISDOM</span><p>My crops don't follow deadlines — they grow at their own pace. That's called <strong>natural project management.</strong> 🌱</p><small>— The farmer who knows best</small></div>
-      <div class="farmer-quote-art" aria-hidden="true">👨‍🌾🌾</div>
+      <div><span class="eyebrow">A FARMER'S DAILY WISDOM</span><p>My crops don't follow deadlines — they grow at their own pace. That's called <strong>natural project management.</strong></p><small>— The farmer who knows best</small></div>
+      
     </div>
-    <div class="section-head"><div><h3>🌱 Your farm at a glance</h3><p>Summary of scans saved to your account.</p></div><span class="date-chip">◷ All time</span></div>
+    <div class="section-head"><div><h3>Your farm at a glance</h3><p>Summary of scans saved to your account.</p></div><span class="date-chip">◷ All time</span></div>
     <div class="stats">
       <div class="stat-card"><div class="stat-icon green">◎</div><span class="stat-label">TOTAL SCANS</span><strong id="totalScans">0</strong><small>Saved to your account</small></div>
       <div class="stat-card"><div class="stat-icon blue">♧</div><span class="stat-label">HEALTHY PLANTS</span><strong id="healthyCount">0</strong><small>Screened as healthy</small></div>

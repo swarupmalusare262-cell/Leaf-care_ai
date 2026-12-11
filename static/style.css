@@ -204,3 +204,19 @@ html[data-theme=dark] .farm-workspace :is(.stat-card,.panel,.topbar,.welcome,.pa
 html[data-theme=dark] .farm-workspace .dropzone{background:#253e30;border-color:#79934e}
 html[data-theme=dark] .farm-workspace .advice-box{background:#253e30}
 @media(max-width:760px){.farm-workspace .hero{min-height:320px;border-width:3px}.farm-welcome-sign{font-size:11px}.farm-workspace .hero-copy{max-width:100%}}
+
+/* Warm farm surfaces: replace remaining plain white light-mode backgrounds. */
+html:not([data-theme=dark]){--bg:#e9dfc3;--white:#f2e7c9;--surface:#f2e7c9;--card:#f2e7c9;--line:#c6b58b}
+html:not([data-theme=dark]) body.farm-workspace{background:#e9dfc3}
+html:not([data-theme=dark]) .farm-workspace :is(.main,.main-content,.content,.page,.dashboard,.workspace){background-color:transparent}
+html:not([data-theme=dark]) .farm-workspace:before{background:linear-gradient(115deg,#e7d8b5b8,#dbe4c2c9),var(--farm-photo) center/cover no-repeat}
+html:not([data-theme=dark]) .farm-workspace :is(.panel,.stat-card,.welcome,.page-heading,.topbar,footer,.account-panel,.account-menu[open],.result-card,.history-card,.scanner-card,.upload-card,.fertilizer-card){background:linear-gradient(135deg,#f4e8c9,#e9dbb8);border-color:#b9a77c}
+html:not([data-theme=dark]) .farm-workspace :is(.tip-panel,.advice-box,.farmer-quote,.nutrient-card,.dropzone){background:linear-gradient(135deg,#e5ebc9,#d3dfb6);border-color:#a4b47c}
+html:not([data-theme=dark]) .farm-workspace :is(input,select,textarea,.secondary,.home-mic,.account-trigger,.theme-toggle){background-color:#f3e9d0;color:#30472b;border-color:#b5a77f}
+html:not([data-theme=dark]) .farm-workspace :is(th,td,.history-row,.activity-row){background-color:transparent}
+html:not([data-theme=dark]) .farm-workspace #farmVoiceDialog{background:#efe2c1!important;color:#30472b!important}
+html:not([data-theme=dark]) .farm-workspace #farmVoiceDialog :is(input,textarea,button:not(.primary)){background-color:#e7edcf;color:#30472b;border-color:#a4b47c}
+.auth-card{background:linear-gradient(145deg,#f5e8c9,#e9d8af);border-color:#b6a173}
+.auth-input,.auth-language-trigger,.auth-language-options{background:#f3e9d0;border-color:#b5a77f;color:#30472b}
+.auth-form-side{background:linear-gradient(135deg,#243c2655,#152f2088)}
+.auth-input:focus,.farm-workspace :is(input,select,textarea):focus{outline:2px solid #688345;outline-offset:2px}

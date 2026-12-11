@@ -75,15 +75,15 @@ def database_uri_from_environment():
 
     if is_production():
         raise RuntimeError(
-            "Production requires DATABASE_PATH or DATABASE_URL. "
-            "For Render SQLite, mount a persistent disk and set "
-            "DATABASE_PATH=/var/data/leafcare.db."
+            "Production requires DATABASE_URL. "
+            "Configure your Supabase PostgreSQL connection string."
         )
     return sqlite_uri_for_path(BASE_DIR / "leafcare.db")
 
 
 def prepare_database_uri(database_uri):
     url = make_url(database_uri)
+
     if url.get_backend_name() != "sqlite":
         return database_uri
 
@@ -94,8 +94,12 @@ def prepare_database_uri(database_uri):
     path = Path(database).expanduser()
     if not path.is_absolute():
         path = BASE_DIR / path
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    return url.set(database=str(path)).render_as_string(hide_password=False)
+
+    return url.set(
+        database=str(path)
+    ).render_as_string(hide_password=False)
 
 
 def get_model_client():

@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='farm-no-photo-42') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='pwa-mobile-v1') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -148,7 +148,7 @@
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='language.js') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='assistant-cinematic-40') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='assistant-pwa-mobile-v1') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='1') }}"></script>
 </body>

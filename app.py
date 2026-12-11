@@ -76,10 +76,18 @@ def database_uri_from_environment():
 
         return database_url
 
+    # Render's Blueprint may use a persistent SQLite disk via DATABASE_PATH.
+    # DATABASE_URL takes precedence when Supabase/PostgreSQL is configured.
+    database_path = os.environ.get("DATABASE_PATH")
+    if database_path:
+        if database_path.startswith("sqlite:"):
+            return database_path
+        return sqlite_uri_for_path(database_path)
+
     if is_production():
         raise RuntimeError(
-            "DATABASE_URL is required in production. "
-            "Configure your Supabase PostgreSQL connection."
+            "Configure DATABASE_URL (Supabase/PostgreSQL) or DATABASE_PATH "
+            "(a persistent SQLite file) in production."
         )
 
     return sqlite_uri_for_path(BASE_DIR / "leafcare.db")

@@ -1,3 +1,24 @@
+/**
+ * Clean speech output without changing the visible reply.
+ * Strip Markdown and decorative symbols that voices may read aloud.
+ */
+function leafcareSpeechText(value) {
+  return String(value ?? '')
+    .replace(/```[\w+-]*\n?([\s\S]*?)```/g, '$1')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s{0,3}(?:[-*•▪●]|\d+[.)])\s+/gm, '')
+    .replace(/\*\*|__|~~|[*\x60_~]/g, '')
+    .replace(/[()[\]{}<>|\\/]/g, ' ')
+    .replace(/[.,;:!?।॥،؛，。！？]+/g, ' ')
+    .replace(/[—–\-]+/g, ' ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function indianSpeechVoice(locale){
   const target=locale.toLowerCase();
   const voices=window.speechSynthesis?.getVoices()||[];
@@ -407,7 +428,7 @@ $('voiceNav').onclick = () => {
     if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){state.textContent=voiceNotice;return;}
     const voice=indianSpeechVoice(locale);
     if(!voice){state.textContent=lang==='en'?'Indian English voice is not available on this device. Please enable an English (India) voice.':voiceNotice;phase('idle');return;}
-    const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.95;u.pitch=1;u.voice=voice;
+    const u=new SpeechSynthesisUtterance(leafcareSpeechText(message));u.lang=locale;u.rate=.95;u.pitch=1;u.voice=voice;
     activeSpeech=u;phase('speaking');state.textContent=copy[3];u.onend=()=>{if(activeSpeech!==u)return;activeSpeech=null;phase('idle');state.textContent=t[14];resume();};u.onerror=()=>{if(activeSpeech!==u)return;activeSpeech=null;phase('idle');if(d.open)state.textContent=voiceNotice;};
     try{speechSynthesis.speak(u);}catch(e){state.textContent=voiceNotice;}
   }
@@ -497,7 +518,7 @@ $('readScan').onclick=()=>{
   renderFertilizerGuide(spokenScan.crop,spokenScan.health_status);
   const status=spokenScan.health_status==='Healthy'?t.healthy:spokenScan.health_status==='Needs attention'?t.attention:t.uncertain;
   const message=[t.intro,t.crop+' '+spokenScan.crop,t.disease+' '+spokenScan.disease,t.status+' '+status,t.advice+' '+$('adviceText').textContent,t.fert+' '+$('fertilizerRecommendation').textContent,$('fertilizerCaution').textContent].join('. ');
-  const u=new SpeechSynthesisUtterance(message);
+  const u=new SpeechSynthesisUtterance(leafcareSpeechText(message));
   u.lang={en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[lang]||'en-IN';
   u.rate=.9;
   const voice=indianSpeechVoice(u.lang);

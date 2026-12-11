@@ -32,7 +32,7 @@
   <header class="topbar">
     <div class="mobile-brand">✿ LeafCare AI</div>
     <div class="crumb">Workspace <span>/</span> <b id="crumbName">Overview</b></div>
-    <div class="top-right"><label class="language-control" for="languagePicker">🌐 <select id="languagePicker" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><span class="status-dot"></span> Hosted AI screening <div class="top-avatar">{{ current_user.full_name[:1]|upper }}</div><form class="top-logout" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form></div>
+    <div class="top-right"><label class="language-control" for="languagePicker">🌐 <select id="languagePicker" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><span class="status-dot"></span> Hosted AI screening <details class="account-menu"><summary class="account-trigger"><span class="top-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span><span>My account</span><span aria-hidden="true">⌄</span></summary><div class="account-panel"><b>Account details</b><dl><dt>Full name</dt><dd>{{ current_user.full_name }}</dd><dt>Email address</dt><dd>{{ current_user.email }}</dd></dl><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="account-logout" type="submit">Log out</button></form></div></details></div>
   </header>
 
   {% with messages = get_flashed_messages(with_categories=true) %}

@@ -1,4 +1,5 @@
 import json
+import math
 import urllib.request
 import logging
 import os
@@ -209,16 +210,57 @@ def prediction_crop_mismatch(crop, predicted_class):
         "potato": ("potato",),
         "chilli": ("chilli", "chili", "pepper"),
         "rice": ("rice",),
+        "other": ("aloe", "apple", "grape", "maize", "corn", "mango", "banana", "rose", "orange", "cucumber", "soybean", "wheat", "cotton", "strawberry"),
     }
     detected = next(
         (
             crop_name
             for crop_name, prefixes in known_crop_prefixes.items()
-            if any(label.startswith(prefix) for prefix in prefixes)
+            if any(label == prefix or label.startswith(prefix + " ") for prefix in prefixes)
         ),
         None,
     )
     return detected is not None and detected != expected
+
+
+def prediction_is_uncertain(label, scores, status):
+    """Conservative screening gates, not calibrated probabilities."""
+    if isinstance(scores, dict):
+        rows = scores.get("confidences")
+        if rows is None:
+            rows = [{"label": k, "confidence": v} for k, v in scores.items()]
+    else:
+        rows = scores
+    parsed = {}
+    if isinstance(rows, (list, tuple)):
+        for row in rows:
+            if isinstance(row, dict):
+                name, score = row.get("label"), row.get("confidence")
+            elif isinstance(row, (list, tuple)) and len(row) >= 2:
+                name, score = row[:2]
+            else:
+                continue
+            if isinstance(name, str) and isinstance(score, (int, float)) and not isinstance(score, bool) and math.isfinite(score) and 0 <= score <= 1:
+                parsed[name.strip().casefold()] = score
+    winner = label.strip().casefold()
+    score = parsed.get(winner)
+    runner = max((v for k, v in parsed.items() if k != winner), default=0)
+    if score is None or score < 0.60 or score - runner < 0.15:
+        return True
+    words = re.sub(r"[^a-z]+", " ", winner)
+    healthy_label = bool(re.search(r"\bhealthy\b|\bno disease\b", words)) and not bool(re.search(r"\bunhealthy\b|\bnot healthy\b", words))
+    if healthy_label and status == "Needs attention":
+        return True
+    if not healthy_label and status == "Healthy":
+        return True
+    return status == "Uncertain"
+
+
+def uncertain_guidance(language):
+    return {
+        "hi": "इस फोटो से विश्वसनीय परिणाम नहीं मिला। प्राकृतिक रोशनी में पत्ती के दोनों तरफ की साफ फोटो लें। इस परिणाम के आधार पर दवा या खाद न डालें। कृषि विशेषज्ञ से पुष्टि करें।",
+        "mr": "या फोटोवरून विश्वासार्ह निष्कर्ष मिळाला नाही. नैसर्गिक प्रकाशात पानाच्या दोन्ही बाजूंचे स्पष्ट फोटो घ्या. या निष्कर्षावरून औषध किंवा खत वापरू नका. कृषी तज्ज्ञांकडून खात्री करा.",
+    }.get(language, "The image did not produce a reliable result. Retake a clear close-up in natural light, including both sides of the leaf in separate photos. Do not apply pesticide or fertilizer based on this result. Seek confirmation from an agricultural expert.")
 
 
 def crop_mismatch_guidance(crop, predicted_class):
@@ -515,6 +557,7 @@ def create_app(test_config=None):
 
             filename = secure_filename(f"{uuid.uuid4().hex}.jpg")
             saved_path = UPLOAD_FOLDER / filename
+            normalized_image.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
             normalized_image.save(saved_path, format="JPEG", quality=92)
 
             try:
@@ -546,6 +589,8 @@ def create_app(test_config=None):
                 if crop_mismatch
                 else get_health_status(is_sick, sickness, disease)
             )
+            if prediction_is_uncertain(disease, raw_top_predictions, health_status):
+                health_status = "Uncertain"
             advice = (
                 crop_mismatch_guidance(crop, disease)
                 if crop_mismatch
@@ -560,6 +605,10 @@ def create_app(test_config=None):
             )
             if translated_advice:
                 advice = translated_advice
+            if health_status == "Uncertain" and not crop_mismatch:
+                advice = uncertain_guidance(requested_language)
+            if health_status == "Uncertain":
+                disease = "Inconclusive"
             scan = ScanHistory(
                 user_id=current_user.id,
                 plant_name=crop,
@@ -583,7 +632,7 @@ def create_app(test_config=None):
                 is_sick=str(is_sick or ""),
                 sickness=str(sickness or ""),
                 health_status=health_status,
-                top_predictions=format_top_predictions(raw_top_predictions, disease),
+                top_predictions=[] if health_status == "Uncertain" else format_top_predictions(raw_top_predictions, disease),
                 advice=advice,
                 scan=serialize_scan(scan),
             )

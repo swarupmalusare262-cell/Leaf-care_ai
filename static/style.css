@@ -292,3 +292,9 @@ html:not([data-theme=dark]) .farm-workspace :is(.secondary,.home-mic,.theme-togg
 .farm-workspace .hero{animation:fieldFocus 1.1s ease-out both}
 @keyframes fieldFocus{from{background-position:center 60%}to{background-position:center 55%}}
 @media(prefers-reduced-motion:reduce){.farm-workspace .hero{animation:none}.farm-workspace .primary,.farm-workspace .hero-button,.auth-submit{transition:none;transform:none!important}}
+
+.leaf-fall-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+.falling-farm-leaf{position:absolute;top:-60px;left:var(--x);width:var(--size);height:auto;opacity:0;filter:drop-shadow(1px 2px 2px #203b2633);animation:leafRain var(--duration) var(--delay) ease-in forwards}
+.falling-farm-leaf svg{display:block;width:100%;height:auto}
+@keyframes leafRain{0%{opacity:0;transform:translate3d(0,0,0) rotate(-35deg)}10%{opacity:.95}40%{transform:translate3d(calc(var(--drift)*-.3),42vh,0) rotate(110deg)}85%{opacity:.9}100%{opacity:0;transform:translate3d(var(--drift),calc(100vh + 90px),0) rotate(var(--spin))}}
+@media(prefers-reduced-motion:reduce){.leaf-fall-layer{display:none}}

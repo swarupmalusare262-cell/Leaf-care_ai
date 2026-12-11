@@ -280,3 +280,15 @@ html:not([data-theme=dark]) .farm-workspace :is(.secondary,.home-mic,.theme-togg
 .farm-workspace #analysisLoading:not([hidden]){position:relative;overflow:hidden}.farm-workspace #analysisLoading:not([hidden]):after{content:"";display:block;position:absolute;top:0;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,#79a55c,transparent);animation:farmScanSweep 1.8s ease-in-out infinite alternate;pointer-events:none}
 .farm-workspace .primary:disabled{opacity:.5;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.farm-workspace .hero:after,.farm-workspace .home-actions .primary:before,.farm-workspace .active-page .stat-card,.farm-workspace #analysisLoading:after{animation:none!important}.farm-workspace .hero:after{display:none}}
+
+/* Photographic controls: reuse the existing credited farmland photograph. */
+.farm-workspace .primary,.farm-workspace .primary:not(:disabled):hover,.auth-submit,.auth-submit:hover{background-image:linear-gradient(100deg,#142e20e8,#254b2bb8),url("https://upload.wikimedia.org/wikipedia/commons/a/ac/Paddy_field_in_Maharashtra_.jpg");background-size:cover;background-position:center,center 72%;border:1px solid #66835b;border-radius:7px;box-shadow:0 3px 9px #152c2433;color:#fff}
+.farm-workspace .hero-button,.farm-workspace .hero-button:hover{background-image:linear-gradient(100deg,#44351bea,#5b4825b8),var(--farm-photo);background-size:cover;background-position:center,center 85%;border:1px solid #b7a06d;color:#fff6de;border-radius:7px;box-shadow:0 3px 9px #152c2433}
+html:not([data-theme=dark]) .farm-workspace :is(.secondary,.home-mic,.theme-toggle,.account-trigger),.auth-language-trigger{background:#dce4d4;border:1px solid #9bac91;box-shadow:0 2px 5px #203a2718}
+.farm-workspace .home-actions .primary:before{display:none}
+.farm-workspace .primary,.farm-workspace .hero-button,.auth-submit{transition:filter .22s ease,transform .22s ease,box-shadow .22s ease}
+@media(hover:hover){.farm-workspace .primary:not(:disabled):hover,.farm-workspace .hero-button:hover,.auth-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}}
+.farm-workspace .hero:after{animation:none;display:none}
+.farm-workspace .hero{animation:fieldFocus 1.1s ease-out both}
+@keyframes fieldFocus{from{background-position:center 60%}to{background-position:center 55%}}
+@media(prefers-reduced-motion:reduce){.farm-workspace .hero{animation:none}.farm-workspace .primary,.farm-workspace .hero-button,.auth-submit{transition:none;transform:none!important}}

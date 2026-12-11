@@ -76,10 +76,18 @@ def database_uri_from_environment():
 
         return database_url
 
+    # Render's Blueprint may use a persistent SQLite disk via DATABASE_PATH.
+    # DATABASE_URL takes precedence when Supabase/PostgreSQL is configured.
+    database_path = os.environ.get("DATABASE_PATH")
+    if database_path:
+        if database_path.startswith("sqlite:"):
+            return database_path
+        return sqlite_uri_for_path(database_path)
+
     if is_production():
         raise RuntimeError(
-            "DATABASE_URL is required in production. "
-            "Configure your Supabase PostgreSQL connection."
+            "Configure DATABASE_URL (Supabase/PostgreSQL) or DATABASE_PATH "
+            "(a persistent SQLite file) in production."
         )
 
     return sqlite_uri_for_path(BASE_DIR / "leafcare.db")
@@ -180,6 +188,45 @@ def get_health_status(is_sick, sickness, predicted_class):
     if sickness:
         return "Needs attention"
     return "Uncertain"
+
+
+def prediction_crop_mismatch(crop, predicted_class):
+    """Detect an explicit crop-prefix conflict instead of presenting it as a diagnosis."""
+    expected = {
+        "tomato": "tomato",
+        "potato": "potato",
+        "chilli": "chilli",
+        "rice": "rice",
+    }.get(str(crop or "").strip().casefold())
+    if not expected:
+        return False
+
+    label = re.sub(r"[^a-z]+", " ", str(predicted_class or "").casefold()).strip()
+    known_crop_prefixes = {
+        "tomato": ("tomato",),
+        "potato": ("potato",),
+        "chilli": ("chilli", "chili", "pepper"),
+        "rice": ("rice",),
+    }
+    detected = next(
+        (
+            crop_name
+            for crop_name, prefixes in known_crop_prefixes.items()
+            if any(label.startswith(prefix) for prefix in prefixes)
+        ),
+        None,
+    )
+    return detected is not None and detected != expected
+
+
+def crop_mismatch_guidance(crop, predicted_class):
+    return (
+        f"The model returned “{predicted_class}”, which appears to be a "
+        f"different crop from the selected {crop}. This result is not reliable "
+        "for the selected crop. Check the crop selection and upload a clear, "
+        "close-up leaf photo. Do not apply treatment based on this result; "
+        "ask a local agricultural expert to confirm the symptoms."
+    )
 
 
 def general_guidance(health_status):
@@ -440,8 +487,17 @@ def create_app(test_config=None):
                 app.logger.error("Hosted plant model returned an empty predicted_class")
                 return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
 
-            health_status = get_health_status(is_sick, sickness, disease)
-            advice = general_guidance(health_status)
+            crop_mismatch = prediction_crop_mismatch(crop, disease)
+            health_status = (
+                "Uncertain"
+                if crop_mismatch
+                else get_health_status(is_sick, sickness, disease)
+            )
+            advice = (
+                crop_mismatch_guidance(crop, disease)
+                if crop_mismatch
+                else general_guidance(health_status)
+            )
             scan = ScanHistory(
                 user_id=current_user.id,
                 plant_name=crop,

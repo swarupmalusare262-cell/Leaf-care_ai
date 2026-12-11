@@ -9,7 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 from sqlalchemy.engine import URL
 
-from app import create_app
+from app import create_app, database_uri_from_environment, prediction_crop_mismatch
 from extensions import db
 from models import ScanHistory, User
 
@@ -53,6 +53,32 @@ class LeafCareAppTests(unittest.TestCase):
         db.session.add(user)
         db.session.commit()
         return user
+
+    def test_crop_mismatch_is_flagged_but_unknown_labels_are_not_guessed(self):
+        self.assertTrue(prediction_crop_mismatch("Tomato", "Potato___Early_Blight"))
+        self.assertTrue(prediction_crop_mismatch("Chilli", "Pepper___Leaf_Spot"))
+        self.assertFalse(prediction_crop_mismatch("Tomato", "Tomato___Leaf_Mold"))
+        self.assertFalse(prediction_crop_mismatch("Other", "Aloe - Leaf Spot"))
+        self.assertFalse(prediction_crop_mismatch("Tomato", "Leaf Spot"))
+
+    def test_production_database_path_uses_persistent_sqlite_file(self):
+        with patch.dict("os.environ", {"DATABASE_PATH": "/var/data/leafcare.db"}, clear=True):
+            with patch("app.is_production", return_value=True):
+                uri = database_uri_from_environment()
+        self.assertTrue(uri.startswith("sqlite:///"))
+        self.assertIn("/var/data/leafcare.db", uri)
+
+    def test_database_url_takes_precedence_over_database_path(self):
+        database_url = "postgresql://farmer:secret@example.test/leafcare"
+        with patch.dict("os.environ", {
+            "DATABASE_URL": database_url,
+            "DATABASE_PATH": "/var/data/leafcare.db",
+        }, clear=True):
+            uri = database_uri_from_environment()
+        self.assertEqual(
+            uri,
+            "postgresql+psycopg://farmer:secret@example.test/leafcare",
+        )
 
     def test_registration_hashes_password_and_rejects_duplicate_email(self):
         response = self.register()

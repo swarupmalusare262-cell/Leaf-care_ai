@@ -122,3 +122,13 @@
 .farmer-quote small{font-size:11px;color:#718474}
 .farmer-quote-art{margin-left:auto;white-space:nowrap;font-size:34px;opacity:.9}
 @media(max-width:600px){.farmer-quote{gap:10px;padding:15px}.farmer-quote p{font-size:13px}.farmer-quote-art{font-size:25px}.farmer-quote-mark{font-size:46px}}
+
+/* Farmer productivity tools: history filters, export and printable report */
+.history-actions{display:flex;align-items:center;gap:12px}
+.history-actions .secondary{padding:9px 12px;font-size:10px}
+.history-filters{display:flex;gap:10px;margin:18px 0 8px}
+.history-filters input,.history-filters select{min-height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#34483a;padding:0 12px;font:500 11px 'DM Sans';outline:none}
+.history-filters input{flex:1;min-width:160px}
+.history-filters input:focus,.history-filters select:focus{border-color:#69a37a;box-shadow:0 0 0 3px #39805b18}
+.result-print{margin-top:16px;min-height:38px;padding:9px 14px;font-size:11px}
+@media(max-width:600px){.history-filters{flex-direction:column}.history-actions{gap:8px;flex-wrap:wrap}.history-actions .secondary{padding:8px}}

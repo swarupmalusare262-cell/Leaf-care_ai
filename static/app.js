@@ -521,3 +521,23 @@ document.addEventListener('click',event=>{
  }
  document.body.appendChild(layer);setTimeout(()=>layer.remove(),3300);
 },true);
+
+/* Contextual motion for non-scan controls. Delegation also covers dynamic dialogs. */
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button,summary');
+ if(!b||b.disabled||b.matches('.home-actions .primary,.hero-button,#analyzeBtn,[data-target="scanner"]')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const id=b.id, r=b.getBoundingClientRect();
+ let kind='seed';
+ if(b.matches('#homeMic,#voiceNav,#readScan')||b.closest('#farmVoiceDialog'))kind='voice';
+ else if(b.matches('#cameraBtn,#captureBtn,#browseBtn'))kind='camera';
+ else if(b.matches('#themeToggle'))kind='sun';
+ else if(b.matches('#exportHistory,#printResult,[data-target="history"]'))kind='paper';
+ else if(b.matches('.account-trigger,[data-target="dashboard"]'))kind='growth';
+ else if(b.matches('#stopScanVoice,#closeCamera,.quiet'))kind='settle';
+ const fx=document.createElement('div');fx.className='farm-action-fx fx-'+kind;fx.setAttribute('aria-hidden','true');
+ fx.style.left=(r.left+r.width/2)+'px';fx.style.top=(r.top+r.height/2)+'px';
+ for(let i=0;i<(kind==='camera'?1:kind==='voice'?3:8);i++){
+  const p=document.createElement('i');p.style.setProperty('--angle',(i*360/8)+'deg');p.style.setProperty('--n',i);fx.appendChild(p);
+ }
+ document.body.appendChild(fx);setTimeout(()=>fx.remove(),1100);
+},true);

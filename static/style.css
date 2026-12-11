@@ -543,3 +543,62 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
  .farm-atmosphere{display:none!important}
  .farm-hud,.farm-hud-leaf,.farm-scan-line,.farm-signal span,.farm-workspace .stat-card,.farm-workspace button:is(.primary,.hero-button,#homeMic):after,.farm-workspace .welcome:after,.farm-workspace .hero:after{animation:none!important}
 }
+
+
+/* Cinematic login/register: matches LeafCare's midnight teal dashboard. */
+.cinematic-auth{min-height:100vh;background:#061723!important;color:#eafaff;overflow-x:hidden;isolation:isolate}
+.cinematic-auth:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 80% 18%,#1d808352,transparent 42%),radial-gradient(ellipse at 14% 83%,#ca9d5033,transparent 40%),linear-gradient(145deg,#06151f,#0b303a 48%,#071b28);pointer-events:none}
+.cinematic-auth .auth-layout{position:relative;z-index:1;min-height:100svh;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)}
+.cinematic-auth .auth-story{background:linear-gradient(105deg,#061b2cf4 7%,#07303aeb 63%,#0b3c3d9c),url("https://upload.wikimedia.org/wikipedia/commons/a/ac/Paddy_field_in_Maharashtra_.jpg") center/cover!important;border-right:1px solid #238c91;box-shadow:15px 0 70px #03121e90;isolation:isolate}
+.cinematic-auth .auth-story:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 65% 61%,#3ff1d722,transparent 39%),linear-gradient(0deg,#031620ad,transparent 50%);animation:authAura 8s ease-in-out infinite alternate}
+.cinematic-auth .auth-brand,.cinematic-auth .auth-story-copy,.cinematic-auth .farm-photo-credit{position:relative;z-index:2}
+.cinematic-auth .auth-brand{color:#f3ffff!important;text-shadow:0 0 18px #0ae5df33}
+.cinematic-auth .auth-brand-icon{background:linear-gradient(140deg,#70f2bc,#2dbaaa)!important;color:#062a31!important;box-shadow:0 0 24px #43e9d461!important}
+.cinematic-auth .brand-ai,.cinematic-auth .auth-story-copy h1 em{color:#ffcf80!important}
+.cinematic-auth .auth-story-copy .eyebrow{color:#89f0e1!important}
+.cinematic-auth .auth-story-copy h1{color:#fff!important;text-shadow:0 6px 22px #021c2b}
+.cinematic-auth .auth-story-copy p,.cinematic-auth .auth-story-note{color:#c9eaf0!important}
+.cinematic-auth .auth-farm-features span{background:#083a46bc!important;border:1px solid #4b9999!important;color:#e4fbfa!important;box-shadow:0 5px 15px #03152152}
+.cinematic-auth .auth-story-note span{color:#fbd184}
+.cinematic-auth .farm-photo-credit,.cinematic-auth .farm-photo-credit a{color:#accdcb!important}
+.cinematic-auth .auth-form-side{background:radial-gradient(circle at 65% 25%,#0b556047,transparent 55%),linear-gradient(145deg,#061824,#0c2633)!important;padding:clamp(22px,5vw,58px)!important}
+.cinematic-auth .auth-card{position:relative;isolation:isolate;background:linear-gradient(155deg,#0c2938f7,#0b2231f9)!important;border:1px solid #3bb9bd!important;color:#ebfcff!important;box-shadow:0 18px 70px #000b16bc,0 0 0 1px #20f6e018,inset 0 1px #d6ffff1e!important;animation:authCardEnter .7s ease-out both;overflow:visible}
+.cinematic-auth .auth-card:before{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;pointer-events:none;background:radial-gradient(circle at 100% 0%,#26dbcd20,transparent 51%)}
+.cinematic-auth .auth-card-heading .eyebrow{color:#7ef9e1!important}
+.cinematic-auth .auth-card-heading h2{color:#f4ffff!important}
+.cinematic-auth .auth-card-heading p,.cinematic-auth .auth-switch,.cinematic-auth .auth-back{color:#b6dadd!important}
+.cinematic-auth .auth-field>label,.cinematic-auth .remember-row{color:#d4f5f3!important}
+.cinematic-auth .auth-input{background:#071d2aff!important;border:1px solid #417c8b!important;color:#f1ffff!important;border-radius:10px!important;box-shadow:inset 0 2px 6px #020c1640;transition:border-color .2s,box-shadow .2s}
+.cinematic-auth .auth-input::placeholder{color:#95aeb9!important}
+.cinematic-auth .auth-input:focus{outline:none;border-color:#46e3d5!important;box-shadow:0 0 0 3px #35d5ce2b,0 0 21px #23e9d92b!important}
+.cinematic-auth .auth-submit{position:relative;background:linear-gradient(110deg,#a97427,#c6933c 70%,#e2b964)!important;border:1px solid #ffd78a!important;border-radius:11px!important;color:#211b12!important;font-weight:800!important;box-shadow:0 4px 25px #ffb34752!important;overflow:hidden;transition:transform .2s,box-shadow .2s!important}
+.cinematic-auth .auth-submit:before{content:"";position:absolute;top:-50%;bottom:-50%;left:-80%;width:38%;background:linear-gradient(90deg,transparent,#ffffff80,transparent);transform:skewX(-23deg);animation:authShimmer 5.6s ease-in-out infinite;pointer-events:none}
+.cinematic-auth .auth-submit:hover{transform:translateY(-2px);box-shadow:0 6px 32px #ffbd6380!important}
+.cinematic-auth .auth-submit:active{transform:translateY(1px)}
+.cinematic-auth .auth-language-trigger,.cinematic-auth .password-toggle{background:linear-gradient(140deg,#0e4250,#0a2f3d)!important;border:1px solid #3b999c!important;color:#e8ffff!important;border-radius:9px!important}
+.cinematic-auth .auth-language-options{background:#0d2b3a!important;border:1px solid #42a6aa!important;box-shadow:0 12px 24px #001726aa!important}
+.cinematic-auth .auth-language-options button{background:transparent!important;color:#eafefc!important}
+.cinematic-auth .auth-language-options button:hover{background:#165563!important}
+.cinematic-auth .auth-switch a{color:#84fae4!important}
+.cinematic-auth .auth-alert.error{background:#4b292c!important;color:#ffd6d1!important;border:1px solid #ae7770}
+.cinematic-auth .auth-alert.success{background:#0a4b46!important;color:#d3fff2!important;border:1px solid #38a793}
+.cinematic-auth .field-error{color:#ffbbb2!important}
+.cinematic-auth .auth-mobile-brand{color:#95f6dc!important}
+.auth-hud{position:absolute;width:142px;height:170px;right:-16%;top:-30%;border:2px solid #49e7d8;border-radius:16px;background:#063b477d;box-shadow:0 0 25px #24dfca5d,inset 0 0 22px #3ceee71c;display:grid;place-items:center;transform:rotate(8deg);animation:authFloat 6s ease-in-out infinite;pointer-events:none}
+.auth-hud:after{content:"";position:absolute;inset:-10px;border:1px solid #27cfc84d;border-radius:22px}
+.auth-hud-ring{position:absolute;inset:12px;background:repeating-linear-gradient(0deg,transparent,transparent 23px,#41fcf012 24px),repeating-linear-gradient(90deg,transparent,transparent 23px,#41fcf012 24px)}
+.auth-hud svg{filter:drop-shadow(0 0 8px #2ceaca80);transform:rotate(-5deg);animation:authLeafSway 4s ease-in-out infinite alternate}
+.auth-hud-scan{position:absolute;left:5%;right:5%;height:2px;top:13%;background:#7dfcec;box-shadow:0 0 12px 4px #18ddcb7a;animation:authScanLine 3s ease-in-out infinite alternate}
+.auth-atmosphere{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5;contain:layout paint}
+.auth-atmosphere .auth-falling-leaf{position:absolute;top:-60px;left:var(--x);height:var(--size);width:var(--size);opacity:0;will-change:transform,opacity;animation:authLeaves var(--duration) linear var(--delay) infinite}
+.auth-atmosphere .auth-falling-leaf svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #66f6c655)}
+@keyframes authLeaves{0%{opacity:0;transform:translate3d(0,-60px,0) rotate(0)}8%{opacity:.62}45%{opacity:.62;transform:translate3d(var(--drift),52vh,0) rotate(145deg)}95%{opacity:.35}100%{opacity:0;transform:translate3d(12px,115vh,0) rotate(340deg)}}
+@keyframes authFloat{50%{transform:translateY(-11px) rotate(5deg)}}
+@keyframes authLeafSway{to{transform:rotate(6deg) scale(1.04)}}
+@keyframes authScanLine{to{top:86%}}
+@keyframes authAura{to{opacity:.55;transform:translateY(-6px)}}
+@keyframes authCardEnter{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes authShimmer{0%,60%,100%{left:-80%}77%{left:145%}}
+@media(max-width:1050px){.auth-hud{right:-4%;top:-35%;width:100px;height:125px}}
+@media(max-width:760px){.cinematic-auth .auth-layout{grid-template-columns:1fr}.cinematic-auth .auth-story{min-height:185px;padding:25px!important}.cinematic-auth .auth-story-copy{margin:22px 0!important}.cinematic-auth .auth-story-copy h1{font-size:clamp(27px,7vw,38px)}.cinematic-auth .auth-form-side{padding:20px 15px 36px!important}.cinematic-auth .auth-card{width:min(100%,480px)}.auth-hud{display:none}.auth-atmosphere .auth-falling-leaf:nth-child(n+5){display:none}}
+@media(prefers-reduced-motion:reduce){.auth-atmosphere{display:none!important}.cinematic-auth .auth-card,.cinematic-auth .auth-submit:before,.auth-hud,.auth-hud svg,.auth-hud-scan,.cinematic-auth .auth-story:after{animation:none!important}}

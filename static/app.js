@@ -383,11 +383,21 @@ $('voiceNav').onclick = () => {
   const mic=d.querySelector('[data-action=mic]'); let recognition=null; let pending=null; const history=[];
   state.textContent=t[14]; answer.textContent=t[10];
   function stop(){if(pending){pending.abort();pending=null;}if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[14];}
+  const voiceNotice={en:'Matching voice unavailable. You can still read the answer.',hi:'हिंदी आवाज़ उपलब्ध नहीं है। उत्तर पढ़ सकते हैं।',mr:'मराठी आवाज उपलब्ध नाही. उत्तर वाचू शकता.'}[lang];
+  function speak(message){
+    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){state.textContent=voiceNotice;return;}
+    const voices=speechSynthesis.getVoices();
+    const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().split('-')[0]===lang);
+    if(!voice && lang!=='en'){state.textContent=voiceNotice;return;}
+    const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.88;if(voice)u.voice=voice;
+    u.onerror=()=>{if(d.open)state.textContent=voiceNotice;};
+    try{speechSynthesis.speak(u);}catch(e){state.textContent=voiceNotice;}
+  }
   function reply(intent){
     stop(); const scan=scans[0]; let message=t[10];
     if(intent && !scan) message=t[9];
-    else if(intent==='scan') message=scan.crop+' — '+scan.disease+'. '+scan.health_status;
-    else if(intent==='treatment') message=t[15]+' '+scan.advice;
+    else if(intent==='scan') message=scan.crop+' — '+scan.disease+'. '+(({hi:{Healthy:'स्वस्थ','Needs attention':'ध्यान देने की जरूरत',Uncertain:'अनिश्चित'},mr:{Healthy:'निरोगी','Needs attention':'लक्ष देणे आवश्यक',Uncertain:'अनिश्चित'}})[lang]?.[scan.health_status]||scan.health_status);
+    else if(intent==='treatment') message=lang==='en'?t[15]+' '+scan.advice:({hi:'सहेजी गई सलाह का अनुवाद अभी उपलब्ध नहीं है। रोग की पुष्टि के लिए कृषि विशेषज्ञ से संपर्क करें।',mr:'जतन केलेल्या सल्ल्याचे भाषांतर सध्या उपलब्ध नाही. रोगाची खात्री करण्यासाठी कृषी तज्ज्ञांचा सल्ला घ्या.'})[lang];
     else if(intent==='fertilizer'){
       const saved=Array.from(document.querySelectorAll('#fertilizerCard [id]')).map(el=>[el,el.textContent]);
       renderFertilizerGuide(scan.crop,scan.health_status);
@@ -395,9 +405,9 @@ $('voiceNav').onclick = () => {
       saved.forEach(([el,value])=>el.textContent=value);
     }
     answer.textContent=message;
-    if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.9;const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()===locale.toLowerCase());if(voice)u.voice=voice;speechSynthesis.speak(u);}
+    speak(message);
   }
-  async function ask(){
+  async function ask(intent=null){
     const question=input.value.trim(); if(!question)return;
     stop();
     const controller=new AbortController(); pending=controller;
@@ -410,17 +420,17 @@ $('voiceNav').onclick = () => {
       pending=null;state.textContent=t[14];
       history.push({role:'user',content:question},{role:'assistant',content:data.reply});if(history.length>8)history.splice(0,history.length-8);
       answer.textContent=data.reply;input.value='';
-      if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(data.reply);u.lang=locale;u.rate=.9;speechSynthesis.speak(u);}
+      speak(data.reply);
     }catch(e){
       if(pending!==controller)return;
       pending=null;const q=question.toLowerCase();
-      reply(/fertili[sz]er|npk|खत|खाद|उर्वरक/.test(q)?'fertilizer':/treat|cure|उपचार|इलाज|दवा|औषध/.test(q)?'treatment':/scan|result|disease|रोग|जाँच|जांच|तपास|निकाल|बीमारी/.test(q)?'scan':null);
+      reply(intent || (/fertili[sz]er|npk|खत|खाद|उर्वरक/.test(q)?'fertilizer':/treat|cure|उपचार|इलाज|दवा|औषध/.test(q)?'treatment':/scan|result|disease|रोग|जाँच|जांच|तपास|निकाल|बीमारी/.test(q)?'scan':null));
       state.textContent=({en:'Live AI unavailable. Using basic offline guidance.',hi:'लाइव AI उपलब्ध नहीं है। सामान्य सलाह दिखाई जा रही है।',mr:'लाइव्ह AI उपलब्ध नाही. सामान्य मार्गदर्शन दिले आहे.'})[lang];
     }
   }
   d.querySelector('form').onsubmit=e=>{e.preventDefault();ask();};
-  d.querySelectorAll('[data-intent]').forEach(b=>b.onclick=()=>reply(b.dataset.intent));
-  mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[12];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=false;rec.onresult=e=>{if(recognition!==rec)return;input.value=e.results[0][0].transcript;recognition=null;ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[12];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[14];}};try{rec.start();state.textContent=t[13];}catch(e){recognition=null;state.textContent=t[12];}};
+  d.querySelectorAll('[data-intent]').forEach(b=>b.onclick=()=>{const intent=b.dataset.intent;input.value=({en:{scan:'Explain my latest scan',treatment:'What treatment should I consider for my latest scan?',fertilizer:'What fertilizer guidance applies to my latest scan?'},hi:{scan:'मेरी पिछली जाँच का परिणाम समझाइए।',treatment:'पिछली जाँच के अनुसार क्या उपचार करना चाहिए?',fertilizer:'मेरी फसल के लिए खाद की क्या सलाह है?'},mr:{scan:'माझ्या शेवटच्या तपासणीचा निकाल समजावून सांगा.',treatment:'शेवटच्या तपासणीनुसार कोणते उपचार करावेत?',fertilizer:'माझ्या पिकासाठी खताचा काय सल्ला आहे?'}})[lang][intent];ask(intent);});
+  mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[11];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=false;rec.onresult=e=>{if(recognition!==rec)return;input.value=e.results[0][0].transcript;recognition=null;ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[11];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[14];}};try{rec.start();state.textContent=t[12];}catch(e){recognition=null;state.textContent=t[11];}};
   d.querySelector('[data-action=stop]').onclick=stop;
   d.querySelector('[data-action=close]').onclick=()=>d.close();
   d.addEventListener('close',()=>{stop();d.remove();});

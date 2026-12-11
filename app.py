@@ -1,6 +1,8 @@
 import json
 import math
 import urllib.request
+import urllib.error
+import time
 import logging
 import os
 import re
@@ -658,7 +660,7 @@ def create_app(test_config=None):
     @app.post("/api/assistant")
     @login_required
     def assistant():
-        key = os.environ.get("GROQ_API_KEY")
+        key = os.environ.get("GROQ_API_KEY", "").strip()
         if not key:
             return jsonify(error="assistant_not_configured"), 503
         data = request.get_json(silent=True)
@@ -677,20 +679,45 @@ def create_app(test_config=None):
                 if isinstance(item, dict) and item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str):
                     messages.append({"role": item["role"], "content": item["content"][:1500]})
         messages.append({"role": "user", "content": question.strip()})
-        payload = json.dumps({"model": (os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"), "messages": messages, "max_completion_tokens": 1800, "temperature": 0.3}).encode()
-        req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=payload, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=15) as response:
-                result = json.load(response)
-            reply = result["choices"][0]["message"]["content"]
-            if not isinstance(reply, str) or not reply.strip():
-                raise ValueError("Empty assistant response")
-            if language != "English" and not any("\u0900" <= char <= "\u097f" for char in reply):
-                return jsonify(error="assistant_language_unavailable"), 503
-            return jsonify(reply=reply.strip()[:3000])
-        except Exception:
-            app.logger.warning("Assistant provider request failed")
-            return jsonify(error="assistant_unavailable"), 503
+        configured = os.environ.get("GROQ_MODEL", "").strip()
+        candidates = list(dict.fromkeys(filter(None, [
+            configured, "openai/gpt-oss-120b", "openai/gpt-oss-20b"
+        ])))
+        deadline = time.monotonic() + 20
+        failure = "assistant_unavailable"
+        for model in candidates:
+            remaining = deadline - time.monotonic()
+            if remaining < 1:
+                break
+            params = {"model": model, "messages": messages,
+                      "max_completion_tokens": 2048, "temperature": 0.6}
+            if model in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
+                params.update(reasoning_effort="low", include_reasoning=False)
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                data=json.dumps(params).encode(),
+                headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=min(8, remaining)) as response:
+                    result = json.load(response)
+                reply = result["choices"][0]["message"]["content"]
+                if not isinstance(reply, str) or not reply.strip():
+                    raise ValueError("Empty assistant response")
+                if language != "English" and not any("\u0900" <= char <= "\u097f" for char in reply):
+                    failure = "assistant_language_unavailable"
+                    continue
+                return jsonify(reply=reply.strip()[:3000])
+            except urllib.error.HTTPError as exc:
+                app.logger.warning("Assistant provider HTTP %s for model %s", exc.code, model)
+                if exc.code == 401:
+                    return jsonify(error="assistant_invalid_key"), 503
+                if exc.code == 429:
+                    failure = "assistant_rate_limited"
+            except Exception as exc:
+                app.logger.warning("Assistant provider failure for model %s: %s", model, type(exc).__name__)
+        return jsonify(error=failure), 503
 
     @app.get("/health")
     def health():

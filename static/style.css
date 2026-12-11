@@ -298,3 +298,20 @@ html:not([data-theme=dark]) .farm-workspace :is(.secondary,.home-mic,.theme-togg
 .falling-farm-leaf svg{display:block;width:100%;height:auto}
 @keyframes leafRain{0%{opacity:0;transform:translate3d(0,0,0) rotate(-35deg)}10%{opacity:.95}40%{transform:translate3d(calc(var(--drift)*-.3),42vh,0) rotate(110deg)}85%{opacity:.9}100%{opacity:0;transform:translate3d(var(--drift),calc(100vh + 90px),0) rotate(var(--spin))}}
 @media(prefers-reduced-motion:reduce){.leaf-fall-layer{display:none}}
+
+/* Purpose-specific, nonblocking feedback */
+.farm-action-fx{position:fixed;z-index:10000;width:0;height:0;pointer-events:none}
+.farm-action-fx i{position:absolute;display:block;pointer-events:none;opacity:0}
+.fx-seed i,.fx-growth i,.fx-sun i,.fx-paper i,.fx-settle i{width:8px;height:12px;border-radius:70% 15% 70% 15%;background:linear-gradient(135deg,#b4c87c,#426d37);animation:farmScatter .85s ease-out both;animation-delay:calc(var(--n)*15ms)}
+.fx-paper i{background:#e0d2a9;border:1px solid #9d8962;border-radius:1px;width:12px;height:16px}
+.fx-sun i{background:#d6a94e;border-radius:2px;width:4px;height:16px}
+.fx-settle i{background:#a7a28a;width:5px;height:5px;border-radius:50%}
+.fx-growth i{height:18px;width:10px}
+@keyframes farmScatter{0%{opacity:0;transform:rotate(var(--angle)) translateY(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-75px) scale(.8)}}
+.fx-voice i{width:26px;height:26px;left:-13px;top:-13px;border:2px solid #78a86a;border-radius:50%;animation:farmVoiceWave .75s ease-out both;animation-delay:calc(var(--n)*100ms)}
+@keyframes farmVoiceWave{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(4)}}
+.fx-camera i{width:90px;height:90px;left:-45px;top:-45px;border:2px solid #e6e9cf;border-radius:12px;animation:farmFocus .55s ease-out both}
+@keyframes farmFocus{0%{opacity:0;transform:scale(1.4)}40%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1)}}
+.auth-page button:not(:disabled):active{animation:farmAuthPress .3s ease-out}
+@keyframes farmAuthPress{50%{filter:brightness(1.18);transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){.farm-action-fx{display:none}.auth-page button{animation:none!important}}

@@ -101,6 +101,52 @@ class LeafCareAppTests(unittest.TestCase):
             "postgresql+psycopg://farmer:secret@example.test/leafcare",
         )
 
+    def test_pwa_install_assets_and_private_cache_policy(self):
+        manifest_response = self.client.get("/static/manifest.webmanifest")
+        self.assertEqual(manifest_response.status_code, 200)
+        manifest = json.loads(manifest_response.data)
+        self.assertEqual(manifest["start_url"], "/login")
+        self.assertEqual(manifest["scope"], "/")
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual(
+            {icon["sizes"] for icon in manifest["icons"]},
+            {"192x192", "512x512"},
+        )
+
+        for size in (192, 512):
+            response = self.client.get(f"/static/icons/icon-{size}.png")
+            self.assertEqual(response.status_code, 200)
+            with Image.open(BytesIO(response.data)) as image:
+                self.assertEqual(image.format, "PNG")
+                self.assertEqual(image.size, (size, size))
+                image.verify()
+
+        worker = self.client.get("/sw.js")
+        self.assertEqual(worker.status_code, 200)
+        self.assertEqual(worker.headers["Service-Worker-Allowed"], "/")
+        self.assertIn("no-cache", worker.headers.get("Cache-Control", ""))
+        source = worker.get_data(as_text=True)
+        self.assertIn("request.mode === 'navigate'", source)
+        self.assertNotIn("cache.put(request", source)
+        self.assertNotIn("'/dashboard'", source)
+
+        offline_page = self.client.get("/static/offline.html")
+        self.assertEqual(offline_page.status_code, 200)
+        self.assertIn(b"You're offline", offline_page.data)
+
+    def test_pwa_install_and_mobile_navigation_present(self):
+        login = self.client.get("/login")
+        self.assertIn(b'manifest.webmanifest', login.data)
+        self.assertIn(b'data-install-app', login.data)
+        self.assertIn(b'pwa.js', login.data)
+        self.register()
+        dashboard = self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b'mobile-app-nav', dashboard.data)
+        self.assertIn(b'data-mobile-target="weather"', dashboard.data)
+        self.assertIn(b'data-mobile-target="scanner"', dashboard.data)
+        self.assertIn(b'data-install-app', dashboard.data)
+
     def test_registration_hashes_password_and_rejects_duplicate_email(self):
         response = self.register()
         self.assertEqual(response.status_code, 200)

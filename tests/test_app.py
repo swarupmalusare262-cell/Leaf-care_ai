@@ -9,7 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 from sqlalchemy.engine import URL
 
-from app import create_app, database_uri_from_environment, prediction_crop_mismatch
+from app import create_app, database_uri_from_environment, prediction_crop_mismatch, localized_guidance
 from extensions import db
 from models import ScanHistory, User
 
@@ -53,6 +53,17 @@ class LeafCareAppTests(unittest.TestCase):
         db.session.add(user)
         db.session.commit()
         return user
+
+    def test_guidance_is_available_in_hindi_and_marathi(self):
+        self.assertIn("स्थानीय कृषि विशेषज्ञ", localized_guidance("hi", "Needs attention"))
+        self.assertIn("स्थानिक कृषी तज्ज्ञ", localized_guidance("mr", "Needs attention"))
+        self.assertIn("इस परिणाम के आधार पर उपचार न करें", localized_guidance(
+            "hi", "Uncertain", crop_mismatch=True, crop="Tomato"
+        ))
+        self.assertIn("या निष्कर्षावरून उपचार करू नका", localized_guidance(
+            "mr", "Uncertain", crop_mismatch=True, crop="Tomato"
+        ))
+        self.assertIsNone(localized_guidance("en", "Healthy"))
 
     def test_crop_mismatch_is_flagged_but_unknown_labels_are_not_guessed(self):
         self.assertTrue(prediction_crop_mismatch("Tomato", "Potato___Early_Blight"))

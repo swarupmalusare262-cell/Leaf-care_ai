@@ -220,3 +220,27 @@ html:not([data-theme=dark]) .farm-workspace #farmVoiceDialog :is(input,textarea,
 .auth-input,.auth-language-trigger,.auth-language-options{background:#f3e9d0;border-color:#b5a77f;color:#30472b}
 .auth-form-side{background:linear-gradient(135deg,#243c2655,#152f2088)}
 .auth-input:focus,.farm-workspace :is(input,select,textarea):focus{outline:2px solid #688345;outline-offset:2px}
+
+/* Photographic editorial agriculture design, replacing decorative farmhouse effects */
+html:not([data-theme=dark]) .farm-workspace:before{background:linear-gradient(90deg,#d5ddc7c9,#e1e4d3a8),var(--farm-photo) center/cover no-repeat}
+.farm-workspace .sidebar{background:#233b2e;border:0;box-shadow:none}
+.farm-workspace .sidebar .nav{background:transparent;border:0;box-shadow:none;border-radius:6px;color:#e5eade}
+.farm-workspace .sidebar .nav.active,.farm-workspace .sidebar .nav:hover{background:#48624b;color:#fff}
+.farm-workspace .sidebar .nav span{display:inline-flex;align-items:center;justify-content:center}
+.farm-workspace .sidebar .help-card{background:#304b39;border:1px solid #56705a}
+.farm-workspace .hero{border:0;border-radius:12px;min-height:360px;box-shadow:0 8px 28px #203a2726;background-image:var(--farm-photo)}
+.farm-workspace .hero:before{background:linear-gradient(90deg,#142a20f2,#142a20b0 43%,#142a2010 85%)}
+.farm-welcome-sign{background:none;border:0;box-shadow:none;padding:0;color:#e5e9d9;font-size:12px;letter-spacing:.04em}
+.farm-workspace .primary,.farm-workspace .hero-button,.auth-submit{box-shadow:none;border-radius:6px}
+html:not([data-theme=dark]) .farm-workspace :is(.panel,.stat-card,.welcome,.page-heading,.topbar,footer,.account-panel,.fertilizer-card){background:#e9eddf;border:1px solid #b9c5ae;box-shadow:0 2px 12px #203a270b;border-radius:9px}
+html:not([data-theme=dark]) .farm-workspace .stat-card{border-top:3px solid #6d8660}
+html:not([data-theme=dark]) .farm-workspace :is(.dropzone,.tip-panel,.advice-box,.farmer-quote,.nutrient-card){background:#dce5cf;border-color:#b1c0a4}
+html:not([data-theme=dark]) .farm-workspace :is(input,select,textarea,.secondary,.home-mic,.account-trigger,.theme-toggle){background-color:#e9eddf;border-color:#aebda4}
+.farm-workspace .farmer-quote-mark{font-family:Georgia,serif;color:#55734b}.farm-workspace .scan-illustration .spark{display:none}
+.auth-card{background:#e9eddf;border:1px solid #aebda4;border-radius:12px;box-shadow:0 16px 50px #142a2040}
+.auth-input,.auth-language-trigger,.auth-language-options{background:#e1e8d8;border-color:#aebda4}
+.auth-story .auth-brand{background:none;border:0;padding:0}
+.auth-story:after{background:linear-gradient(90deg,#142a20e8,#142a2033)}
+.auth-farm-features span{background:#233b2eaa;border:1px solid #b7c5ad55;border-radius:5px}
+html[data-theme=dark] .farm-workspace .sidebar{background:#182b21;border:0}
+@media(max-width:760px){.farm-workspace .hero{min-height:290px}.farm-workspace .hero:before{background:linear-gradient(90deg,#142a20e8,#142a2077)}}

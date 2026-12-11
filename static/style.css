@@ -103,3 +103,12 @@
 .auth-language{justify-content:flex-end;margin-bottom:14px}
 .auth-language label{font-size:12px}
 @media(max-width:760px){.top-right{gap:8px}.language-control select{max-width:94px;padding:7px 5px}}
+
+/* Home screen language button and compact language menu */
+.auth-language-menu{position:relative;display:flex;justify-content:flex-end;margin-bottom:18px}
+.auth-language-trigger{border:1px solid #dce7df;border-radius:10px;background:#fff;color:#244333;padding:10px 14px;font:700 12px 'DM Sans';cursor:pointer;box-shadow:0 3px 10px #173f3109}
+.auth-language-trigger:hover,.auth-language-trigger:focus-visible{border-color:#75a984;background:#f7fbf7;outline:none}
+.auth-language-options{position:absolute;right:0;top:calc(100% + 7px);z-index:10;min-width:155px;padding:6px;border:1px solid #e1ebe3;border-radius:11px;background:#fff;box-shadow:0 12px 28px #173f3120}
+.auth-language-options[hidden]{display:none}
+.auth-language-options button{display:block;width:100%;border:0;border-radius:7px;background:transparent;text-align:left;padding:10px 11px;color:#405448;font:600 12px 'DM Sans';cursor:pointer}
+.auth-language-options button:hover,.auth-language-options button.selected{background:#edf6ef;color:#1d714e}

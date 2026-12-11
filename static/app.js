@@ -381,8 +381,21 @@ $('voiceNav').onclick = () => {
   document.body.append(d);
   const input=d.querySelector('input'), state=d.querySelector('[role=status]'), answer=d.querySelector('[aria-live]');
   const mic=d.querySelector('[data-action=mic]'); let recognition=null; let pending=null; const history=[];
+  const copy=({en:['Hands-free conversation','Listening','Thinking','Speaking','Conversation','Clear conversation','Say stop to end listening'],hi:['बिना हाथ लगाए बातचीत','सुन रहा हूँ','सोच रहा हूँ','बोल रहा हूँ','बातचीत','बातचीत मिटाएँ','सुनना बंद करने के लिए रुको कहें'],mr:['हात न लावता संवाद','ऐकत आहे','विचार करत आहे','बोलत आहे','संवाद','संवाद मिटवा','ऐकणे थांबवण्यासाठी थांब म्हणा']})[lang];
+  let handsFree=false, activeSpeech=null, restartTimer=null;
+  const toolbar=document.createElement('div');toolbar.className='assistant-toolbar';
+  const orb=document.createElement('div');orb.className='assistant-orb';orb.setAttribute('aria-hidden','true');orb.innerHTML='<i></i><i></i><i></i><i></i>';
+  const toggle=document.createElement('label');const check=document.createElement('input');check.type='checkbox';toggle.append(check,document.createTextNode(' '+copy[0]));toolbar.append(orb,toggle);
+  const transcript=document.createElement('div');transcript.className='assistant-transcript';transcript.setAttribute('aria-label',copy[4]);
+  const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent=copy[5];toolbar.append(clear);
+  d.insertBefore(toolbar,d.querySelector('form'));d.insertBefore(transcript,d.querySelector('form'));
+  function bubble(role,text){const p=document.createElement('p');p.className='assistant-'+role;p.textContent=text;transcript.append(p);while(transcript.children.length>20)transcript.firstChild.remove();transcript.scrollTop=transcript.scrollHeight;}
+  function phase(name){d.dataset.phase=name;}
+  function resume(){if(handsFree&&d.open&&!document.hidden){clearTimeout(restartTimer);restartTimer=setTimeout(()=>{if(handsFree&&d.open&&!document.hidden&&!pending&&!recognition&&!activeSpeech)mic.click();},450);}}
+  check.onchange=()=>{handsFree=check.checked;if(handsFree){mic.click();}else{stop();}};
+  clear.onclick=()=>{stop();history.length=0;transcript.replaceChildren();answer.textContent=t[10];};
   state.textContent=t[14]; answer.textContent=t[10];
-  function stop(){if(pending){pending.abort();pending=null;}if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[14];}
+  function stop(){clearTimeout(restartTimer);activeSpeech=null;phase('idle');if(pending){pending.abort();pending=null;}if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[14];}
   const voiceNotice={en:'Matching voice unavailable. You can still read the answer.',hi:'हिंदी आवाज़ उपलब्ध नहीं है। उत्तर पढ़ सकते हैं।',mr:'मराठी आवाज उपलब्ध नाही. उत्तर वाचू शकता.'}[lang];
   function speak(message){
     if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){state.textContent=voiceNotice;return;}
@@ -390,7 +403,7 @@ $('voiceNav').onclick = () => {
     const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().split('-')[0]===lang);
     if(!voice && lang!=='en'){state.textContent=voiceNotice;return;}
     const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.88;if(voice)u.voice=voice;
-    u.onerror=()=>{if(d.open)state.textContent=voiceNotice;};
+    activeSpeech=u;phase('speaking');state.textContent=copy[3];u.onend=()=>{if(activeSpeech!==u)return;activeSpeech=null;phase('idle');state.textContent=t[14];resume();};u.onerror=()=>{if(activeSpeech!==u)return;activeSpeech=null;phase('idle');if(d.open)state.textContent=voiceNotice;};
     try{speechSynthesis.speak(u);}catch(e){state.textContent=voiceNotice;}
   }
   function reply(intent){
@@ -404,13 +417,13 @@ $('voiceNav').onclick = () => {
       message=$('fertilizerRecommendation').textContent+' '+$('fertilizerCaution').textContent;
       saved.forEach(([el,value])=>el.textContent=value);
     }
-    answer.textContent=message;
+    answer.textContent=message;bubble('assistant',message);
     speak(message);
   }
   async function ask(intent=null){
-    const question=input.value.trim(); if(!question)return;
+    const question=input.value.trim(); if(!question)return; if(/^(stop|cancel|रुको|रुकिए|थांब|थांबा)[.!। ]*$/i.test(question)){handsFree=false;check.checked=false;stop();input.value='';return;} bubble('user',question);
     stop();
-    const controller=new AbortController(); pending=controller;
+    const controller=new AbortController(); pending=controller;phase('thinking');
     state.textContent=({en:'Thinking…',hi:'सोच रहा हूँ…',mr:'विचार करत आहे…'})[lang];
     try{
       const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:JSON.stringify({question,language:lang,history}),signal:controller.signal});
@@ -419,7 +432,7 @@ $('voiceNav').onclick = () => {
       if(pending!==controller)return;
       pending=null;state.textContent=t[14];
       history.push({role:'user',content:question},{role:'assistant',content:data.reply});if(history.length>8)history.splice(0,history.length-8);
-      answer.textContent=data.reply;input.value='';
+      answer.textContent=data.reply;input.value='';bubble('assistant',data.reply);
       speak(data.reply);
     }catch(e){
       if(pending!==controller)return;
@@ -430,10 +443,10 @@ $('voiceNav').onclick = () => {
   }
   d.querySelector('form').onsubmit=e=>{e.preventDefault();ask();};
   d.querySelectorAll('[data-intent]').forEach(b=>b.onclick=()=>{const intent=b.dataset.intent;input.value=({en:{scan:'Explain my latest scan',treatment:'What treatment should I consider for my latest scan?',fertilizer:'What fertilizer guidance applies to my latest scan?'},hi:{scan:'मेरी पिछली जाँच का परिणाम समझाइए।',treatment:'पिछली जाँच के अनुसार क्या उपचार करना चाहिए?',fertilizer:'मेरी फसल के लिए खाद की क्या सलाह है?'},mr:{scan:'माझ्या शेवटच्या तपासणीचा निकाल समजावून सांगा.',treatment:'शेवटच्या तपासणीनुसार कोणते उपचार करावेत?',fertilizer:'माझ्या पिकासाठी खताचा काय सल्ला आहे?'}})[lang][intent];ask(intent);});
-  mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[11];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=false;rec.onresult=e=>{if(recognition!==rec)return;input.value=e.results[0][0].transcript;recognition=null;ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[11];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[14];}};try{rec.start();state.textContent=t[12];}catch(e){recognition=null;state.textContent=t[11];}};
-  d.querySelector('[data-action=stop]').onclick=stop;
+  mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[11];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=true;rec.onresult=e=>{if(recognition!==rec)return;const result=e.results[e.results.length-1];input.value=result[0].transcript;if(!result.isFinal)return;recognition=null;try{rec.stop();}catch(e){}ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[11];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[14];}};try{rec.start();phase('listening');state.textContent=t[12];}catch(e){recognition=null;state.textContent=t[11];}};
+  d.querySelector('[data-action=stop]').onclick=()=>{handsFree=false;check.checked=false;stop();};
   d.querySelector('[data-action=close]').onclick=()=>d.close();
-  d.addEventListener('close',()=>{stop();d.remove();});
+  const visibility=()=>{if(document.hidden){handsFree=false;check.checked=false;stop();}};document.addEventListener('visibilitychange',visibility);d.addEventListener('close',()=>{handsFree=false;stop();document.removeEventListener('visibilitychange',visibility);d.remove();});
   d.showModal();
 };
 

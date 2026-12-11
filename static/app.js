@@ -370,9 +370,9 @@ $('voiceNav').onclick = () => {
   const lang = window.leafcareLanguage?.() || 'en';
   const locale = {en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[lang] || 'en-IN';
   const t = ({
-    en:['Farm voice assistant','Ask about your latest scan, treatment or fertilizer. Microphone audio may be processed by your browser provider.','Listen','Ask','Stop','Close','Latest scan','Treatment','Fertilizer','No scan yet. Scan a leaf first.','I can answer questions about your latest scan, treatment and fertilizer. Try one of the buttons.','Microphone unavailable. Type your question instead.','Listening…','Type your question','Ready','Saved treatment advice may be in the language used during the scan.'],
-    hi:['कृषि आवाज़ सहायक','पिछली जाँच, उपचार या खाद के बारे में पूछें। माइक्रोफोन की आवाज़ ब्राउज़र सेवा द्वारा संसाधित हो सकती है।','सुनें','पूछें','रोकें','बंद करें','पिछली जाँच','उपचार','खाद','पहले पत्ती की जाँच करें।','मैं पिछली जाँच, उपचार और खाद के बारे में बता सकता हूँ। नीचे दिए विकल्प चुनें।','माइक्रोफोन उपलब्ध नहीं है। सवाल लिखें।','सुन रहा हूँ…','सवाल लिखें','तैयार','सहेजी गई उपचार सलाह जाँच के समय की भाषा में हो सकती है।'],
-    mr:['शेती आवाज सहाय्यक','शेवटची तपासणी, उपचार किंवा खताबद्दल विचारा. मायक्रोफोनचा आवाज ब्राउझर सेवेद्वारे प्रक्रिया केला जाऊ शकतो.','ऐका','विचारा','थांबवा','बंद करा','शेवटची तपासणी','उपचार','खत','आधी पानाची तपासणी करा.','मी शेवटची तपासणी, उपचार आणि खताबद्दल सांगू शकतो. खालील पर्याय निवडा.','मायक्रोफोन उपलब्ध नाही. प्रश्न लिहा.','ऐकत आहे…','प्रश्न लिहा','तयार','जतन केलेला उपचार सल्ला तपासणीच्या वेळच्या भाषेत असू शकतो.']
+    en:['Farm voice assistant','Ask about your latest scan, treatment or fertilizer. Microphone audio may be processed by your browser provider. Questions and latest scan details may be sent to the AI provider.','Listen','Ask','Stop','Close','Latest scan','Treatment','Fertilizer','No scan yet. Scan a leaf first.','I can answer questions about your latest scan, treatment and fertilizer. Try one of the buttons.','Microphone unavailable. Type your question instead.','Listening…','Type your question','Ready','Saved treatment advice may be in the language used during the scan.'],
+    hi:['कृषि आवाज़ सहायक','पिछली जाँच, उपचार या खाद के बारे में पूछें। माइक्रोफोन की आवाज़ ब्राउज़र सेवा द्वारा संसाधित हो सकती है। सवाल और पिछली जाँच AI सेवा को भेजे जा सकते हैं।','सुनें','पूछें','रोकें','बंद करें','पिछली जाँच','उपचार','खाद','पहले पत्ती की जाँच करें।','मैं पिछली जाँच, उपचार और खाद के बारे में बता सकता हूँ। नीचे दिए विकल्प चुनें।','माइक्रोफोन उपलब्ध नहीं है। सवाल लिखें।','सुन रहा हूँ…','सवाल लिखें','तैयार','सहेजी गई उपचार सलाह जाँच के समय की भाषा में हो सकती है।'],
+    mr:['शेती आवाज सहाय्यक','शेवटची तपासणी, उपचार किंवा खताबद्दल विचारा. मायक्रोफोनचा आवाज ब्राउझर सेवेद्वारे प्रक्रिया केला जाऊ शकतो. प्रश्न आणि शेवटची तपासणी AI सेवेला पाठवली जाऊ शकते.','ऐका','विचारा','थांबवा','बंद करा','शेवटची तपासणी','उपचार','खत','आधी पानाची तपासणी करा.','मी शेवटची तपासणी, उपचार आणि खताबद्दल सांगू शकतो. खालील पर्याय निवडा.','मायक्रोफोन उपलब्ध नाही. प्रश्न लिहा.','ऐकत आहे…','प्रश्न लिहा','तयार','जतन केलेला उपचार सल्ला तपासणीच्या वेळच्या भाषेत असू शकतो.']
   })[lang] || [];
   if(document.getElementById('farmVoiceDialog')) return;
   const d=document.createElement('dialog'); d.id='farmVoiceDialog';
@@ -380,9 +380,9 @@ $('voiceNav').onclick = () => {
   d.innerHTML='<h2 style="margin:0 0 12px">🎙 '+t[0]+'</h2><p>'+t[1]+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0"><button type="button" class="secondary" data-intent="scan">'+t[6]+'</button><button type="button" class="secondary" data-intent="treatment">'+t[7]+'</button><button type="button" class="secondary" data-intent="fertilizer">'+t[8]+'</button></div><form style="display:flex;gap:8px"><input style="min-width:0;flex:1;padding:10px;border:1px solid #cbdacf;border-radius:8px" aria-label="'+t[14]+'" placeholder="'+t[14]+'"><button class="primary">'+t[3]+'</button></form><p role="status" style="margin:12px 0"></p><div aria-live="polite" style="padding:14px;background:#f0f7ef;border-radius:10px;line-height:1.6"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="primary" data-action="mic">🎙 '+t[2]+'</button><button type="button" class="secondary" data-action="stop">'+t[4]+'</button><button type="button" class="secondary" data-action="close">'+t[5]+'</button></div>';
   document.body.append(d);
   const input=d.querySelector('input'), state=d.querySelector('[role=status]'), answer=d.querySelector('[aria-live]');
-  const mic=d.querySelector('[data-action=mic]'); let recognition=null;
+  const mic=d.querySelector('[data-action=mic]'); let recognition=null; let pending=null; const history=[];
   state.textContent=t[15]; answer.textContent=t[10];
-  function stop(){if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[15];}
+  function stop(){if(pending){pending.abort();pending=null;}if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[15];}
   function reply(intent){
     stop(); const scan=scans[0]; let message=t[10];
     if(intent && !scan) message=t[9];
@@ -397,7 +397,27 @@ $('voiceNav').onclick = () => {
     answer.textContent=message;
     if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(message);u.lang=locale;u.rate=.9;const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()===locale.toLowerCase());if(voice)u.voice=voice;speechSynthesis.speak(u);}
   }
-  function ask(){const q=input.value.toLowerCase();reply(/fertili[sz]er|npk|खत|खाद|उर्वरक/.test(q)?'fertilizer':/treat|cure|उपचार|इलाज|दवा|औषध/.test(q)?'treatment':/scan|result|disease|रोग|जाँच|जांच|तपास|निकाल|बीमारी/.test(q)?'scan':null);}
+  async function ask(){
+    const question=input.value.trim(); if(!question)return;
+    stop();
+    const controller=new AbortController(); pending=controller;
+    state.textContent=({en:'Thinking…',hi:'सोच रहा हूँ…',mr:'विचार करत आहे…'})[lang];
+    try{
+      const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:JSON.stringify({question,language:lang,history}),signal:controller.signal});
+      const data=await response.json();
+      if(!response.ok||!data.reply)throw Error(data.error||'unavailable');
+      if(pending!==controller)return;
+      pending=null;state.textContent=t[15];
+      history.push({role:'user',content:question},{role:'assistant',content:data.reply});if(history.length>8)history.splice(0,history.length-8);
+      answer.textContent=data.reply;input.value='';
+      if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(data.reply);u.lang=locale;u.rate=.9;speechSynthesis.speak(u);}
+    }catch(e){
+      if(pending!==controller)return;
+      pending=null;const q=question.toLowerCase();
+      reply(/fertili[sz]er|npk|खत|खाद|उर्वरक/.test(q)?'fertilizer':/treat|cure|उपचार|इलाज|दवा|औषध/.test(q)?'treatment':/scan|result|disease|रोग|जाँच|जांच|तपास|निकाल|बीमारी/.test(q)?'scan':null);
+      state.textContent=({en:'Live AI unavailable. Using basic offline guidance.',hi:'लाइव AI उपलब्ध नहीं है। सामान्य सलाह दिखाई जा रही है।',mr:'लाइव्ह AI उपलब्ध नाही. सामान्य मार्गदर्शन दिले आहे.'})[lang];
+    }
+  }
   d.querySelector('form').onsubmit=e=>{e.preventDefault();ask();};
   d.querySelectorAll('[data-intent]').forEach(b=>b.onclick=()=>reply(b.dataset.intent));
   mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[12];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=false;rec.onresult=e=>{if(recognition!==rec)return;input.value=e.results[0][0].transcript;recognition=null;ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[12];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[15];}};try{rec.start();state.textContent=t[13];}catch(e){recognition=null;state.textContent=t[12];}};

@@ -7,9 +7,10 @@
   <title>{{ "Create account" if mode == "register" else "Log in" }} | LeafCare AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='cinematic-auth-41') }}">
 </head>
-<body class="auth-page">
+<body class="auth-page cinematic-auth">
+  <div class="auth-atmosphere" id="authAtmosphere" aria-hidden="true"></div>
   <main class="auth-layout">
     <section class="auth-story">
       <a class="auth-brand" href="{{ url_for('login') }}">
@@ -17,6 +18,7 @@
         <span>LeafCare<span class="brand-ai">AI</span><small>SMART FARMING</small></span>
       </a>
       <div class="auth-story-copy">
+        <div class="auth-hud" aria-hidden="true"><span class="auth-hud-ring"></span><svg viewBox="0 0 64 80" width="60" height="75"><path d="M25 70C3 50 12 21 57 5c3 40-6 59-32 65Z" fill="#36c6a0" stroke="#bcffe1" stroke-width="1.5"/><path d="M17 77 52 13M28 55 18 38M37 41 50 32" stroke="#cdffe7" stroke-width="2" fill="none"/></svg><span class="auth-hud-scan"></span></div>
         <span class="eyebrow">FROM INDIAN SOIL TO A BETTER TOMORROW</span>
         <h1>Rooted in the soil.<br><em>Growing with AI.</em></h1>
         <p>Your digital farming companion for healthier crops and informed decisions.</p>
@@ -107,5 +109,6 @@
   </main>
   <script src="{{ url_for('static', filename='language.js') }}"></script>
   <script src="{{ url_for('static', filename='auth.js') }}"></script>
+  <script src="{{ url_for('static', filename='auth-effects.js', v='1') }}"></script>
 </body>
 </html>

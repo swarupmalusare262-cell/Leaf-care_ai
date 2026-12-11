@@ -9,7 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 from sqlalchemy.engine import URL
 
-from app import create_app, database_uri_from_environment, prediction_crop_mismatch, localized_guidance
+from app import create_app, database_uri_from_environment, prediction_crop_mismatch, localized_guidance, prediction_is_uncertain
 from extensions import db
 from models import ScanHistory, User
 
@@ -67,10 +67,20 @@ class LeafCareAppTests(unittest.TestCase):
 
     def test_crop_mismatch_is_flagged_but_unknown_labels_are_not_guessed(self):
         self.assertTrue(prediction_crop_mismatch("Tomato", "Potato___Early_Blight"))
-        self.assertTrue(prediction_crop_mismatch("Chilli", "Pepper___Leaf_Spot"))
+        self.assertFalse(prediction_crop_mismatch("Chilli", "Pepper___Leaf_Spot"))
+        self.assertTrue(prediction_crop_mismatch("Tomato", "Aloe - Leaf Spot"))
         self.assertFalse(prediction_crop_mismatch("Tomato", "Tomato___Leaf_Mold"))
         self.assertFalse(prediction_crop_mismatch("Other", "Aloe - Leaf Spot"))
         self.assertFalse(prediction_crop_mismatch("Tomato", "Leaf Spot"))
+
+    def test_prediction_reliability_gates(self):
+        label = "Tomato___Early_Blight"
+        self.assertFalse(prediction_is_uncertain(label, {label: 0.85, "Other": 0.15}, "Needs attention"))
+        self.assertTrue(prediction_is_uncertain(label, {label: 0.247}, "Needs attention"))
+        self.assertTrue(prediction_is_uncertain(label, {}, "Needs attention"))
+        self.assertTrue(prediction_is_uncertain(label, {label: 0.65, "Other": 0.60}, "Needs attention"))
+        self.assertTrue(prediction_is_uncertain(label, {label: 0.95}, "Healthy"))
+        self.assertTrue(prediction_is_uncertain("Tomato___Healthy", {"Tomato___Healthy": 0.95}, "Needs attention"))
 
     def test_production_database_path_uses_persistent_sqlite_file(self):
         with patch.dict("os.environ", {"DATABASE_PATH": "/var/data/leafcare.db"}, clear=True):

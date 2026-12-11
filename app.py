@@ -1,0 +1,508 @@
+import logging
+import os
+import re
+import secrets
+import threading
+import uuid
+import warnings
+from datetime import datetime, timezone
+from pathlib import Path
+
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+from flask_login import current_user, login_required, login_user, logout_user
+from flask_wtf.csrf import CSRFError
+from gradio_client import Client, handle_file
+from PIL import Image, ImageOps, UnidentifiedImageError
+from sqlalchemy import text
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.utils import secure_filename
+
+from extensions import csrf, db, login_manager
+from forms import LoginForm, RegistrationForm
+from models import ScanHistory, User
+
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_FOLDER = BASE_DIR / "uploads"
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+ALLOWED_FORMATS = {
+    "jpg": "JPEG",
+    "jpeg": "JPEG",
+    "png": "PNG",
+    "webp": "WEBP",
+}
+ALLOWED_CROPS = {"Tomato", "Potato", "Chilli", "Rice", "Other"}
+SPACE_URL = "https://kumarjitc-indoor-plant-disease-gradio-app.hf.space"
+API_NAME = "/predict"
+MIN_IMAGE_DIMENSION = 80
+MAX_IMAGE_PIXELS = 40_000_000
+
+logging.basicConfig(level=logging.INFO)
+_gradio_client = None
+_client_lock = threading.Lock()
+_prediction_lock = threading.Lock()
+
+
+def is_production():
+    return (
+        os.environ.get("FLASK_ENV", "").lower() == "production"
+        or os.environ.get("RENDER", "").lower() == "true"
+    )
+
+
+def sqlite_uri_for_path(path_value):
+    if str(path_value) == ":memory:":
+        return "sqlite://"
+    path = Path(path_value).expanduser()
+    if not path.is_absolute():
+        path = BASE_DIR / path
+    return URL.create("sqlite", database=str(path)).render_as_string(hide_password=False)
+
+
+def database_uri_from_environment():
+    database_url = os.environ.get("DATABASE_URL")
+    if database_url:
+        if database_url.startswith("postgres://"):
+            database_url = "postgresql://" + database_url[len("postgres://"):]
+        return database_url
+
+    database_path = os.environ.get("DATABASE_PATH")
+    if database_path:
+        if database_path.startswith("sqlite:"):
+            return database_path
+        return sqlite_uri_for_path(database_path)
+
+    if is_production():
+        raise RuntimeError(
+            "Production requires DATABASE_PATH or DATABASE_URL. "
+            "For Render SQLite, mount a persistent disk and set "
+            "DATABASE_PATH=/var/data/leafcare.db."
+        )
+    return sqlite_uri_for_path(BASE_DIR / "leafcare.db")
+
+
+def prepare_database_uri(database_uri):
+    url = make_url(database_uri)
+    if url.get_backend_name() != "sqlite":
+        return database_uri
+
+    database = url.database
+    if database in (None, "", ":memory:"):
+        return database_uri
+
+    path = Path(database).expanduser()
+    if not path.is_absolute():
+        path = BASE_DIR / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return url.set(database=str(path)).render_as_string(hide_password=False)
+
+
+def get_model_client():
+    global _gradio_client
+    if _gradio_client is None:
+        with _client_lock:
+            if _gradio_client is None:
+                _gradio_client = Client(SPACE_URL, verbose=False)
+    return _gradio_client
+
+
+def normalize_prediction_result(result):
+    """Normalize Gradio's positional results and named-output variants."""
+    names = ("predicted_class", "is_sick", "sickness", "top_predictions")
+    if isinstance(result, dict):
+        if isinstance(result.get("data"), (tuple, list)):
+            result = result["data"]
+        elif all(name in result for name in names):
+            return tuple(result[name] for name in names)
+        else:
+            raise ValueError("The hosted model returned unrecognized named outputs.")
+    if isinstance(result, (tuple, list)) and len(result) >= 5:
+        return result[0], result[1], result[2], result[4]
+    raise ValueError("The hosted model returned an unexpected response.")
+
+
+def format_top_predictions(value, predicted_class):
+    """Normalize Gradio Label output to alternative class names."""
+    if isinstance(value, dict):
+        rows = value.get("confidences") or []
+        if not rows and value and all(
+            isinstance(item, (int, float)) for item in value.values()
+        ):
+            rows = [{"label": label} for label in value]
+    elif isinstance(value, (tuple, list)):
+        rows = value
+    else:
+        rows = []
+
+    alternatives = []
+    winning_label = str(predicted_class or "").strip().casefold()
+    for row in rows:
+        if isinstance(row, dict):
+            label = row.get("label")
+        elif isinstance(row, (tuple, list)) and row:
+            label = row[0]
+        else:
+            continue
+        label = str(label or "").strip()
+        if not label or label.casefold() == winning_label:
+            continue
+        alternatives.append({"label": label})
+        if len(alternatives) == 3:
+            break
+    return alternatives
+
+
+def get_health_status(is_sick, sickness, predicted_class):
+    """Return a display status based on the model's health/disease outputs."""
+    if isinstance(is_sick, bool):
+        return "Needs attention" if is_sick else "Healthy"
+
+    sick_value = str(is_sick or "").strip().casefold()
+    if sick_value in {"true", "yes", "1", "sick", "unhealthy"}:
+        return "Needs attention"
+    if sick_value in {"false", "no", "0", "healthy"}:
+        return "Healthy"
+
+    result_text = " ".join(
+        str(value or "") for value in (sickness, predicted_class)
+    ).casefold()
+    if any(term in result_text for term in ("healthy", "no disease", "not sick", "normal")):
+        return "Healthy"
+    if sickness:
+        return "Needs attention"
+    return "Uncertain"
+
+
+def general_guidance(health_status):
+    """Provide conservative general steps, not chemical/pesticide prescriptions."""
+    if health_status == "Healthy":
+        return (
+            "The model did not flag a disease in this image. Continue monitoring "
+            "new growth, water at the soil level where practical, and maintain "
+            "good field hygiene. A healthy prediction does not guarantee that "
+            "the whole plant is disease-free."
+        )
+    return (
+        "Remove and dispose of severely affected plant material where appropriate, "
+        "avoid handling wet foliage, keep tools clean, and avoid overhead watering "
+        "if it keeps leaves wet. Check nearby plants for similar symptoms and seek "
+        "confirmation from a local agricultural extension officer before applying "
+        "any pesticide or treatment. The correct treatment depends on the crop, "
+        "confirmed cause, and local guidance."
+    )
+
+
+def serialize_scan(scan):
+    scanned_at = scan.scanned_at
+    if scanned_at.tzinfo is None:
+        scanned_at = scanned_at.replace(tzinfo=timezone.utc)
+    return {
+        "id": scan.id,
+        "crop": scan.plant_name,
+        "disease": scan.disease_name,
+        "health_status": scan.health_status,
+        "advice": scan.treatment_advice,
+        "time": scanned_at.astimezone().strftime("%b %d, %Y %I:%M %p"),
+    }
+
+
+def create_app(test_config=None):
+    test_config = test_config or {}
+    production = is_production()
+    secret_key = test_config.get("SECRET_KEY") or os.environ.get("SECRET_KEY")
+    if not secret_key:
+        if production:
+            raise RuntimeError("SECRET_KEY must be configured in production.")
+        secret_key = secrets.token_urlsafe(32)
+
+    configured_database_uri = test_config.get("SQLALCHEMY_DATABASE_URI")
+    if configured_database_uri:
+        database_uri = configured_database_uri
+    else:
+        database_uri = database_uri_from_environment()
+    database_uri = prepare_database_uri(database_uri)
+
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=secret_key,
+        SQLALCHEMY_DATABASE_URI=database_uri,
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        MAX_CONTENT_LENGTH=MAX_UPLOAD_BYTES + 64 * 1024,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SECURE=production,
+        SESSION_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_HTTPONLY=True,
+        REMEMBER_COOKIE_SECURE=production,
+        REMEMBER_COOKIE_SAMESITE="Lax",
+        WTF_CSRF_SSL_STRICT=production,
+        WTF_CSRF_TIME_LIMIT=3600,
+    )
+    app.config.update(test_config)
+    UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+    db.init_app(app)
+    login_manager.init_app(app)
+    login_manager.login_view = "login"
+    login_manager.session_protection = "strong"
+    csrf.init_app(app)
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        try:
+            return db.session.get(User, int(user_id))
+        except (TypeError, ValueError):
+            return None
+
+    @login_manager.unauthorized_handler
+    def handle_unauthorized():
+        if request.path.startswith("/api/"):
+            return jsonify(error="Please log in to continue."), 401
+        flash("Please log in to access your dashboard.", "error")
+        return redirect(url_for("login"))
+
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(error):
+        message = "Your form expired or could not be verified. Refresh the page and try again."
+        if request.path.startswith("/api/"):
+            return jsonify(error=message), 400
+        return render_template("error.html", message=message), 400
+
+    @app.errorhandler(413)
+    def too_large(_error):
+        return jsonify(error="Image is too large. Please upload an image under 8 MB."), 413
+
+    @app.get("/")
+    def home():
+        return redirect(url_for("dashboard"))
+
+    @app.route("/register", methods=["GET", "POST"])
+    def register():
+        if current_user.is_authenticated:
+            return redirect(url_for("dashboard"))
+
+        form = RegistrationForm()
+        if form.validate_on_submit():
+            email = form.email.data
+            if User.query.filter_by(email=email).first():
+                form.email.errors.append("An account with this email already exists.")
+            else:
+                user = User(full_name=form.full_name.data, email=email)
+                user.set_password(form.password.data)
+                try:
+                    db.session.add(user)
+                    db.session.commit()
+                except IntegrityError:
+                    db.session.rollback()
+                    form.email.errors.append("An account with this email already exists.")
+                except SQLAlchemyError:
+                    db.session.rollback()
+                    app.logger.exception("Could not register a user")
+                    flash("Registration could not be completed. Please try again.", "error")
+                else:
+                    login_user(user)
+                    flash("Your account is ready.", "success")
+                    return redirect(url_for("dashboard"))
+
+        return render_template("auth.html", form=form, mode="register")
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        if current_user.is_authenticated:
+            return redirect(url_for("dashboard"))
+
+        form = LoginForm()
+        if form.validate_on_submit():
+            user = User.query.filter_by(email=form.email.data).first()
+            if user is None or not user.check_password(form.password.data):
+                flash("Email or password is incorrect.", "error")
+            else:
+                login_user(user, remember=form.remember.data, fresh=True)
+                return redirect(url_for("dashboard"))
+
+        return render_template("auth.html", form=form, mode="login")
+
+    @app.post("/logout")
+    @login_required
+    def logout():
+        logout_user()
+        flash("You have been logged out.", "success")
+        return redirect(url_for("login"))
+
+    @app.get("/dashboard")
+    @login_required
+    def dashboard():
+        scans = (
+            ScanHistory.query
+            .filter_by(user_id=current_user.id)
+            .order_by(ScanHistory.scanned_at.desc())
+            .all()
+        )
+        return render_template(
+            "index.html",
+            scans=[serialize_scan(scan) for scan in scans],
+        )
+
+    @app.delete("/api/history")
+    @login_required
+    def delete_history():
+        deleted_count = ScanHistory.query.filter_by(user_id=current_user.id).delete()
+        try:
+            db.session.commit()
+        except SQLAlchemyError:
+            db.session.rollback()
+            app.logger.exception("Could not delete scan history for user %s", current_user.id)
+            return jsonify(error="Scan history could not be deleted. Please try again."), 500
+        return jsonify(deleted=deleted_count)
+
+    @app.post("/api/analyze")
+    @login_required
+    def analyze():
+        if request.mimetype != "multipart/form-data":
+            return jsonify(error="Upload the image as multipart/form-data using the 'image' field."), 415
+        if "image" not in request.files:
+            app.logger.info("Rejected image request: multipart field 'image' is missing")
+            return jsonify(error="No image was received. Select a file and try again."), 400
+
+        uploaded_file = request.files["image"]
+        if not uploaded_file.filename:
+            return jsonify(error="No image selected. Choose a JPG, PNG, or WEBP file."), 400
+
+        extension = uploaded_file.filename.rsplit(".", 1)[-1].lower() if "." in uploaded_file.filename else ""
+        expected_format = ALLOWED_FORMATS.get(extension)
+        if expected_format is None:
+            return jsonify(error="Unsupported file type. Please upload a JPG, JPEG, PNG, or WEBP image."), 400
+
+        crop = (request.form.get("crop") or "Other").strip()
+        if crop not in ALLOWED_CROPS:
+            return jsonify(error="Choose one of the available plant types."), 400
+
+        saved_path = None
+        try:
+            uploaded_file.stream.seek(0, os.SEEK_END)
+            upload_size = uploaded_file.stream.tell()
+            uploaded_file.stream.seek(0)
+            if upload_size > MAX_UPLOAD_BYTES:
+                return jsonify(error="Image is too large. Please upload an image under 8 MB."), 413
+
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(uploaded_file.stream) as image:
+                    actual_format = image.format
+                    image.verify()
+
+                if actual_format != expected_format:
+                    return jsonify(error="The file extension does not match the image contents."), 400
+
+                uploaded_file.stream.seek(0)
+                with Image.open(uploaded_file.stream) as image:
+                    width, height = image.size
+                    if width < MIN_IMAGE_DIMENSION or height < MIN_IMAGE_DIMENSION:
+                        return jsonify(error="Image is too small. Please use a photo at least 80 × 80 pixels."), 400
+                    if width * height > MAX_IMAGE_PIXELS:
+                        return jsonify(error="Image dimensions are too large. Please resize the photo and try again."), 400
+                    image.load()
+                    normalized_image = ImageOps.exif_transpose(image).convert("RGB")
+
+            filename = secure_filename(f"{uuid.uuid4().hex}.jpg")
+            saved_path = UPLOAD_FOLDER / filename
+            normalized_image.save(saved_path, format="JPEG", quality=92)
+
+            try:
+                with _prediction_lock:
+                    raw_result = get_model_client().predict(
+                        handle_file(str(saved_path)),
+                        api_name=API_NAME,
+                    )
+                predicted_class, is_sick, sickness, raw_top_predictions = (
+                    normalize_prediction_result(raw_result)
+                )
+            except Exception:
+                app.logger.exception("Hosted plant model request failed")
+                return jsonify(
+                    error=(
+                        "The hosted AI model is unavailable or still starting. "
+                        "Please wait a moment and try again."
+                    )
+                ), 503
+
+            disease = str(predicted_class or "").strip()
+            if not disease:
+                app.logger.error("Hosted plant model returned an empty predicted_class")
+                return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
+
+            health_status = get_health_status(is_sick, sickness, disease)
+            advice = general_guidance(health_status)
+            scan = ScanHistory(
+                user_id=current_user.id,
+                plant_name=crop,
+                disease_name=disease,
+                health_status=health_status,
+                treatment_advice=advice,
+            )
+            db.session.add(scan)
+            try:
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                app.logger.exception("Prediction succeeded but scan history could not be saved")
+                return jsonify(
+                    error="The analysis completed, but it could not be saved to scan history. Please try again."
+                ), 503
+
+            return jsonify(
+                crop=crop,
+                disease=disease,
+                is_sick=str(is_sick or ""),
+                sickness=str(sickness or ""),
+                health_status=health_status,
+                top_predictions=format_top_predictions(raw_top_predictions, disease),
+                advice=advice,
+                scan=serialize_scan(scan),
+            )
+        except (
+            UnidentifiedImageError,
+            OSError,
+            ValueError,
+            Image.DecompressionBombError,
+            Image.DecompressionBombWarning,
+        ):
+            app.logger.info("Rejected unreadable or unsafe image upload", exc_info=True)
+            return jsonify(error="The uploaded file is not a valid, safely readable image."), 400
+        except Exception:
+            app.logger.exception("Unexpected error while processing image upload")
+            return jsonify(error="The image could not be processed. Please try another photo."), 500
+        finally:
+            if saved_path and saved_path.exists():
+                try:
+                    saved_path.unlink()
+                except OSError:
+                    app.logger.warning("Could not remove temporary upload: %s", saved_path)
+
+    @app.get("/health")
+    def health():
+        try:
+            db.session.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            db.session.rollback()
+            app.logger.exception("Health check could not reach the database")
+            return jsonify(status="unhealthy"), 503
+        return jsonify(status="ok"), 200
+
+    with app.app_context():
+        db.create_all()
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(
+        host="0.0.0.0",
+        port=port,
+        debug=os.environ.get("FLASK_ENV", "development").lower() == "development",
+    )

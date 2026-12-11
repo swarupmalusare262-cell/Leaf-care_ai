@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ "Create account" if mode == "register" else "Log in" }} | LeafCare AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-story">
+      <a class="auth-brand" href="{{ url_for('login') }}">
+        <span class="auth-brand-icon">✿</span>
+        <span>LeafCare<span class="brand-ai">AI</span><small>SMART FARMING</small></span>
+      </a>
+      <div class="auth-story-copy">
+        <span class="eyebrow">A HEALTHIER HARVEST STARTS HERE</span>
+        <h1>Grow with a little more <em>insight.</em></h1>
+        <p>Keep your plant screenings and practical next steps together in one private farmer workspace.</p>
+        <div class="auth-story-note"><span>✦</span> Your scans are saved to your account, not shared with other farmers.</div>
+      </div>
+      <div class="auth-leaf-art" aria-hidden="true"><i></i><b></b><span></span></div>
+    </section>
+
+    <section class="auth-form-side">
+      <div class="auth-card">
+        <div class="auth-card-heading">
+          <div class="auth-mobile-brand">✿ LeafCare AI</div>
+          <span class="eyebrow">{{ "FARMER ACCOUNT" if mode == "register" else "WELCOME BACK" }}</span>
+          <h2>{{ "Create your account" if mode == "register" else "Log in to LeafCare" }}</h2>
+          <p>{{ "Sign up to keep your plant health history in one place." if mode == "register" else "Your farm health workspace is ready when you are." }}</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="auth-flashes" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="auth-alert {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" class="auth-form" novalidate>
+          {{ form.hidden_tag() }}
+
+          {% if mode == "register" %}
+            <div class="auth-field">
+              {{ form.full_name.label }}
+              {{ form.full_name(class_="auth-input", autocomplete="name", placeholder="Your full name") }}
+              {% for error in form.full_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="auth-field">
+            {{ form.email.label }}
+            {{ form.email(class_="auth-input", autocomplete="email", placeholder="you@example.com", type="email") }}
+            {% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+
+          <div class="auth-field">
+            {{ form.password.label }}
+            <div class="password-control">
+              {{ form.password(class_="auth-input", autocomplete="new-password" if mode == "register" else "current-password", placeholder="At least 8 characters", id="password") }}
+              <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password">Show</button>
+            </div>
+            {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+
+          {% if mode == "register" %}
+            <div class="auth-field">
+              {{ form.confirm_password.label }}
+              <div class="password-control">
+                {{ form.confirm_password(class_="auth-input", autocomplete="new-password", placeholder="Enter your password again", id="confirm-password") }}
+                <button type="button" class="password-toggle" data-password-toggle="confirm-password" aria-label="Show password">Show</button>
+              </div>
+              {% for error in form.confirm_password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+          {% else %}
+            <label class="remember-row">
+              {{ form.remember() }}
+              <span>Remember me</span>
+            </label>
+          {% endif %}
+
+          <button type="submit" class="auth-submit">{{ "Create account" if mode == "register" else "Log in" }} <span>→</span></button>
+        </form>
+
+        <p class="auth-switch">
+          {{ "Already have an account?" if mode == "register" else "New to LeafCare AI?" }}
+          <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ "Log in" if mode == "register" else "Create an account" }}</a>
+        </p>
+        <a class="auth-back" href="{{ url_for('login') }}">LeafCare AI <span>·</span> Plant health workspace</a>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='auth.js') }}"></script>
+</body>
+</html>

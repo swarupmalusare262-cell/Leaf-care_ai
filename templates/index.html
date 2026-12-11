@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>LeafCare AI | Plant Health Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">✿</div><div>LeafCare<span>AI</span><small>SMART FARMING</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav active" data-target="dashboard"><span>⌂</span> Overview</button>
+  <button class="nav" data-target="scanner"><span>◎</span> Disease scanner</button>
+  <button class="nav" data-target="history"><span>▤</span> Scan history</button>
+  <div class="nav-label tools-label">TOOLS</div>
+  <button class="nav" id="voiceNav"><span>◖</span> Voice assistant</button>
+  <div class="sidebar-bottom">
+    <div class="help-card"><div class="help-leaf">✳</div><b>Growing better, together.</b><p>Your scans are private to your farmer account. Confirm uncertain results with an expert.</p></div>
+    <div class="profile"><div class="avatar">{{ current_user.full_name[:1]|upper }}</div><div class="profile-copy"><b>{{ current_user.full_name }}</b><small>{{ current_user.email }}</small></div></div>
+    <form class="sidebar-logout" method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="nav" type="submit"><span>↪</span> Log out</button>
+    </form>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="mobile-brand">✿ LeafCare AI</div>
+    <div class="crumb">Workspace <span>/</span> <b id="crumbName">Overview</b></div>
+    <div class="top-right"><span class="status-dot"></span> Hosted AI screening <div class="top-avatar">{{ current_user.full_name[:1]|upper }}</div><form class="top-logout" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form></div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="dashboard-flashes" aria-live="polite">
+        {% for category, message in messages %}<div class="auth-alert {{ category }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <section id="dashboard" class="page active-page">
+    <div class="welcome">
+      <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} <span>🌱</span></h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
+      <button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button>
+    </div>
+    <div class="hero">
+      <div class="hero-copy"><span class="pill">✦ AI-POWERED PLANT CARE</span><h2>Every leaf tells<br> a <em>story.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
+      <div class="hero-art"><div class="sun"></div><div class="leaf leaf-one"></div><div class="leaf leaf-two"></div><div class="leaf leaf-three"></div><div class="art-caption">HEALTHIER PLANTS<br><b>START HERE</b></div></div>
+    </div>
+    <div class="section-head"><div><h3>Your farm at a glance</h3><p>Summary of scans saved to your account.</p></div><span class="date-chip">◷ All time</span></div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-icon green">◎</div><span class="stat-label">TOTAL SCANS</span><strong id="totalScans">0</strong><small>Saved to your account</small></div>
+      <div class="stat-card"><div class="stat-icon blue">♧</div><span class="stat-label">HEALTHY PLANTS</span><strong id="healthyCount">0</strong><small>Screened as healthy</small></div>
+      <div class="stat-card"><div class="stat-icon orange">⌁</div><span class="stat-label">NEEDS ATTENTION</span><strong id="attentionCount">0</strong><small>Screenings flagged for review</small></div>
+      <div class="stat-card"><div class="stat-icon blue">♧</div><span class="stat-label">PLANT TYPES</span><strong id="cropCount">0</strong><small>Different crops scanned</small></div>
+    </div>
+    <div class="bottom-grid">
+      <div class="panel"><div class="panel-title"><div><h3>Recent activity</h3><p>Your latest saved leaf checks.</p></div><button class="text-button" onclick="showPage('history')">View all →</button></div><div id="recentList" class="empty-state"><div class="empty-icon">▧</div><b>No scans yet</b><p>Your recent scan activity will show up here.</p></div></div>
+      <div class="tip-panel"><div class="tip-symbol">✦</div><span class="eyebrow">FIELD TIP</span><h3>A clearer photo,<br>a better result.</h3><p>Photograph one leaf in natural light. Keep the leaf in focus and avoid busy backgrounds.</p><button onclick="showPage('scanner')">Try the scanner →</button></div>
+    </div>
+  </section>
+
+  <section id="scanner" class="page">
+    <div class="page-heading"><div class="eyebrow">PLANT HEALTH ANALYSIS</div><h1>Leaf disease scanner</h1><p>Upload or capture a clear leaf photo for hosted AI screening.</p></div>
+    <div class="scanner-layout">
+      <div class="panel upload-panel">
+        <div class="panel-title"><div><h3>Upload leaf image</h3><p>Choose a crop and add a photo of the affected leaf.</p></div><span class="step">STEP 01</span></div>
+        <label class="field-label" for="crop">Select crop type</label>
+        <select id="crop"><option>Tomato</option><option>Potato</option><option>Chilli</option><option>Rice</option><option>Other</option></select>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+          <div id="uploadPrompt"><div class="upload-symbol">↑</div><b>Drop your leaf image here</b><p>or <button class="inline-link" id="browseBtn">browse files</button> from your device</p><small>JPG, PNG or WEBP · Max 8 MB</small></div>
+          <img id="preview" alt="Selected leaf preview" hidden>
+          <div id="fileName" class="file-name"></div>
+        </div>
+        <div class="action-row"><button class="secondary" id="cameraBtn">▣ Open camera</button><button class="primary" id="analyzeBtn" disabled>Analyze leaf <span>→</span></button></div>
+        <div class="camera-box" id="cameraBox" hidden><video id="video" autoplay playsinline></video><div class="camera-actions"><button class="secondary" id="captureBtn">Capture photo</button><button class="quiet" id="closeCamera">Close</button></div></div>
+        <p class="privacy-note">♧ Your image is temporarily processed by the hosted AI service and is not stored with your scan history.</p>
+      </div>
+      <div class="panel result-panel">
+        <div class="panel-title result-title"><h3>Analysis result</h3></div>
+        <div id="resultEmpty" class="result-empty"><div class="scan-illustration"><div class="scan-ring">✿</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><b>Waiting for your leaf</b><p>Upload a photo and select <b>Analyze leaf</b> to see the AI result.</p></div>
+        <div id="analysisLoading" class="analysis-loading" hidden role="status" aria-live="polite"><span class="loading-spinner"></span><b>Analyzing your leaf</b><p>Connecting to the hosted AI model. This may take a little while if it is waking up.</p></div>
+        <div id="analysisError" class="analysis-error" hidden role="alert"></div>
+        <div id="resultContent" hidden>
+          <div class="result-tag">HOSTED AI SCREENING RESULT</div>
+          <span id="healthStatus" class="health-status"></span>
+          <h2 id="resultDisease">—</h2>
+          <div class="advice-box"><b>Suggested next steps</b><p id="adviceText"></p></div>
+          <div class="advice-box"><b>Other likely predictions (up to 3)</b><div id="topPredictions" class="top-predictions"><span>Not provided by the model</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" class="page">
+    <div class="page-heading"><div class="eyebrow">YOUR ACTIVITY</div><h1>Scan history</h1><p>Review screenings saved to your private account.</p></div>
+    <div class="panel">
+      <div class="panel-title"><div><h3>All scans</h3><p id="historyCount">0 records</p></div><button class="text-button" id="clearHistory">Delete all history</button></div>
+      <div id="historyTable" class="empty-state"><div class="empty-icon">▤</div><b>No scan records</b><p>Complete your first scan to build your history.</p></div>
+    </div>
+  </section>
+
+  <footer>LeafCare AI · Plant health screening <span>Private farmer workspace</span></footer>
+</main>
+<script id="initialScans" type="application/json">{{ scans|tojson }}</script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

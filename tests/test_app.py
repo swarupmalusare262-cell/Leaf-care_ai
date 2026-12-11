@@ -1,0 +1,249 @@
+import json
+import re
+import tempfile
+import unittest
+from io import BytesIO
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+from sqlalchemy.engine import URL
+
+from app import create_app
+from extensions import db
+from models import ScanHistory, User
+
+
+class LeafCareAppTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        database_uri = URL.create(
+            "sqlite",
+            database=str(Path(self.temp_dir.name) / "test-leafcare.db"),
+        ).render_as_string(hide_password=False)
+        self.app = create_app({
+            "TESTING": True,
+            "SECRET_KEY": "test-key-not-for-deployment",
+            "SQLALCHEMY_DATABASE_URI": database_uri,
+            "WTF_CSRF_ENABLED": False,
+        })
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        with self.app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+        self.temp_dir.cleanup()
+
+    def register(self, name="Asha Farmer", email="asha@example.test", password="leafcare123"):
+        return self.client.post(
+            "/register",
+            data={
+                "full_name": name,
+                "email": email,
+                "password": password,
+                "confirm_password": password,
+            },
+            follow_redirects=True,
+        )
+
+    def create_user(self, name, email):
+        user = User(full_name=name, email=email)
+        user.set_password("leafcare123")
+        db.session.add(user)
+        db.session.commit()
+        return user
+
+    def test_registration_hashes_password_and_rejects_duplicate_email(self):
+        response = self.register()
+        self.assertEqual(response.status_code, 200)
+        with self.app.app_context():
+            user = User.query.filter_by(email="asha@example.test").one()
+            self.assertNotEqual(user.password_hash, "leafcare123")
+            self.assertTrue(user.check_password("leafcare123"))
+
+        self.client.post("/logout")
+        duplicate = self.client.post(
+            "/register",
+            data={
+                "full_name": "Another Farmer",
+                "email": "ASHA@example.test",
+                "password": "leafcare123",
+                "confirm_password": "leafcare123",
+            },
+        )
+        self.assertEqual(duplicate.status_code, 200)
+        self.assertIn(b"already exists", duplicate.data)
+        with self.app.app_context():
+            self.assertEqual(User.query.count(), 1)
+
+    def test_registration_validates_required_fields_and_confirmation(self):
+        response = self.client.post("/register", data={
+            "full_name": "A",
+            "email": "not-an-email",
+            "password": "short",
+            "confirm_password": "different",
+        })
+        self.assertEqual(response.status_code, 200)
+        with self.app.app_context():
+            self.assertEqual(User.query.count(), 0)
+
+    def test_login_success_failure_remember_and_logout(self):
+        self.register()
+        self.client.post("/logout")
+
+        wrong_password = self.client.post("/login", data={
+            "email": "asha@example.test",
+            "password": "incorrect",
+        })
+        self.assertEqual(wrong_password.status_code, 200)
+        self.assertIn(b"Email or password is incorrect", wrong_password.data)
+
+        response = self.client.post("/login", data={
+            "email": "ASHA@example.test",
+            "password": "leafcare123",
+            "remember": "y",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/dashboard")
+        dashboard = self.client.get("/dashboard")
+        self.assertIn(b"Good day, Asha Farmer", dashboard.data)
+
+        logout = self.client.post("/logout")
+        self.assertEqual(logout.status_code, 302)
+        self.assertEqual(self.client.get("/dashboard").status_code, 302)
+        self.assertEqual(self.client.get("/logout").status_code, 405)
+
+    def test_private_routes_require_authentication(self):
+        dashboard = self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code, 302)
+        self.assertIn("/login", dashboard.headers["Location"])
+        self.assertEqual(self.client.post("/api/analyze").status_code, 401)
+        self.assertEqual(self.client.delete("/api/history").status_code, 401)
+
+    def test_scan_history_is_private_and_delete_only_affects_current_user(self):
+        with self.app.app_context():
+            first = self.create_user("Asha Farmer", "asha@example.test")
+            second = self.create_user("Bala Farmer", "bala@example.test")
+            db.session.add_all([
+                ScanHistory(
+                    user_id=first.id,
+                    plant_name="Tomato",
+                    disease_name="Tomato___Leaf_Mold_Asha",
+                    health_status="Needs attention",
+                    treatment_advice="Keep foliage dry.",
+                ),
+                ScanHistory(
+                    user_id=second.id,
+                    plant_name="Potato",
+                    disease_name="Potato___Blight_Bala",
+                    health_status="Needs attention",
+                    treatment_advice="Check nearby plants.",
+                ),
+            ])
+            db.session.commit()
+
+        self.client.post("/login", data={"email": "asha@example.test", "password": "leafcare123"})
+        response = self.client.get("/dashboard")
+        match = re.search(rb'<script id="initialScans" type="application/json">(.*?)</script>', response.data)
+        self.assertIsNotNone(match)
+        scans = json.loads(match.group(1))
+        self.assertEqual([scan["disease"] for scan in scans], ["Tomato___Leaf_Mold_Asha"])
+        deleted = self.client.delete("/api/history")
+        self.assertEqual(deleted.status_code, 200)
+
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.filter_by(user_id=1).count(), 0)
+            self.assertEqual(ScanHistory.query.filter_by(user_id=2).count(), 1)
+
+    def test_valid_ai_result_is_saved_for_logged_in_user(self):
+        self.register()
+
+        class FakeModel:
+            def predict(self, _image, api_name=None):
+                self_api = api_name
+                assert self_api == "/predict"
+                return (
+                    "Tomato___Leaf_Mold",
+                    "True",
+                    "Leaf mold",
+                    "not displayed",
+                    {"confidences": [
+                        {"label": "Tomato___Leaf_Mold", "confidence": 0.8},
+                        {"label": "Tomato___Early_Blight", "confidence": 0.2},
+                    ]},
+                )
+
+        image_bytes = BytesIO()
+        Image.new("RGB", (120, 120), "green").save(image_bytes, format="PNG")
+        with patch("app.get_model_client", return_value=FakeModel()):
+            response = self.client.post(
+                "/api/analyze",
+                data={
+                    "image": (BytesIO(image_bytes.getvalue()), "leaf.png", "image/png"),
+                    "crop": "Tomato",
+                },
+                content_type="multipart/form-data",
+            )
+
+        payload = response.get_json()
+        self.assertEqual(response.status_code, 200, payload)
+        self.assertEqual(payload["disease"], "Tomato___Leaf_Mold")
+        self.assertEqual(payload["health_status"], "Needs attention")
+        self.assertEqual(payload["top_predictions"], [{"label": "Tomato___Early_Blight"}])
+        self.assertNotIn("confidence", payload)
+        self.assertNotIn("note", payload)
+        with self.app.app_context():
+            scan = ScanHistory.query.one()
+            self.assertEqual(scan.user_id, 1)
+            self.assertEqual(scan.plant_name, "Tomato")
+            self.assertEqual(scan.disease_name, "Tomato___Leaf_Mold")
+            self.assertTrue(scan.treatment_advice)
+
+    def test_database_persists_between_app_instances(self):
+        self.register()
+        with self.app.app_context():
+            user = User.query.filter_by(email="asha@example.test").one()
+            db.session.add(ScanHistory(
+                user_id=user.id,
+                plant_name="Potato",
+                disease_name="Potato___Early_Blight",
+                health_status="Needs attention",
+                treatment_advice="Check plant stems.",
+            ))
+            db.session.commit()
+            database_uri = self.app.config["SQLALCHEMY_DATABASE_URI"]
+
+        other_app = create_app({
+            "TESTING": True,
+            "SECRET_KEY": "test-key-not-for-deployment",
+            "SQLALCHEMY_DATABASE_URI": database_uri,
+            "WTF_CSRF_ENABLED": False,
+        })
+        with other_app.app_context():
+            self.assertEqual(User.query.count(), 1)
+            self.assertEqual(ScanHistory.query.count(), 1)
+            db.session.remove()
+            db.engine.dispose()
+
+    def test_csrf_rejects_unverified_auth_form(self):
+        csrf_app = create_app({
+            "TESTING": True,
+            "SECRET_KEY": "test-key-not-for-deployment",
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+            "WTF_CSRF_ENABLED": True,
+        })
+        response = csrf_app.test_client().post("/register", data={
+            "full_name": "Asha Farmer",
+            "email": "asha@example.test",
+            "password": "leafcare123",
+            "confirm_password": "leafcare123",
+        })
+        self.assertEqual(response.status_code, 400)
+        with csrf_app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+
+
+if __name__ == "__main__":
+    unittest.main()

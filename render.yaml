@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: leafcare-ai
+    runtime: python
+    plan: starter
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    disk:
+      name: leafcare-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/leafcare.db
+      - key: FLASK_ENV
+        value: production

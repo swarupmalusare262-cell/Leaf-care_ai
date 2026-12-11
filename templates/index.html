@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body>
 <aside class="sidebar">
@@ -32,7 +33,7 @@
   <header class="topbar">
     <div class="mobile-brand">✿ LeafCare AI</div>
     <div class="crumb">Workspace <span>/</span> <b id="crumbName">Overview</b></div>
-    <div class="top-right"><label class="language-control" for="languagePicker">🌐 <select id="languagePicker" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><span class="status-dot"></span> Hosted AI screening <details class="account-menu"><summary class="account-trigger"><span class="top-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span><span>My account</span><span aria-hidden="true">⌄</span></summary><div class="account-panel"><b>Account details</b><dl><dt>Full name</dt><dd>{{ current_user.full_name }}</dd><dt>Email address</dt><dd>{{ current_user.email }}</dd></dl><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="account-logout" type="submit">Log out</button></form></div></details></div>
+    <div class="top-right"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span>Dark mode</span></button><label class="language-control" for="languagePicker">🌐 <select id="languagePicker" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><span class="status-dot"></span> Hosted AI screening <details class="account-menu"><summary class="account-trigger"><span class="top-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span><span>My account</span><span aria-hidden="true">⌄</span></summary><div class="account-panel"><b>Account details</b><dl><dt>Full name</dt><dd>{{ current_user.full_name }}</dd><dt>Email address</dt><dd>{{ current_user.email }}</dd></dl><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="account-logout" type="submit">Log out</button></form></div></details></div>
   </header>
 
   {% with messages = get_flashed_messages(with_categories=true) %}

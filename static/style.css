@@ -244,3 +244,22 @@ html:not([data-theme=dark]) .farm-workspace :is(input,select,textarea,.secondary
 .auth-farm-features span{background:#233b2eaa;border:1px solid #b7c5ad55;border-radius:5px}
 html[data-theme=dark] .farm-workspace .sidebar{background:#182b21;border:0}
 @media(max-width:760px){.farm-workspace .hero{min-height:290px}.farm-workspace .hero:before{background:linear-gradient(90deg,#142a20e8,#142a2077)}}
+
+/* Natural agricultural controls: restrained leaf detail and tactile finish. */
+.farm-workspace .primary,.auth-submit,.farm-workspace .hero-button{background:linear-gradient(115deg,#284c32,#38653e);color:#fff;border:1px solid #25452e;border-radius:8px;min-height:46px;font-weight:700;box-shadow:0 3px 8px #203a2726;transition:background .18s,box-shadow .18s,transform .18s}
+.farm-workspace .hero-button{background:linear-gradient(115deg,#d9c18c,#ead6a5);color:#263d28;border-color:#b49b65}
+.farm-workspace .primary:not(:disabled):hover,.auth-submit:not(:disabled):hover{background:#244a30;box-shadow:0 4px 12px #203a2738}
+.farm-workspace .hero-button:hover{background:#f0dfb7}
+.farm-workspace :is(.secondary,.home-mic,.theme-toggle,.account-trigger),.auth-language-trigger{background:linear-gradient(120deg,#e4e9d9,#d4dfc5);color:#29452f;border:1px solid #8fa382;border-radius:8px;min-height:44px}
+.farm-workspace :is(.secondary,.home-mic,.theme-toggle,.account-trigger):hover,.auth-language-trigger:hover{background:#c9d8bc}
+.farm-workspace .nav{border-left:3px solid transparent}
+.farm-workspace .nav.active{border-left-color:#b5c99a}
+.farm-workspace .primary:disabled,.farm-workspace .secondary:disabled,.auth-submit:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.farm-workspace button:focus-visible,.auth-page button:focus-visible,.account-trigger:focus-visible{outline:3px solid #c3a35e;outline-offset:3px}
+.farm-workspace button:not(:disabled):active,.auth-page button:not(:disabled):active{transform:translateY(1px)}
+.farm-workspace .text-button,.farm-workspace .inline-link{color:#315b38;text-decoration-thickness:1px;text-underline-offset:3px}
+.farm-workspace .tip-panel button{background:#52683e;color:#fff;border:1px solid #405431;border-radius:7px;padding:10px 14px;min-height:44px}
+.farm-workspace .home-actions .primary:before{content:"";display:inline-block;width:14px;height:9px;margin-right:7px;border:1px solid currentColor;border-radius:90% 0 90% 0;transform:rotate(-20deg);vertical-align:middle}
+html[data-theme=dark] .farm-workspace :is(.secondary,.home-mic,.theme-toggle,.account-trigger){background:#304c39;color:#e9f0df;border-color:#78936c}
+html[data-theme=dark] .farm-workspace :is(.text-button,.inline-link){color:#b8d4a6}
+@media(prefers-reduced-motion:reduce){.farm-workspace button,.auth-page button{transition:none;transform:none!important}}

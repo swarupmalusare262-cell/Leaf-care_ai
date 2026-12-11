@@ -112,3 +112,13 @@
 .auth-language-options[hidden]{display:none}
 .auth-language-options button{display:block;width:100%;border:0;border-radius:7px;background:transparent;text-align:left;padding:10px 11px;color:#405448;font:600 12px 'DM Sans';cursor:pointer}
 .auth-language-options button:hover,.auth-language-options button.selected{background:#edf6ef;color:#1d714e}
+
+/* Playful farmer quote on the dashboard home */
+.farmer-quote{position:relative;display:flex;align-items:center;gap:18px;overflow:hidden;margin:22px 0 26px;padding:19px 24px;border:1px solid #dcebdc;border-radius:16px;background:linear-gradient(110deg,#f0f8ee 0%,#fbf8e9 100%);color:#294b36}
+.farmer-quote-mark{align-self:flex-start;font-family:Georgia,serif;font-size:62px;line-height:.9;color:#8ab58d}
+.farmer-quote .eyebrow{font-size:10px;letter-spacing:1.3px;color:#64866b;font-weight:800}
+.farmer-quote p{margin:6px 0 5px;max-width:760px;font-size:15px;line-height:1.55;font-weight:600}
+.farmer-quote p strong{color:#26734f}
+.farmer-quote small{font-size:11px;color:#718474}
+.farmer-quote-art{margin-left:auto;white-space:nowrap;font-size:34px;opacity:.9}
+@media(max-width:600px){.farmer-quote{gap:10px;padding:15px}.farmer-quote p{font-size:13px}.farmer-quote-art{font-size:25px}.farmer-quote-mark{font-size:46px}}

@@ -482,3 +482,20 @@ $('readScan').onclick=()=>{
 };
 document.addEventListener('leafcare:languagechange',stopScanReading);
 $('voiceNav').addEventListener('click',stopScanReading,true);
+
+const themeToggle=$('themeToggle');
+function syncTheme(){
+ const dark=document.documentElement.dataset.theme==='dark';
+ themeToggle.setAttribute('aria-pressed',String(dark));
+ themeToggle.setAttribute('aria-label',dark?'Light mode':'Dark mode');
+ themeToggle.firstElementChild.textContent=dark?'☀':'☾';
+ themeToggle.lastElementChild.textContent=dark?'Light mode':'Dark mode';
+ window.leafcareTranslate?.();
+}
+themeToggle.onclick=()=>{
+ const dark=document.documentElement.dataset.theme!=='dark';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ try{localStorage.setItem('leafcare-theme',dark?'dark':'light');}catch(e){}
+ syncTheme();
+};
+syncTheme();

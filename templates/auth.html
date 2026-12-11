@@ -27,7 +27,14 @@
 
     <section class="auth-form-side">
       <div class="auth-card">
-        <div class="auth-language"><label for="languagePickerAuth">Language / भाषा / भाषा</label><select id="languagePickerAuth" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></div>
+        <div class="auth-language-menu">
+          <button type="button" class="auth-language-trigger" id="authLanguageTrigger" aria-expanded="false" aria-controls="authLanguageOptions">🌐 Select language</button>
+          <div class="auth-language-options" id="authLanguageOptions" hidden>
+            <button type="button" data-language-choice="en">English</button>
+            <button type="button" data-language-choice="hi">हिन्दी</button>
+            <button type="button" data-language-choice="mr">मराठी</button>
+          </div>
+        </div>
         <div class="auth-card-heading">
           <div class="auth-mobile-brand">✿ LeafCare AI</div>
           <span class="eyebrow">{{ "FARMER ACCOUNT" if mode == "register" else "WELCOME BACK" }}</span>

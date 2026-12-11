@@ -98,6 +98,7 @@
           <h2 id="resultDisease">—</h2>
           <div class="advice-box"><b>Suggested next steps</b><p id="adviceText"></p></div>
           <div class="advice-box"><b>Other likely predictions (up to 3)</b><div id="topPredictions" class="top-predictions"><span>Not provided by the model</span></div></div>
+          <button class="secondary result-print" id="printResult" type="button">🖨 Print result</button>
         </div>
       </div>
     </div>
@@ -106,7 +107,8 @@
   <section id="history" class="page">
     <div class="page-heading"><div class="eyebrow">YOUR ACTIVITY</div><h1>Scan history</h1><p>Review screenings saved to your private account.</p></div>
     <div class="panel">
-      <div class="panel-title"><div><h3>All scans</h3><p id="historyCount">0 records</p></div><button class="text-button" id="clearHistory">Delete all history</button></div>
+      <div class="panel-title"><div><h3>All scans</h3><p id="historyCount">0 records</p></div><div class="history-actions"><button class="secondary" id="exportHistory" type="button">↓ Export CSV</button><button class="text-button" id="clearHistory">Delete all history</button></div></div>
+      <div class="history-filters"><input id="historySearch" type="search" placeholder="Search crop or disease…" aria-label="Search scan history"><select id="historyStatus" aria-label="Filter by health status"><option value="all">All statuses</option><option value="Healthy">Healthy</option><option value="Needs attention">Needs attention</option><option value="Uncertain">Uncertain</option></select></div>
       <div id="historyTable" class="empty-state"><div class="empty-icon">▤</div><b>No scan records</b><p>Complete your first scan to build your history.</p></div>
     </div>
   </section>

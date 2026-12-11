@@ -225,17 +225,25 @@ function updateDashboard() {
 }
 
 function renderHistory() {
-  $('historyCount').textContent = `${scans.length} records`;
+  const query = ($('historySearch')?.value || '').trim().toLowerCase();
+  const status = $('historyStatus')?.value || 'all';
+  const filtered = scans.filter(scan => {
+    const matchesQuery = [scan.crop, scan.disease, scan.advice, scan.time].some(value => String(value || '').toLowerCase().includes(query));
+    return matchesQuery && (status === 'all' || scan.health_status === status);
+  });
+  $('historyCount').textContent = `${filtered.length} of ${scans.length} records`;
   const historyTable = $('historyTable');
-  if (!scans.length) {
+  if (!scans.length || !filtered.length) {
     historyTable.className = 'empty-state';
-    historyTable.innerHTML = '<div class="empty-icon">▤</div><b>No scan records</b><p>Complete your first scan to build your history.</p>';
+    historyTable.innerHTML = scans.length
+      ? '<div class="empty-icon">⌕</div><b>No matching scans</b><p>Try another search or status filter.</p>'
+      : '<div class="empty-icon">▤</div><b>No scan records</b><p>Complete your first scan to build your history.</p>';
     return;
   }
   historyTable.className = 'scan-history';
   historyTable.innerHTML = `
     <div class="scan-history-row scan-history-head"><div>PLANT</div><div>DISEASE</div><div>HEALTH</div><div>DATE &amp; TIME</div><div>TREATMENT SUGGESTIONS</div></div>
-    ${scans.map(scan => `
+    ${filtered.map(scan => `
       <article class="scan-history-row">
         <div><small class="history-label">Plant</small><b>${escapeHtml(scan.crop)}</b></div>
         <div><small class="history-label">Disease</small><span>${escapeHtml(scan.disease)}</span></div>
@@ -245,6 +253,37 @@ function renderHistory() {
       </article>
     `).join('')}`;
 }
+
+
+$('historySearch').addEventListener('input', renderHistory);
+$('historyStatus').addEventListener('change', renderHistory);
+
+$('exportHistory').onclick = () => {
+  if (!scans.length) { toast('There are no scans to export yet.'); return; }
+  const columns = ['Date & time', 'Crop', 'Disease', 'Health status', 'Suggested next steps'];
+  const rows = scans.map(scan => [scan.time, scan.crop, scan.disease, scan.health_status, scan.advice]);
+  const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const csv = '\uFEFF' + [columns, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  const link = document.createElement('a');
+  link.href = url; link.download = 'leafcare-scan-history.csv';
+  document.body.appendChild(link); link.click(); link.remove();
+  URL.revokeObjectURL(url);
+  toast('Scan history exported as CSV.');
+};
+
+$('printResult').onclick = () => {
+  const content = $('resultContent');
+  if (content.hidden) return;
+  const popup = window.open('', '_blank', 'width=800,height=700');
+  if (!popup) { toast('Please allow pop-ups to print your result.'); return; }
+  const disease = $('resultDisease').textContent;
+  const status = $('healthStatus').textContent;
+  const advice = $('adviceText').textContent;
+  const predictions = Array.from($('topPredictions').querySelectorAll('span')).map(node => node.textContent);
+  popup.document.write('<!doctype html><html><head><title>LeafCare AI report</title><meta charset="utf-8"><style>body{font:16px Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#24382b}h1{color:#1d714e}.status{font-weight:bold;padding:8px 12px;background:#edf6ef;border-radius:8px;display:inline-block}.box{border:1px solid #dce7df;border-radius:10px;padding:16px;margin:18px 0;line-height:1.6}small{color:#64756b}</style></head><body><h1>LeafCare AI</h1><small>Plant health screening report</small><h2>' + escapeHtml(disease) + '</h2><p class="status">' + escapeHtml(status) + '</p><div class="box"><b>Suggested next steps</b><p>' + escapeHtml(advice) + '</p></div><div class="box"><b>Other likely predictions</b><p>' + predictions.map(escapeHtml).join('<br>') + '</p></div><small>AI screening is not a confirmed diagnosis. Consult a qualified agricultural expert.</small><script>window.onload=()=>window.print()<\/script></body></html>');
+  popup.document.close();
+};
 
 $('clearHistory').onclick = async () => {
   if (!confirm('Delete all scan history saved to your account?')) return;

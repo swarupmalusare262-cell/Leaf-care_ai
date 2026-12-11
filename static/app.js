@@ -377,17 +377,17 @@ $('voiceNav').onclick = () => {
   if(document.getElementById('farmVoiceDialog')) return;
   const d=document.createElement('dialog'); d.id='farmVoiceDialog';
   d.style.cssText='width:min(92vw,480px);max-height:85vh;overflow:auto;border:1px solid #dcebdc;border-radius:18px;padding:24px;background:white;color:#234332;box-shadow:0 20px 80px #0003';
-  d.innerHTML='<h2 style="margin:0 0 12px">🎙 '+t[0]+'</h2><p>'+t[1]+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0"><button type="button" class="secondary" data-intent="scan">'+t[6]+'</button><button type="button" class="secondary" data-intent="treatment">'+t[7]+'</button><button type="button" class="secondary" data-intent="fertilizer">'+t[8]+'</button></div><form style="display:flex;gap:8px"><input style="min-width:0;flex:1;padding:10px;border:1px solid #cbdacf;border-radius:8px" aria-label="'+t[14]+'" placeholder="'+t[14]+'"><button class="primary">'+t[3]+'</button></form><p role="status" style="margin:12px 0"></p><div aria-live="polite" style="padding:14px;background:#f0f7ef;border-radius:10px;line-height:1.6"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="primary" data-action="mic">🎙 '+t[2]+'</button><button type="button" class="secondary" data-action="stop">'+t[4]+'</button><button type="button" class="secondary" data-action="close">'+t[5]+'</button></div>';
+  d.innerHTML='<h2 style="margin:0 0 12px">🎙 '+t[0]+'</h2><p>'+t[1]+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0"><button type="button" class="secondary" data-intent="scan">'+t[6]+'</button><button type="button" class="secondary" data-intent="treatment">'+t[7]+'</button><button type="button" class="secondary" data-intent="fertilizer">'+t[8]+'</button></div><form style="display:flex;gap:8px"><input style="min-width:0;flex:1;padding:10px;border:1px solid #cbdacf;border-radius:8px" aria-label="'+t[13]+'" placeholder="'+t[13]+'"><button class="primary">'+t[3]+'</button></form><p role="status" style="margin:12px 0"></p><div aria-live="polite" style="padding:14px;background:#f0f7ef;border-radius:10px;line-height:1.6"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="primary" data-action="mic">🎙 '+t[2]+'</button><button type="button" class="secondary" data-action="stop">'+t[4]+'</button><button type="button" class="secondary" data-action="close">'+t[5]+'</button></div>';
   document.body.append(d);
   const input=d.querySelector('input'), state=d.querySelector('[role=status]'), answer=d.querySelector('[aria-live]');
   const mic=d.querySelector('[data-action=mic]'); let recognition=null; let pending=null; const history=[];
-  state.textContent=t[15]; answer.textContent=t[10];
-  function stop(){if(pending){pending.abort();pending=null;}if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[15];}
+  state.textContent=t[14]; answer.textContent=t[10];
+  function stop(){if(pending){pending.abort();pending=null;}if(recognition){recognition.abort();recognition=null;} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[14];}
   function reply(intent){
     stop(); const scan=scans[0]; let message=t[10];
     if(intent && !scan) message=t[9];
     else if(intent==='scan') message=scan.crop+' — '+scan.disease+'. '+scan.health_status;
-    else if(intent==='treatment') message=t[16]+' '+scan.advice;
+    else if(intent==='treatment') message=t[15]+' '+scan.advice;
     else if(intent==='fertilizer'){
       const saved=Array.from(document.querySelectorAll('#fertilizerCard [id]')).map(el=>[el,el.textContent]);
       renderFertilizerGuide(scan.crop,scan.health_status);
@@ -407,7 +407,7 @@ $('voiceNav').onclick = () => {
       const data=await response.json();
       if(!response.ok||!data.reply)throw Error(data.error||'unavailable');
       if(pending!==controller)return;
-      pending=null;state.textContent=t[15];
+      pending=null;state.textContent=t[14];
       history.push({role:'user',content:question},{role:'assistant',content:data.reply});if(history.length>8)history.splice(0,history.length-8);
       answer.textContent=data.reply;input.value='';
       if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(data.reply);u.lang=locale;u.rate=.9;speechSynthesis.speak(u);}
@@ -420,7 +420,7 @@ $('voiceNav').onclick = () => {
   }
   d.querySelector('form').onsubmit=e=>{e.preventDefault();ask();};
   d.querySelectorAll('[data-intent]').forEach(b=>b.onclick=()=>reply(b.dataset.intent));
-  mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[12];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=false;rec.onresult=e=>{if(recognition!==rec)return;input.value=e.results[0][0].transcript;recognition=null;ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[12];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[15];}};try{rec.start();state.textContent=t[13];}catch(e){recognition=null;state.textContent=t[12];}};
+  mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){state.textContent=t[12];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=false;rec.onresult=e=>{if(recognition!==rec)return;input.value=e.results[0][0].transcript;recognition=null;ask();};rec.onerror=()=>{if(recognition===rec){recognition=null;state.textContent=t[12];}};rec.onend=()=>{if(recognition===rec){recognition=null;state.textContent=t[14];}};try{rec.start();state.textContent=t[13];}catch(e){recognition=null;state.textContent=t[12];}};
   d.querySelector('[data-action=stop]').onclick=stop;
   d.querySelector('[data-action=close]').onclick=()=>d.close();
   d.addEventListener('close',()=>{stop();d.remove();});

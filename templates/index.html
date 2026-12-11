@@ -80,7 +80,7 @@
         <select id="crop"><option value="Tomato">Tomato</option><option value="Potato">Potato</option><option value="Chilli">Chilli</option><option value="Rice">Rice</option><option value="Other">Other</option></select>
         <div class="dropzone" id="dropzone">
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
-          <div id="uploadPrompt"><div class="upload-symbol">↑</div><b>Drop your leaf image here</b><p>or <button class="inline-link" id="browseBtn">browse files</button> from your device</p><small>JPG, PNG or WEBP · Max 8 MB</small></div>
+          <div id="uploadPrompt"><div class="upload-symbol"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="14" r="4"/></svg></div><b>Drop your leaf image here</b><p>or <button class="inline-link" id="browseBtn">browse files</button> from your device</p><small>JPG, PNG or WEBP · Max 8 MB</small></div>
           <img id="preview" alt="Selected leaf preview" hidden>
           <div id="fileName" class="file-name"></div>
         </div>
@@ -90,7 +90,7 @@
       </div>
       <div class="panel result-panel">
         <div class="panel-title result-title"><h3>Analysis result</h3></div>
-        <div id="resultEmpty" class="result-empty"><div class="scan-illustration"><div class="scan-ring">✿</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><b>Waiting for your leaf</b><p>Upload a photo and select <b>Analyze leaf</b> to see the AI result.</p></div>
+        <div id="resultEmpty" class="result-empty"><div class="scan-illustration"><div class="scan-ring"><svg viewBox="0 0 64 64" width="48" height="48" fill="none" aria-hidden="true"><path d="M53 8C19 7 8 24 19 45 41 55 56 32 53 8Z" fill="#66894d" stroke="#395c35" stroke-width="2"/><path d="M12 56 46 16M25 41 18 27M34 31 47 29" stroke="#dce6c9" stroke-width="2"/></svg></div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><b>Waiting for your leaf</b><p>Upload a photo and select <b>Analyze leaf</b> to see the AI result.</p></div>
         <div id="analysisLoading" class="analysis-loading" hidden role="status" aria-live="polite"><span class="loading-spinner"></span><b>Analyzing your leaf</b><p>Connecting to the hosted AI model. This may take a little while if it is waking up.</p></div>
         <div id="analysisError" class="analysis-error" hidden role="alert"></div>
         <div id="resultContent" hidden>

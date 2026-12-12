@@ -1121,3 +1121,31 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
  .farm-workspace .home-water-shortcut{padding:10px 13px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.farm-workspace .home-water-shortcut{transition:none!important}}
+
+
+/* Farm robot monitoring: status is telemetry, never a simulated actuator. */
+.farm-workspace .robot-centre .panel{background:linear-gradient(145deg,#0e3443,#0a2836);border:1px solid #3e8490;border-radius:15px;color:#def4f0;padding:20px;min-width:0}
+.farm-workspace .robot-centre h3,.farm-workspace .robot-centre h4{color:#edfff9;margin:0 0 9px}
+.farm-workspace .robot-centre p,.farm-workspace .robot-centre small{color:#b4d9d8;font-size:12px;line-height:1.65}
+.farm-workspace .robot-connection{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:15px;margin-bottom:17px}
+.farm-workspace .robot-actions{display:flex;flex-wrap:wrap;gap:9px}
+.farm-workspace #robotStatus{font-weight:800;color:#ffd898;margin:4px 0}
+.farm-workspace #robotStatus[data-online=true]{color:#a6f9d8}
+.farm-workspace #robotKeyBox{flex-basis:100%;padding:12px;border:1px solid #599a9d;border-radius:10px;overflow-wrap:anywhere}
+.farm-workspace #robotKeyBox label{display:block;margin-bottom:8px;font-weight:700;font-size:12px}
+.farm-workspace #robotKey{width:min(100%,420px);padding:11px;border-radius:8px;color:#eefdfa;background:#061e2a;border:1px solid #529b9c}
+.farm-workspace #robotMessage{flex-basis:100%;margin:0}
+.farm-workspace .robot-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.farm-workspace .robot-metrics strong{display:block;font:850 clamp(21px,3vw,36px) Manrope,sans-serif;color:#c2ffed;margin:7px 0}
+.farm-workspace .robot-metrics p{margin:4px 0 0}
+.farm-workspace .robot-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:17px;margin-bottom:17px}
+.farm-workspace .robot-camera img{width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:#061d27;margin-bottom:12px}
+.farm-workspace .robot-empty{padding:55px 15px;text-align:center;border:1px dashed #558c96;border-radius:11px;color:#a8cfd2;margin:12px 0}
+.farm-workspace .robot-centre [hidden]{display:none!important}
+.farm-workspace .robot-interlocks{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;font-size:12px}
+.farm-workspace .robot-interlocks dt{color:#b4d9d8}.farm-workspace .robot-interlocks dd{margin:0;text-align:right;font-weight:800}
+.farm-workspace .robot-table-wrap{overflow:auto}.farm-workspace .robot-history table{border-collapse:collapse;width:100%;min-width:560px;font-size:12px;color:#d9efea}
+.farm-workspace .robot-history :is(th,td){padding:12px 10px;text-align:left;border-bottom:1px solid #376774}
+.farm-workspace .robot-history th{color:#a5e4df}.farm-workspace .robot-docs a{color:#b5ffe4;text-decoration:underline}
+@media(max-width:980px){.farm-workspace .robot-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.farm-workspace .robot-layout{grid-template-columns:1fr}}
+@media(max-width:480px){.farm-workspace .robot-centre .panel{padding:15px}.farm-workspace .robot-actions button{flex:1 1 auto}}

@@ -440,3 +440,7 @@ the image and does not receive that selector as an input.
 - `tests/test_app.py` — authentication, authorization, persistence, CSRF, and
   prediction-persistence tests
 - `render.yaml`, `Procfile` — Render Blueprint and production startup settings
+
+## LeafCare Robot Control Centre
+
+Connect an ESP32 + Raspberry Pi robot for calibrated pH and relative moisture telemetry, camera snapshots and local pump status. See the [robot setup and safety guide](hardware/robot/README.md). Prototype firmware defaults to monitoring-only; hardware calibration and independent physical safeguards are required. Fertilizer is not inferred from pH or photos.

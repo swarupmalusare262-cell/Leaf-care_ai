@@ -49,7 +49,7 @@ function showPage(id) {
     if (current) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
   });
-  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : id === 'soil' ? ({en:'Soil pH checker',hi:'मिट्टी pH जाँच',mr:'मातीचा pH तपासक'}[window.leafcareLanguage?.()||'en']) : id === 'feedback' ? ({en:'Feedback',hi:'प्रतिक्रिया',mr:'अभिप्राय'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
+  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : id === 'soil' ? ({en:'Soil pH checker',hi:'मिट्टी pH जाँच',mr:'मातीचा pH तपासक'}[window.leafcareLanguage?.()||'en']) : id === 'robot' ? 'Robot Control Centre' : id === 'feedback' ? ({en:'Feedback',hi:'प्रतिक्रिया',mr:'अभिप्राय'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
   window.scrollTo(0, 0);
   if (id === 'history') renderHistory();
 }

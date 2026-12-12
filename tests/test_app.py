@@ -134,6 +134,22 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(offline_page.status_code, 200)
         self.assertIn(b"You're offline", offline_page.data)
 
+    def test_soil_ph_checker_assets_and_navigation(self):
+        script = self.client.get("/static/soil-ph.js")
+        self.assertEqual(script.status_code, 200)
+        source = script.get_data(as_text=True)
+        self.assertIn("soilPhValue", source)
+        self.assertIn("मातीचा pH तपासक", source)
+        self.assertIn("मिट्टी pH जाँच", source)
+        self.assertIn("Number.isFinite", source)
+        self.register()
+        dashboard = self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b'id="soilPhForm"', dashboard.data)
+        self.assertIn(b'data-target="soil"', dashboard.data)
+        self.assertIn(b'data-mobile-target="soil"', dashboard.data)
+        self.assertIn(b"soil-ph.js", dashboard.data)
+
     def test_marathi_disease_display_assets_are_available(self):
         script = self.client.get("/static/disease-names.js")
         self.assertEqual(script.status_code, 200)

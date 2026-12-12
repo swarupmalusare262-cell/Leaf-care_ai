@@ -806,3 +806,61 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 }
 @media(max-width:760px){.farm-workspace .home-sensor-shortcut{padding:10px 12px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.farm-workspace .home-sensor-shortcut{transition:none!important;transform:none!important}}
+
+
+/* Indian crop library: searchable catalogue and regional field context. */
+.farm-workspace .crop-home-banner{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;
+ padding:20px 23px;margin:23px 0;
+ background:linear-gradient(110deg,#092b3dd9,#115e61de);
+ border:1px solid #469b98;border-radius:16px;
+ box-shadow:0 9px 25px #021c2670,inset 0 1px #b7f9e01a
+}
+.farm-workspace .crop-home-banner .eyebrow{color:#83f5df!important}
+.farm-workspace .crop-home-banner h3{font:800 clamp(17px,2vw,23px) Manrope,sans-serif;color:#effffd;margin:5px 0 8px}
+.farm-workspace .crop-home-banner p{font-size:12px;color:#c8e5e1;line-height:1.65;margin:0;max-width:650px}
+.farm-workspace .crop-home-banner button{
+ flex-shrink:0;min-height:44px;padding:12px 17px;
+ background:linear-gradient(115deg,#a57935,#e0b86b)!important;
+ color:#182c2d!important;border:1px solid #ffdfa4!important;
+ border-radius:11px!important;box-shadow:0 5px 17px #edbb5652
+}
+.farm-workspace #cropSearch{
+ width:100%;min-height:44px;border:1px solid #559696;background:#092836;
+ color:#eefdfc;border-radius:10px;padding:10px 13px;margin:5px 0 7px;
+ font:600 13px 'DM Sans',sans-serif;
+}
+.farm-workspace #cropSearch::placeholder{color:#b4d9db}
+.farm-workspace #cropSearch:focus{outline:2px solid #3cd8cb;outline-offset:1px}
+.crop-help{display:block;font-size:11px;color:#c9e5e3;line-height:1.5;margin-bottom:9px}
+.crop-matches{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 9px}
+.crop-matches:empty{display:none}
+.farm-workspace .crop-matches .crop-match{
+ background:#11414d!important;border:1px solid #5bc7c3!important;
+ color:#e4f9f7!important;border-radius:18px!important;
+ padding:7px 10px;box-shadow:none!important;cursor:pointer;font-size:11px
+}
+.farm-workspace .crop-matches .crop-match:hover{background:#17646c!important}
+.farm-workspace .crop-reference{
+ margin:12px 0 19px;border:1px solid #3e7c7d;border-radius:12px;
+ padding:13px 15px;background:linear-gradient(145deg,#113c4b,#0c3039);
+}
+.farm-workspace .crop-reference b{color:#bcf9e6;font-size:13px}
+.farm-workspace .crop-reference p{margin:8px 0 0;font-size:11px;color:#d5eeee;line-height:1.7}
+.farm-workspace .crop-reference #cropModelNotice{
+ color:#ffddaa;padding:9px;background:#4d403248;border-left:2px solid #efbd67;border-radius:5px
+}
+.farm-workspace .india-field-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.farm-workspace .india-field-controls .field-label{display:block;margin:0 0 7px;color:#cbefed}
+.farm-workspace .india-field-controls select{
+ display:block;width:100%;min-width:0;min-height:44px;
+ background:#0a2b39;color:#edffff;border:1px solid #4b9194;
+ border-radius:10px;padding:8px 12px;
+}
+.farm-workspace .india-field-controls select option{background:#0a2b39;color:#effffd}
+@media(max-width:760px){
+ .farm-workspace .crop-home-banner{padding:17px;flex-direction:column;align-items:flex-start}
+ .farm-workspace .crop-home-banner button{width:100%;flex-shrink:1}
+ .farm-workspace .india-field-controls{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.crop-home-banner button,.crop-match{transition:none!important}}

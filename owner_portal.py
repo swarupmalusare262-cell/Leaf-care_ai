@@ -190,7 +190,7 @@ def customers():
         .group_by(ScanHistory.user_id).subquery()
     )
     query = (
-        db.session.query(
+        db.select(
             User,
             func.coalesce(stats.c.scan_count, 0).label("scan_count"),
             stats.c.last_scan,
@@ -200,11 +200,11 @@ def customers():
     )
     if query_text:
         pattern = "%" + query_text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        query = query.filter(or_(
+        query = query.where(or_(
             User.full_name.ilike(pattern, escape="\\"),
             User.email.ilike(pattern, escape="\\"),
         ))
-    results = query.paginate(page=page, per_page=25, error_out=False, max_per_page=25)
+    results = db.paginate(query, page=page, per_page=25, error_out=False, max_per_page=25)
     return render_template("owner_customers.html", active="customers",
                            results=results, query_text=query_text)
 

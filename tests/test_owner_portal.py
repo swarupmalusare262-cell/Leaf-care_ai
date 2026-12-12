@@ -135,6 +135,62 @@ class OwnerPortalTests(unittest.TestCase):
         })
         self.assertEqual(invalid.status_code, 400)
 
+    def test_feedback_embedded_in_dashboard_and_owner_inbox(self):
+        self.farmer()
+        page = self.client.get("/dashboard")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'id="feedback" class="page feedback-main-page"', page.data)
+        self.assertIn(b'data-target="feedback"', page.data)
+        self.assertIn(b'data-mobile-target="feedback"', page.data)
+        self.assertIn(b'id="mainFeedbackForm"', page.data)
+        self.assertIn(b'name="origin" value="dashboard"', page.data)
+        self.assertIn(b'feedback-main.js', page.data)
+        self.assertIn(b'data-feedback-text="home"', page.data)
+        saved = self.client.post("/feedback", data={
+            "category": "crop", "rating": "5",
+            "message": "Please add more Indian field crop diseases.",
+            "origin": "dashboard",
+        })
+        self.assertEqual(saved.status_code, 302)
+        self.assertTrue(saved.headers["Location"].endswith("/dashboard#feedback"))
+        page = self.client.get("/dashboard")
+        self.assertIn(b"Please add more Indian field crop diseases.", page.data)
+        self.assertIn(b"/feedback/1/delete", page.data)
+        self.client.post("/logout")
+        self.owner_login()
+        inbox = self.client.get("/owner/feedback")
+        self.assertEqual(inbox.status_code, 200)
+        self.assertIn(b"Please add more Indian field crop diseases.", inbox.data)
+
+    def test_dashboard_feedback_delete_redirect_and_ownership(self):
+        self.farmer()
+        self.client.post("/feedback", data={
+            "category": "idea", "rating": "4",
+            "message": "Please add local market alerts for crops.",
+            "origin": "dashboard",
+        })
+        deleted = self.client.post("/feedback/1/delete", data={"origin":"dashboard"})
+        self.assertEqual(deleted.status_code, 302)
+        self.assertTrue(deleted.headers["Location"].endswith("/dashboard#feedback"))
+        self.assertNotIn(b"Please add local market alerts", self.client.get("/dashboard").data)
+        with self.app.app_context():
+            self.assertEqual(Feedback.query.count(), 0)
+
+    def test_invalid_embedded_feedback_stays_inside_dashboard(self):
+        self.farmer()
+        result = self.client.post("/feedback", data={
+            "category": "general", "rating": "7",
+            "message": "Something else about LeafCare feedback.",
+            "origin": "dashboard",
+        })
+        self.assertEqual(result.status_code, 302)
+        self.assertTrue(result.headers["Location"].endswith("/dashboard#feedback"))
+        content = self.client.get("/dashboard").data
+        self.assertIn(b"Choose a category and 1", content)
+        self.assertIn(b'feedback-main-page', content)
+        with self.app.app_context():
+            self.assertEqual(Feedback.query.count(), 0)
+
     def test_feedback_validation_and_escaping(self):
         self.farmer()
         for invalid in [

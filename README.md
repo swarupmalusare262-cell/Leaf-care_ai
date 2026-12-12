@@ -214,9 +214,13 @@ Flask service (no second paid server required):
 - **Feedback inbox:** `/owner/feedback` — ratings, comments and status
   controls (new, reviewing, resolved); shows contact email with the feedback
   only when the customer opted into follow-up.
-- **Farmer feedback:** `/feedback` (sign-in required), linked from the
-  dashboard home and navigation; 1–5 stars, category, message, optional
-  follow-up permission, recent submissions and self-delete.
+- **Farmer feedback:** integrated as a `Feedback` page inside `/dashboard`
+  (sidebar, homepage and scrollable mobile bottom navigation), with a
+  1–5 star rating, category, message, optional follow-up permission and
+  the farmer's five most recent entries. The existing `/feedback` route
+  remains available as a standalone page for all entries.
+  Form submissions redirect back to `/dashboard#feedback`; status and
+  deletion are reflected in the embedded page and the private owner inbox.
 - **Privacy notice:** `/privacy`.
 
 The owner pages deliberately **never display customer passwords, password

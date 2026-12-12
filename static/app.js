@@ -36,8 +36,10 @@ const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'webp']);
 const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function showPage(id) {
+  const destination = $(id);
+  if (!destination || !destination.classList.contains('page')) return;
   document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
-  $(id).classList.add('active-page');
+  destination.classList.add('active-page');
   document.querySelectorAll('.nav[data-target]').forEach(nav => {
     nav.classList.toggle('active', nav.dataset.target === id);
   });
@@ -47,7 +49,7 @@ function showPage(id) {
     if (current) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
   });
-  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : id === 'soil' ? ({en:'Soil pH checker',hi:'मिट्टी pH जाँच',mr:'मातीचा pH तपासक'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
+  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : id === 'soil' ? ({en:'Soil pH checker',hi:'मिट्टी pH जाँच',mr:'मातीचा pH तपासक'}[window.leafcareLanguage?.()||'en']) : id === 'feedback' ? ({en:'Feedback',hi:'प्रतिक्रिया',mr:'अभिप्राय'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
   window.scrollTo(0, 0);
   if (id === 'history') renderHistory();
 }
@@ -55,6 +57,15 @@ function showPage(id) {
 document.querySelectorAll('.nav[data-target]').forEach(nav => {
   nav.addEventListener('click', () => showPage(nav.dataset.target));
 });
+
+/* Form submissions return to /dashboard#feedback. Restore the embedded
+   feedback tab so the user sees their updated message after a redirect. */
+function restoreDashboardTabFromHash() {
+  const tab = decodeURIComponent(window.location.hash.slice(1));
+  if (tab === 'feedback' && $('feedback')) showPage('feedback');
+}
+window.addEventListener('hashchange', restoreDashboardTabFromHash);
+restoreDashboardTabFromHash();
 
 $('dropzone').addEventListener('click', event => {
   if (!isAnalyzing && event.target.id !== 'browseBtn') $('fileInput').click();

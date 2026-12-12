@@ -72,13 +72,13 @@
   }
   let lastScanAt=0, lastScannedPhoto=null, scanBusy=false, generation=0;
   function resetScreening(){
-    generation++;lastScanAt=0;lastScannedPhoto=null;
+    generation++;lastScannedPhoto=null;
     $('robotAutoScan').checked=false;$('robotScanResult').hidden=true;
     text('robotScanStatus','Automatic screening is off.');
   }
   async function screenSnapshot(){
     const crop=$('robotCrop').value, at=photoTime;
-    if(!crop||!$('robotAutoScan').checked||!state.online||!at||!photoUrl||
+    if(actionBusy||!crop||!$('robotAutoScan').checked||!state.online||!at||!photoUrl||
        scanBusy||lastScannedPhoto===at||Date.now()-lastScanAt<300000||
        Date.now()/1000-at>180||document.hidden||!$('robot').classList.contains('active-page'))return;
     if(typeof isAnalyzing!=='undefined'&&isAnalyzing)return;

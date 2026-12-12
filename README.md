@@ -106,6 +106,99 @@ or saved to your LeafCare account. The serial port requires explicit permission;
 closing the tab or disconnecting releases it. An internet connection is still
 needed for the hosted website and other live AI features.
 
+
+## Indian crop database and Indian field guidance
+
+The application seeds a **47-entry Indian crop reference catalog** into the
+SQL \`crop_profiles\` table on startup. This catalog adds Indian crops to the
+scanner: tomato, potato, chilli, rice, cotton, soybean, sugarcane, onion, garlic,
+brinjal, okra, groundnut, wheat, chickpea (harbhara), pigeon pea (tur),
+green gram (moong), black gram (urad), sorghum (jowar), pearl millet (bajra),
+finger millet (nachni), mustard, turmeric, ginger, banana, mango, pomegranate,
+grapes and many more.
+
+Each profile has English, Hindi and Marathi names, a crop category, general
+Kharif/Rabi/Zaid season examples, and **possible** field problems. Season
+windows depend on district, variety, planting date and irrigation. Possible
+problems are **not** a diagnosis. The database updates are idempotent and
+do not overwrite farmers' scan history.
+
+- Scanner: search by crop name in English, Hindi or Marathi, or choose a crop
+  from the dropdown. Select Kharif/Rabi/Zaid and current field conditions for
+  contextual monsoon, irrigation and drainage notes.
+- API (login required): GET \`/api/crops\` returns the catalog.
+- Soil pH: any catalog crop can be selected, but pH targets are only shown
+  for crops with an existing reference. Other crops display **no verified
+  crop-specific pH range** rather than receiving a fabricated range.
+- **Important**: The hosted Hugging Face image model remains an
+  **indoor-plant classifier**. Adding 47 database records does not train its
+  neural network. Unverified crops produce an **Inconclusive** reference note
+  instead of a misleading disease label. Selected legacy crops also have
+  conservative reliability checks.
+
+Suggested Indian agriculture reference sources:
+- ICAR-NRIIPM, crop-specific integrated pest management material:
+  https://nriipm.res.in/extension-folders.aspx
+- ICAR-NRIIPM curated crop and pest databases:
+  https://nriipm.res.in/OnlineDatabases.aspx
+- ICAR Krishi Vigyan Kendras (KVKs) for district-level advice:
+  https://icar.org.in/en/krishi-vigyan-kendras-kvks
+- Agricultural advisories by ICAR:
+  https://icar.gov.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf
+
+### Train a classifier on field images from India (NOT yet executed)
+
+A **training-ready script** is included at
+[\`training/train_indian_field_model.py\`](training/train_indian_field_model.py).
+No real labeled Indian field-image dataset, training run, evaluation
+results or trained weights have been supplied. The live hosted model has
+**not** been retrained or replaced.
+
+To train responsibly, gather consented images (with proper usage rights)
+from **multiple Indian farms and districts**, covering different seasons,
+phone cameras, crop growth stages, and healthy/diseased cases. Have crop
+disease specialists verify labels and keep unknown conditions separate.
+Do not infer labels from image filenames or an unchecked prediction.
+
+Create a UTF-8 CSV with columns \`path,crop,disease,split,field_id\`.
+Example layout (these example photos do not exist):
+
+\`\`\`csv
+path,crop,disease,split,field_id
+images/tomato_farmA_001.jpg,Tomato,Early Blight,train,farm_A
+images/tomato_farmB_002.jpg,Tomato,Early Blight,val,farm_B
+images/tomato_farmC_003.jpg,Tomato,Early Blight,test,farm_C
+images/tomato_farmD_004.jpg,Tomato,Healthy,train,farm_D
+images/tomato_farmE_005.jpg,Tomato,Healthy,val,farm_E
+images/tomato_farmF_006.jpg,Tomato,Healthy,test,farm_F
+\`\`\`
+
+Keep each \`field_id\` in only ONE split to reduce leakage between train,
+validation and test. All classes must appear in all three splits; for real
+evaluation use many images and diverse farms per class, not just one photo.
+Review duplicate/cropped copies separately. Hold out entire farm locations
+and, ideally, another season or year for external generalization testing.
+
+Run training **on a machine with PyTorch and the labeled dataset**:
+\`\`\`powershell
+python -m pip install -r training/requirements.txt
+python training/train_indian_field_model.py --manifest data/field_images.csv --epochs 20 --output training/runs/indian-v1
+\`\`\`
+
+The script fine-tunes MobileNetV3, evaluates macro F1 on validation data,
+early-stops, and reports test-set results and confusion matrix separately.
+It saves \`best_model.pt\` and \`report.json\` under the output folder.
+Training can take significant compute. Do not commit private field photos
+or large model weights to GitHub without permission.
+
+Before any production deployment, review confusion by crop/disease and test
+on separate Indian farms and monsoon/non-monsoon images, calculate
+appropriate reject/uncertainty thresholds, check out-of-domain images
+and seek field-expert review. **The model will not be activated automatically**:
+a trained model must be hosted behind a compatible inference endpoint and
+integrated deliberately, then retested.
+
+
 ## Windows setup
 
 Use Python 3.10 or later. In PowerShell, from the project directory:

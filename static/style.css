@@ -787,3 +787,22 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 .soil-sensor-help code{overflow-wrap:anywhere;color:#ffdc95}
 .soil-sensor-help a{color:#a2f4e4}
 @media(max-width:430px){.soil-sensor-actions button{flex:1 1 auto}}
+
+
+/* Dashboard shortcut for the optional real pH sensor. */
+.farm-workspace .home-sensor-shortcut{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:42px;padding:10px 14px;white-space:nowrap;
+ border:1px solid #e2b96e!important;border-radius:10px!important;
+ background:linear-gradient(115deg,#493b25,#9a7536)!important;color:#fff6e1!important;
+ box-shadow:0 4px 17px #d59e4440!important;
+ transition:transform .2s,box-shadow .2s!important
+}
+.farm-workspace .home-sensor-shortcut:hover{
+ transform:translateY(-2px)!important;box-shadow:0 0 22px #f7c97870!important
+}
+.farm-workspace .home-sensor-shortcut>span:first-child{
+ color:#ffdd9f;font-size:18px;line-height:1
+}
+@media(max-width:760px){.farm-workspace .home-sensor-shortcut{padding:10px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.farm-workspace .home-sensor-shortcut{transition:none!important;transform:none!important}}

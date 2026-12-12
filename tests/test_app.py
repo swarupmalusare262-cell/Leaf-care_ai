@@ -265,7 +265,7 @@ class LeafCareAppTests(unittest.TestCase):
         dashboard = self.client.get("/dashboard")
         self.assertEqual(dashboard.status_code, 200)
         self.assertIn(b"disease-names.js", dashboard.data)
-        self.assertLess(dashboard.data.index(b"disease-names.js"), dashboard.data.index(b"marathi-disease-44"))
+        self.assertLess(dashboard.data.index(b"disease-names.js"), dashboard.data.index(b"/static/app.js"))
 
     def test_pwa_install_and_mobile_navigation_present(self):
         login = self.client.get("/login")

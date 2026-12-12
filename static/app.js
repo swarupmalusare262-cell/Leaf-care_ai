@@ -527,7 +527,26 @@ $('voiceNav').onclick = () => {
   for(const [v,label] of [['0.76',voiceLabels.slow],['0.92',voiceLabels.normal],['1.07',voiceLabels.fast]])speed.append(new Option(label,v));
   speed.value='0.92';speedOpt.append(speed);
   const privacy=document.createElement('small');privacy.textContent=voiceLabels.privacy;privacy.className='assistant-voice-note';
-  settings.append(audioOpt,voiceOpt,speedOpt,privacy);
+  const neuralLabels=({
+    en:{option:'Human AI voice (online)',note:'When enabled, answer text goes to the speech provider. API usage may be charged.',sample:'Test human voice',loading:'Generating human voice…',playing:'Playing AI-generated voice',fallback:'AI voice unavailable. Using device voice instead.',device:'Device voice',unconfigured:'Human AI voice is not configured for this language.',sampleText:'Well, first, check the weather in your area and the kind of soil you have. Then, see which crops sell well in your local market. Tell me, where are you farming?'},
+    hi:{option:'इंसान जैसी AI आवाज़ (ऑनलाइन)',note:'चालू करने पर उत्तर आवाज़ सेवा को भेजा जाएगा। शुल्क लग सकता है।',sample:'AI आवाज़ सुनें',loading:'AI आवाज़ तैयार हो रही है…',playing:'AI की बनाई आवाज़ चल रही है',fallback:'AI आवाज़ उपलब्ध नहीं है। उपकरण की आवाज़ चल रही है।',device:'उपकरण की आवाज़',unconfigured:'इस भाषा की AI आवाज़ अभी सेट नहीं है।',sampleText:'पहले अपने इलाके का मौसम और खेत की मिट्टी देखिए। फिर पता कीजिए कि बाजार में कौन सी फसल अच्छी बिकती है। आप किस इलाके में खेती करते हैं?'},
+    mr:{option:'माणसासारखा AI आवाज (ऑनलाइन)',note:'सुरू केल्यावर उत्तर आवाज सेवेला पाठवले जाईल. शुल्क लागू शकते.',sample:'AI आवाज ऐका',loading:'AI आवाज तयार होत आहे…',playing:'AI ने तयार केलेला आवाज चालू आहे',fallback:'AI आवाज उपलब्ध नाही. उपकरणाचा आवाज वापरत आहे.',device:'उपकरणाचा आवाज',unconfigured:'या भाषेसाठी AI आवाज अजून सेट केलेला नाही.',sampleText:'आधी तुमच्या भागातलं हवामान आणि शेतातली माती पाहा. मग बाजारात कोणत्या पिकाला चांगली मागणी आहे ते बघा. तुम्ही कोणत्या भागात शेती करता?'}
+  })[lang];
+  const neuralOpt=document.createElement('label');neuralOpt.className='assistant-setting';
+  const neuralCheck=document.createElement('input');neuralCheck.type='checkbox';neuralCheck.disabled=true;
+  neuralOpt.append(neuralCheck,document.createTextNode(' '+neuralLabels.option));
+  const neuralNote=document.createElement('small');neuralNote.className='assistant-voice-note';neuralNote.textContent=neuralLabels.note;
+  const voiceMode=document.createElement('small');voiceMode.className='assistant-voice-note';voiceMode.textContent=neuralLabels.device;
+  const sample=document.createElement('button');sample.type='button';sample.className='secondary';sample.textContent=neuralLabels.sample;sample.disabled=true;
+  sample.onclick=()=>{if(pending)return;stop();handsFree=false;check.checked=false;neuralCheck.checked=true;speak(neuralLabels.sampleText);};
+  settings.append(audioOpt,voiceOpt,speedOpt,privacy,neuralOpt,sample,neuralNote,voiceMode);
+  fetch('/api/assistant/voice-options',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+    if(!d.open)return;
+    const engine=data.engines?.[lang];
+    if(!engine){voiceMode.textContent=neuralLabels.unconfigured;return;}
+    neuralCheck.disabled=false;sample.disabled=false;
+    if(lang==='en'&&engine==='groq')neuralNote.textContent+=' (Groq English; Indian accent not guaranteed.)';
+  }).catch(()=>{if(d.open)voiceMode.textContent=neuralLabels.unconfigured;});
   const latest=document.createElement('button');latest.type='button';latest.className='secondary';latest.textContent=extra.latest;latest.onclick=()=>{if(pending)return;scanCheck.checked=true;input.value=extra.latest;ask();};quick.append(latest);
   d.insertBefore(quick,form);d.insertBefore(settings,form);
   const tools=document.createElement('div');tools.className='assistant-reply-tools';
@@ -546,6 +565,30 @@ $('voiceNav').onclick = () => {
   function stop(){clearTimeout(restartTimer);const oldSpeech=activeSpeech;activeSpeech=null;oldSpeech?.cancel();phase('idle');if(pending){pending.abort();pending=null;}if(recognition){const old=recognition;recognition=null;try{old.abort();}catch(_){}} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[14];}
   const voiceNotice={en:'Matching voice unavailable. You can still read the answer.',hi:'हिंदी आवाज़ उपलब्ध नहीं है। उत्तर पढ़ सकते हैं।',mr:'मराठी आवाज उपलब्ध नाही. उत्तर वाचू शकता.'}[lang];
   function speak(message){
+    if(!neuralCheck.checked){speakDevice(message);return;}
+    const controller=new AbortController();let audio=null,url=null,done=false;
+    const timeout=setTimeout(()=>controller.abort(),38000);
+    const player={cancel(){done=true;clearTimeout(timeout);controller.abort();if(audio){audio.pause();audio.removeAttribute('src');audio.load();}if(url)URL.revokeObjectURL(url);}};
+    activeSpeech=player;phase('thinking');state.textContent=neuralLabels.loading;voiceMode.textContent=neuralLabels.loading;
+    function fallback(){if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;voiceMode.textContent=neuralLabels.fallback;speakDevice(message,true);}
+    (async()=>{
+      try{
+        const clean=leafcareSpeechText(message,lang);
+        if(clean.length>1200)throw Error('too long');
+        const response=await fetch('/api/assistant/speech',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:JSON.stringify({text:clean,language:lang,consent:true}),signal:controller.signal});
+        if(!response.ok||!response.headers.get('Content-Type')?.startsWith('audio/'))throw Error('voice unavailable');
+        const blob=await response.blob();if(done||activeSpeech!==player)return;
+        clearTimeout(timeout);url=URL.createObjectURL(blob);audio=new Audio(url);
+        audio.playbackRate=Number(speed.value)/.92;
+        audio.onended=()=>{if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;phase('idle');state.textContent=t[14];resume();};
+        audio.onerror=fallback;
+        await audio.play();if(done||activeSpeech!==player)return;
+        phase('speaking');state.textContent=copy[3];voiceMode.textContent=neuralLabels.playing;
+      }catch(e){fallback();}
+    })();
+  }
+  function speakDevice(message, isFallback=false){
+    if(!isFallback)voiceMode.textContent=neuralLabels.device;
     function voiceFailed(){activeSpeech=null;handsFree=false;check.checked=false;phase('idle');if(d.open)state.textContent=voiceNotice;}
     if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiceFailed();return;}
     const voices=leafcareVoices(locale);

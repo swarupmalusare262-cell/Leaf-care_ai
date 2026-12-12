@@ -383,6 +383,26 @@ class LeafCareAppTests(unittest.TestCase):
             self.assertIn(expected, reply)
             self.assertIsNone(fallback_answer(question, language, [{"role": "user", "content": "my field"}]))
 
+    def test_neural_voice_requires_consent_and_returns_private_audio(self):
+        self.register()
+        with patch("assistant_speech.configured_engine", return_value="groq"), patch("assistant_speech.synthesize", return_value=(b"fake-wav", "audio/wav")) as synth:
+            response = self.client.post("/api/assistant/speech", json={"text":"Hello", "language":"en"})
+            self.assertEqual(response.status_code, 400)
+            synth.assert_not_called()
+            response = self.client.post("/api/assistant/speech", json={"text":"Hello", "language":"en", "consent":True})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data, b"fake-wav")
+            self.assertEqual(response.headers["Cache-Control"], "private, no-store")
+            synth.assert_called_once_with("Hello", "en", "groq")
+            self.assertEqual(self.client.post("/api/assistant/speech", json={"text":"Hello","language":"en","consent":True}).status_code,429)
+
+    def test_neural_voice_chunks_keep_words_and_fit_provider(self):
+        from assistant_speech import chunks
+        text = "Check the soil near the roots. " * 25
+        pieces = chunks(text.strip())
+        self.assertTrue(all(len(piece) <= 200 for piece in pieces))
+        self.assertEqual(" ".join(pieces), text.strip())
+
     def test_assistant_plain_language_prompt_and_optional_context(self):
         from assistant_guidance import plain_language_prompt
         normal = plain_language_prompt("Marathi")

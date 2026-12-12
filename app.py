@@ -806,6 +806,40 @@ def create_app(test_config=None):
                 except OSError:
                     app.logger.warning("Could not remove temporary upload: %s", saved_path)
 
+    @app.get("/api/assistant/voice-options")
+    @login_required
+    def assistant_voice_options():
+        from assistant_speech import configured_engine
+        return jsonify(engines={lang: configured_engine(lang) for lang in ("en", "hi", "mr")})
+
+    @app.post("/api/assistant/speech")
+    @login_required
+    def assistant_speech():
+        from assistant_speech import configured_engine, synthesize
+        from flask import Response
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or data.get("consent") is not True:
+            return jsonify(error="voice_consent_required"), 400
+        language = data.get("language")
+        text_value = data.get("text")
+        if language not in ("en", "hi", "mr") or not isinstance(text_value, str) or not 1 <= len(text_value.strip()) <= 1200:
+            return jsonify(error="invalid_speech_request"), 400
+        engine = configured_engine(language)
+        if not engine:
+            return jsonify(error="neural_voice_not_configured"), 503
+        # A small per-session throttle supplements the provider's own usage limits.
+        now = time.time()
+        last = session.get("assistant_speech_at", 0)
+        if isinstance(last, (int, float)) and now - last < 8:
+            return jsonify(error="voice_busy"), 429
+        session["assistant_speech_at"] = now
+        try:
+            audio, mimetype = synthesize(text_value.strip(), language, engine)
+        except Exception as exc:
+            app.logger.warning("Neural speech failed: %s (%s)", engine, type(exc).__name__)
+            return jsonify(error="neural_voice_unavailable"), 503
+        return Response(audio, mimetype=mimetype, headers={"Cache-Control": "private, no-store", "X-LeafCare-Voice": engine})
+
     @app.post("/api/assistant")
     @login_required
     def assistant():

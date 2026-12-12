@@ -11,7 +11,8 @@ from sqlalchemy.engine import URL
 
 from app import create_app, database_uri_from_environment, prediction_crop_mismatch, localized_guidance, prediction_is_uncertain
 from extensions import db
-from models import ScanHistory, User
+from models import CropProfile, ScanHistory, User
+from crop_catalog import CROP_CODES, load_indian_crops, indian_field_guidance, legacy_model_label_matches
 
 
 class LeafCareAppTests(unittest.TestCase):
@@ -53,6 +54,91 @@ class LeafCareAppTests(unittest.TestCase):
         db.session.add(user)
         db.session.commit()
         return user
+
+    def test_indian_crop_database_seed_and_authenticated_directory(self):
+        self.assertGreaterEqual(len(CROP_CODES), 45)
+        self.assertIn("Cotton", CROP_CODES)
+        self.assertIn("Soybean", CROP_CODES)
+        self.assertIn("Pigeon Pea", CROP_CODES)
+        with self.app.app_context():
+            self.assertEqual(CropProfile.query.count(), len(load_indian_crops()))
+            cotton = db.session.get(CropProfile, "Cotton")
+            self.assertEqual(cotton.name_mr, "कापूस")
+            self.assertEqual(cotton.name_hi, "कपास")
+            self.assertIn("Kharif", cotton.seasons)
+        self.assertNotEqual(self.client.get("/api/crops").status_code, 200)
+        self.register()
+        response = self.client.get("/api/crops")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()["crops"]
+        self.assertEqual(len(data), len(CROP_CODES))
+        self.assertIn("Turmeric", {crop["code"] for crop in data})
+        self.assertFalse(next(c for c in data if c["code"] == "Cotton")["legacy_model_eligible"])
+        dashboard = self.client.get("/dashboard")
+        self.assertIn(b'id="cropSearch"', dashboard.data)
+        self.assertIn(b'value="Cotton"', dashboard.data)
+        self.assertIn("कापूस".encode(), dashboard.data)
+        self.assertIn(b'id="fieldSeason"', dashboard.data)
+        self.assertIn(b'id="fieldConditions"', dashboard.data)
+        self.assertIn(b"crop-library.js", dashboard.data)
+
+    def test_india_field_guidance_and_coverage_flags(self):
+        self.assertTrue(legacy_model_label_matches("Tomato", "Tomato___Early_Blight"))
+        self.assertFalse(legacy_model_label_matches("Cotton", "Tomato___Early_Blight"))
+        self.assertFalse(legacy_model_label_matches("Rice", "Aloe - Leaf Spot"))
+        text = indian_field_guidance(
+            "Cotton", season="Kharif", field_conditions="Rainy or humid",
+            language="mr", model_unverified=True
+        )
+        self.assertIn("खरीप", text)
+        self.assertIn("पाण्याचा निचरा", text)
+        self.assertIn("पडताळणी", text)
+        self.assertNotIn("कीटकनाशकाचा डोस", text)
+
+    def test_unsupported_indian_crop_returns_inconclusive_without_hosted_inference(self):
+        self.register()
+        image = BytesIO()
+        Image.new("RGB", (128, 128), "green").save(image, format="PNG")
+        with patch("app.get_model_client") as remote:
+            response = self.client.post(
+                "/api/analyze",
+                data={
+                    "image": (BytesIO(image.getvalue()), "cotton.png", "image/png"),
+                    "crop": "Cotton",
+                    "season": "Kharif",
+                    "field_conditions": "Rainy or humid",
+                    "language": "mr",
+                }, content_type="multipart/form-data"
+            )
+            remote.assert_not_called()
+        self.assertEqual(response.status_code, 200, response.get_json())
+        payload = response.get_json()
+        self.assertEqual(payload["disease"], "Inconclusive")
+        self.assertEqual(payload["health_status"], "Uncertain")
+        self.assertEqual(payload["model_coverage"], "unverified")
+        self.assertEqual(payload["top_predictions"], [])
+        self.assertIn("खरीप", payload["advice"])
+        self.assertIn("मॉडेलची", payload["advice"])
+        with self.app.app_context():
+            saved = ScanHistory.query.one()
+            self.assertEqual(saved.plant_name, "Cotton")
+            self.assertEqual(saved.disease_name, "Inconclusive")
+
+    def test_indian_field_context_validation(self):
+        self.register()
+        image = BytesIO()
+        Image.new("RGB", (128, 128), "green").save(image, format="PNG")
+        response = self.client.post(
+            "/api/analyze",
+            data={
+                "image": (BytesIO(image.getvalue()), "cotton.png", "image/png"),
+                "crop": "Cotton",
+                "season": "Summer",
+                "field_conditions": "Rainy or humid",
+            }, content_type="multipart/form-data"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("season", response.get_json()["error"])
 
     def test_guidance_is_available_in_hindi_and_marathi(self):
         self.assertIn("स्थानीय कृषि विशेषज्ञ", localized_guidance("hi", "Needs attention"))

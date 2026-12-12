@@ -7,6 +7,8 @@ on:
       - "owner_portal.py"
       - "templates/**"
       - "static/owner.css"
+      - "static/water-ph.js"
+      - "static/style.css"
       - "crop_catalog.py"
       - "models.py"
       - "data/**"
@@ -37,6 +39,8 @@ jobs:
       - name: Compile application and training scripts
         run: |
           python -m compileall -q app.py owner_portal.py crop_catalog.py models.py tests training
+      - name: Check water monitor JavaScript syntax
+        run: node --check static/water-ph.js
       - name: Run application tests
         env:
           FLASK_ENV: testing

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#061c29">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='owner.css', v='1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='owner.css', v='2') }}">
 <title>Private Owner Login | LeafCare AI</title>
 </head>
 <body class="owner-login-body">
@@ -20,9 +20,13 @@
   <form class="owner-login-form" method="post" autocomplete="on">
    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
    <label for="ownerUsername">Owner username</label>
-   <input required id="ownerUsername" name="username" maxlength="120" autocomplete="username" placeholder="Owner username" autofocus>
+   <input required id="ownerUsername" name="username" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="Owner username (not email)" value="{{ request.form.get('username', '') }}" autofocus>
    <label for="ownerPassword">Owner password</label>
-   <input required id="ownerPassword" name="password" type="password" autocomplete="current-password" placeholder="Owner password">
+   <div class="owner-password-field">
+   <input required id="ownerPassword" name="password" type="password" autocomplete="current-password" spellcheck="false" placeholder="Owner password">
+   <button type="button" id="ownerPasswordToggle" class="owner-password-toggle" aria-controls="ownerPassword" aria-pressed="false">Show</button>
+   </div>
+   <p class="owner-login-hint">Use your separate owner username, not the email from your farmer account. Passwords are case-sensitive. Paste without extra spaces.</p>
    <button class="owner-button gold" type="submit">Access owner dashboard →</button>
   </form>
   {% endif %}
@@ -30,4 +34,5 @@
  </main>
  <p class="owner-login-note">Protected access · No passwords are displayed in customer records.</p>
 </div>
+<script src="{{ url_for('static', filename='owner-login.js', v='2') }}" defer></script>
 </body></html>

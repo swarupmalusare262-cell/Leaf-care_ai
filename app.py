@@ -13,7 +13,7 @@ import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, flash, jsonify, redirect, render_template, request, url_for, send_from_directory
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for, send_from_directory, session
 from flask_login import current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import CSRFError
 from gradio_client import Client, handle_file
@@ -427,6 +427,11 @@ def create_app(test_config=None):
     login_manager.session_protection = "strong"
     csrf.init_app(app)
 
+    # The owner area has separate credentials and never grants privileges
+    # through public farmer registration.
+    from owner_portal import owner_bp
+    app.register_blueprint(owner_bp)
+
     @login_manager.user_loader
     def load_user(user_id):
         try:
@@ -497,6 +502,8 @@ def create_app(test_config=None):
                     flash("Registration could not be completed. Please try again.", "error")
                 else:
                     login_user(user)
+                    session.pop("owner_verified_for", None)
+                    session.pop("owner_verified_at", None)
                     flash("Your account is ready.", "success")
                     return redirect(url_for("dashboard"))
 
@@ -514,6 +521,8 @@ def create_app(test_config=None):
                 flash("Email or password is incorrect.", "error")
             else:
                 login_user(user, remember=form.remember.data, fresh=True)
+                session.pop("owner_verified_for", None)
+                session.pop("owner_verified_at", None)
                 return redirect(url_for("dashboard"))
 
         return render_template("auth.html", form=form, mode="login")
@@ -522,6 +531,8 @@ def create_app(test_config=None):
     @login_required
     def logout():
         logout_user()
+        session.pop('owner_verified_for', None)
+        session.pop('owner_verified_at', None)
         flash("You have been logged out.", "success")
         return redirect(url_for("login"))
 

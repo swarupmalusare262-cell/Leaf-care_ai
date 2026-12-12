@@ -168,6 +168,18 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertTrue(prediction_is_uncertain(label, {label: 0.95}, "Healthy"))
         self.assertTrue(prediction_is_uncertain("Tomato___Healthy", {"Tomato___Healthy": 0.95}, "Needs attention"))
 
+    def test_favicon_redirect_and_render_gunicorn_concurrency(self):
+        icon = self.client.get("/favicon.ico")
+        self.assertEqual(icon.status_code, 302)
+        self.assertIn("/static/icons/icon-192.png", icon.headers["Location"])
+        static_icon = self.client.get(icon.headers["Location"])
+        self.assertEqual(static_icon.status_code, 200)
+        config = (Path(__file__).resolve().parents[1] / "gunicorn.conf.py").read_text()
+        self.assertIn('worker_class = "gthread"', config)
+        self.assertIn("workers = 1", config)
+        self.assertIn("threads = 4", config)
+        self.assertIn("preload_app = False", config)
+
     def test_supabase_pooler_uses_no_psycopg_prepared_statements(self):
         uri = "postgresql+psycopg://user:password@pooler.example.com:6543/postgres"
         options = database_engine_options(uri)

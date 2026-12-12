@@ -452,6 +452,11 @@ def create_app(test_config=None):
     def too_large(_error):
         return jsonify(error="Image is too large. Please upload an image under 8 MB."), 413
 
+    @app.get("/favicon.ico")
+    def favicon():
+        # Existing app icon also serves legacy browser favicon requests.
+        return redirect(url_for("static", filename="icons/icon-192.png"), code=302)
+
     @app.get("/sw.js")
     def pwa_service_worker():
         # Root-level route lets the worker control both /login and /dashboard.

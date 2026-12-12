@@ -834,6 +834,11 @@ def create_app(test_config=None):
             if fallback:
                 return jsonify(reply=fallback, source="built_in")
             return jsonify(error=reason), 503
+        # Exact, context-free questions get a quick reviewed answer without a network call.
+        if not detailed and data.get("include_scan") is not True:
+            quick_reply = fallback_answer(question, language_code, clean_history)
+            if quick_reply:
+                return jsonify(reply=quick_reply, source="built_in")
         if not key:
             return unavailable("assistant_not_configured")
         latest = ScanHistory.query.filter_by(user_id=current_user.id).order_by(ScanHistory.scanned_at.desc()).first() if data.get("include_scan") is True else None
@@ -870,7 +875,11 @@ def create_app(test_config=None):
             try:
                 with urllib.request.urlopen(req, timeout=min(8, remaining)) as response:
                     result = json.load(response)
-                reply = result["choices"][0]["message"]["content"]
+                choice = result["choices"][0]
+                if choice.get("finish_reason") == "length":
+                    # Never read an unfinished answer as if it were complete.
+                    continue
+                reply = choice["message"]["content"]
                 if not isinstance(reply, str) or not reply.strip():
                     raise ValueError("Empty assistant response")
                 if language != "English" and not any("\u0900" <= char <= "\u097f" for char in reply):

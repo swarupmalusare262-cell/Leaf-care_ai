@@ -355,6 +355,21 @@ class LeafCareAppTests(unittest.TestCase):
                 "history": [{"role": "user", "content": "Tell me about my field"}]})
             self.assertEqual(followup.status_code, 503)
 
+    def test_assistant_quick_answers_avoid_provider_and_keep_language(self):
+        self.register()
+        with patch.dict("os.environ", {"GROQ_API_KEY": "test-only-key"}), patch("app.urllib.request.urlopen") as remote:
+            for language, question, expected in (
+                ("en", "What is water pH?", "soil pH"),
+                ("hi", "मिट्टी की नमी क्या है?", "जड़ों"),
+                ("mr", "मातीतील ओलावा म्हणजे काय?", "मुळां"),
+                ("en", "When to water plants?", "roots"),
+            ):
+                response = self.client.post("/api/assistant", json={"question": question, "language": language})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json["source"], "built_in")
+                self.assertIn(expected, response.json["reply"])
+            remote.assert_not_called()
+
     def test_assistant_plain_language_prompt_and_optional_context(self):
         from assistant_guidance import plain_language_prompt
         normal = plain_language_prompt("Marathi")

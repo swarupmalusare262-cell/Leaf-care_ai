@@ -14,7 +14,7 @@
   <title>{{ "Create account" if mode == "register" else "Log in" }} | LeafCare AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='auth-pwa-v1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='owner-login-tab-55') }}">
 </head>
 <body class="auth-page cinematic-auth">
   <div class="auth-atmosphere" id="authAtmosphere" aria-hidden="true"></div>
@@ -36,12 +36,19 @@
 
     <section class="auth-form-side">
       <div class="auth-card">
-        <div class="auth-language-menu">
-          <button type="button" class="auth-language-trigger" id="authLanguageTrigger" aria-expanded="false" aria-controls="authLanguageOptions">🌐 Select language</button>
-          <div class="auth-language-options" id="authLanguageOptions" hidden>
-            <button type="button" data-language-choice="en">English</button>
-            <button type="button" data-language-choice="hi">हिन्दी</button>
-            <button type="button" data-language-choice="mr">मराठी</button>
+        <div class="auth-access-row">
+          {% if mode == "login" %}
+          <a class="auth-owner-login-tab" href="{{ url_for('owner.login') }}" aria-label="Owner Login">
+            <span aria-hidden="true">♜</span><span>Owner Login</span>
+          </a>
+          {% endif %}
+          <div class="auth-language-menu">
+            <button type="button" class="auth-language-trigger" id="authLanguageTrigger" aria-expanded="false" aria-controls="authLanguageOptions">🌐 Select language</button>
+            <div class="auth-language-options" id="authLanguageOptions" hidden>
+              <button type="button" data-language-choice="en">English</button>
+              <button type="button" data-language-choice="hi">हिन्दी</button>
+              <button type="button" data-language-choice="mr">मराठी</button>
+            </div>
           </div>
         </div>
         <button class="auth-install-button" type="button" data-install-app hidden>↓ Install app</button>

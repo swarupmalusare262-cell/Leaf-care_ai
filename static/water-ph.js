@@ -48,7 +48,7 @@
       reading:'Calibrated water pH reading received.',stale:'No recent sensor reading. Check power, probe, cable and calibration.',
       invalid:'No valid calibrated water pH reading. Expected JSON such as {"ph":7.2,"calibrated":true}.',
       disconnected:'Water sensor disconnected.',connectionError:'USB connection failed. Check serial permissions, cable and close the soil sensor/Serial Monitor first.',
-      sourceLabel:'Source'
+      placeholder:'e.g. 7.4',sourceLabel:'Source'
     },
     hi: {
       soilTab:'मिट्टी pH जाँच',waterTab:'पानी pH मॉनिटर',home:'पानी pH मॉनिटर',
@@ -79,7 +79,7 @@
       reading:'पानी के pH की कैलिब्रेटेड रीडिंग मिल गई।',stale:'नई रीडिंग नहीं मिली। सेंसर और कनेक्शन जाँचें।',
       invalid:'सही कैलिब्रेटेड pH JSON नहीं मिला, जैसे {"ph":7.2,"calibrated":true}।',
       disconnected:'सेंसर डिस्कनेक्ट हो गया।',connectionError:'USB कनेक्शन नहीं हुआ। केबल और अनुमति जाँचें; पहले मिट्टी सेंसर/Serial Monitor बंद करें।',
-      sourceLabel:'स्रोत'
+      placeholder:'उदाहरण: 7.4',sourceLabel:'स्रोत'
     },
     mr: {
       soilTab:'मातीचा pH तपासक',waterTab:'पाण्याचा pH मॉनिटर',home:'पाण्याचा pH मॉनिटर',
@@ -110,7 +110,7 @@
       reading:'कॅलिब्रेटेड पाणी pH रीडिंग मिळाली.',stale:'नवीन रीडिंग मिळाली नाही. सेन्सर, केबल आणि कॅलिब्रेशन तपासा.',
       invalid:'योग्य कॅलिब्रेटेड JSON मिळाला नाही, उदा. {"ph":7.2,"calibrated":true}.',
       disconnected:'सेन्सर डिस्कनेक्ट झाला.',connectionError:'USB जोडणी अयशस्वी. केबल, परवानगी आणि माती सेन्सर/Serial Monitor तपासा.',
-      sourceLabel:'स्रोत'
+      placeholder:'उदा. 7.4',sourceLabel:'स्रोत'
     }
   };
 
@@ -136,8 +136,6 @@
   }
   el('soilModeTab').parentElement.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    const toWater = e.key === 'End' || (e.key === 'ArrowRight' && el('soilModeTab').getAttribute('aria-selected') === 'true') ||
-      (e.key === 'ArrowLeft' && el('waterModeTab').getAttribute('aria-selected') === 'true' ? false : false);
     // Two tabs: left/home always soil, right/end always water.
     const target = e.key === 'Home' || e.key === 'ArrowLeft' ? 'soil' : 'water';
     renderMode(target);
@@ -358,7 +356,7 @@
     document.querySelectorAll('[data-water-method]').forEach(option => {
       option.textContent = t[option.dataset.waterMethod] || option.value;
     });
-    el('waterPhValue').placeholder = 'e.g. 7.4';
+    el('waterPhValue').placeholder = t.placeholder;
     if (lastManual !== null) renderResult(lastManual);
     const status = el('waterUsbStatus').dataset.status || (serialSupported ? 'idle' : 'unavailable');
     setStatus(status);

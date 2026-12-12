@@ -324,6 +324,21 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn("/login", anonymous.headers["Location"])
         self.assertEqual(self.client.get("/static/water-ph.js").status_code, 200)
 
+    def test_sidebar_navigation_has_consistent_icon_and_label_structure(self):
+        self.register()
+        page = self.client.get("/dashboard")
+        self.assertEqual(page.status_code, 200)
+        sidebar = page.get_data(as_text=True).split('<aside class="sidebar">', 1)[1].split("</aside>", 1)[0]
+        self.assertEqual(sidebar.count('class="nav-icon"'), 9)
+        self.assertEqual(sidebar.count('class="nav-text"'), 9)
+        self.assertIn('class="nav-text" data-weather-text="title"', sidebar)
+        self.assertIn('class="nav-text" data-soil-text="title"', sidebar)
+        self.assertIn('class="nav-text">Robot Control Centre</span>', sidebar)
+        self.assertIn(b'sidebar-59', page.data)
+        css = self.client.get("/static/style.css").get_data(as_text=True)
+        self.assertIn(".sidebar button.nav > .nav-text", css)
+        self.assertIn("flex: 0 0 auto;", css)
+
     def test_soil_ph_checker_assets_and_navigation(self):
         script = self.client.get("/static/soil-ph.js")
         self.assertEqual(script.status_code, 200)

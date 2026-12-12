@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='home-sensor-button-48') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='india-49') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -88,7 +88,41 @@
       <div class="panel upload-panel">
         <div class="panel-title"><div><h3>Upload leaf image</h3><p>Choose a crop and add a photo of the affected leaf.</p></div><span class="step">STEP 01</span></div>
         <label class="field-label" for="crop">Select crop type</label>
-        <select id="crop"><option value="Tomato">Tomato</option><option value="Potato">Potato</option><option value="Chilli">Chilli</option><option value="Rice">Rice</option><option value="Other">Other</option></select>
+        <label class="field-label" for="cropSearch">Search Indian crops · भारतीय पिके</label>
+        <input type="search" id="cropSearch" autocomplete="off" placeholder="e.g. Cotton, cotton, कापूस, कपास" aria-describedby="cropSearchHelp">
+        <small id="cropSearchHelp" class="crop-help">Select from the database below or search by English, Hindi or Marathi name.</small>
+        <div id="cropMatches" class="crop-matches" aria-live="polite"></div>
+        <select id="crop">
+          {% for plant in crop_profiles %}
+          <option value="{{ plant.code }}" data-en="{{ plant.name_en }}" data-hi="{{ plant.name_hi }}" data-mr="{{ plant.name_mr }}" data-category="{{ plant.category }}" data-seasons="{{ plant.seasons|join(', ') }}" data-issues="{{ plant.common_issues|join('; ') }}" data-model-eligible="{{ 'true' if plant.legacy_model_eligible else 'false' }}">{{ plant.name_en }}</option>
+          {% endfor %}
+        </select>
+        <div class="crop-reference" id="cropReference" aria-live="polite">
+          <b id="cropReferenceHeading">Indian crop profile</b>
+          <p id="cropReferenceInfo">Choose a crop to view season notes and possible field problems.</p>
+          <p id="cropModelNotice">The existing image AI is not trained for all listed crops.</p>
+        </div>
+        <div class="india-field-controls">
+          <div>
+            <label class="field-label" for="fieldSeason" id="fieldSeasonLabel">Growing season (optional)</label>
+            <select id="fieldSeason">
+              <option value="Unspecified">Not specified</option>
+              <option value="Kharif">Kharif (monsoon)</option>
+              <option value="Rabi">Rabi (winter)</option>
+              <option value="Zaid">Zaid (summer)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="fieldConditions" id="fieldConditionsLabel">Field condition (optional)</label>
+            <select id="fieldConditions">
+              <option value="Unspecified">Not specified</option>
+              <option value="Normal">Normal</option>
+              <option value="Rainy or humid">Rainy or humid</option>
+              <option value="Hot or dry">Hot or dry</option>
+              <option value="Waterlogged">Waterlogged</option>
+            </select>
+          </div>
+        </div>
         <div class="dropzone" id="dropzone">
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
           <div id="uploadPrompt"><div class="upload-symbol"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="14" r="4"/></svg></div><b>Drop your leaf image here</b><p>or <button class="inline-link" id="browseBtn">browse files</button> from your device</p><small>JPG, PNG or WEBP · Max 8 MB</small></div>
@@ -204,7 +238,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='language.js') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='home-sensor-button-48') }}"></script>
+<script src="{{ url_for('static', filename='crop-library.js', v='india-49') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='india-49') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>

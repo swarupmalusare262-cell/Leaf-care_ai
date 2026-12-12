@@ -1,0 +1,17 @@
+{% extends "owner_base.html" %}
+{% block title %}Customers{% endblock %}
+{% block page_title %}Registered farmers{% endblock %}
+{% block subtitle %}Account-level customer information and scan activity — never passwords.{% endblock %}
+{% block content %}
+<section class="owner-card">
+ <div class="owner-card-title"><div><h2>Customer directory</h2><small>{{ results.total }} account{{ '' if results.total==1 else 's' }}</small></div>
+ <form class="owner-search" method="get"><label class="sr-only" for="customerQ">Search name or email</label><input id="customerQ" type="search" name="q" maxlength="100" value="{{ query_text }}" placeholder="Search name or email"><button type="submit">Search</button></form></div>
+ <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Customer</th><th>Registered</th><th>Saved scans</th><th>Last scan</th></tr></thead><tbody>
+ {% for user, count, last_scan in results.items %}<tr>
+ <td><b>{{ user.full_name }}</b><small>{{ user.email }}</small></td><td>{{ user.created_at.strftime('%d %b %Y') }}</td><td><strong>{{ count }}</strong></td><td>{{ last_scan.strftime('%d %b %Y') if last_scan else 'No scans yet' }}</td>
+ </tr>{% else %}<tr><td colspan="4" class="owner-empty">No matching customers found.</td></tr>{% endfor %}
+ </tbody></table></div>
+ <div class="owner-pagination">{% if results.has_prev %}<a href="{{ url_for('owner.customers', page=results.prev_num, q=query_text) }}">← Previous</a>{% endif %}<span>Page {{ results.page }} of {{ results.pages or 1 }}</span>{% if results.has_next %}<a href="{{ url_for('owner.customers', page=results.next_num, q=query_text) }}">Next →</a>{% endif %}</div>
+ <p class="owner-data-note">Customer emails were supplied during account registration. Use them for account administration, not unsolicited marketing.</p>
+</section>
+{% endblock %}

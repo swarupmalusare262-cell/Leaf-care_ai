@@ -70,8 +70,25 @@
     const key={Unspecified:'unspecified',Normal:'Normal','Rainy or humid':'Rainy','Hot or dry':'Hot',Waterlogged:'Waterlogged'};
     for(const opt of cond.options)opt.textContent=copy[key[opt.value]]||opt.value;
     byId('cropSearchHelp').textContent=profiles.size+' '+copy.count+'. '+copy.source;
+    const promo={
+      en:{eyebrow:'INDIAN CROP LIBRARY',title:'Indian crop profiles',description:'Browse Indian crops with Hindi and Marathi names, seasonal notes and possible field issues. Reference profiles are not trained AI classes.',button:'Explore Indian crops →'},
+      hi:{eyebrow:'भारतीय फसल सूची',title:'भारतीय फसल प्रोफ़ाइल',description:'भारतीय फसलें, हिंदी और मराठी नाम, मौसम और संभावित खेत समस्याएँ देखें। यह जानकारी AI मॉडल की ट्रेनिंग नहीं है।',button:'भारतीय फसलें देखें →'},
+      mr:{eyebrow:'भारतीय पिकांची यादी',title:'भारतीय पीक प्रोफाइल',description:'भारतीय पिकांची हिंदी-मराठी नावे, हंगाम आणि संभाव्य शेतातील समस्या पाहा. ही माहिती AI मॉडेलचे प्रशिक्षण नाही.',button:'भारतीय पिके पाहा →'}
+    }[lang()]||{eyebrow:'INDIAN CROP LIBRARY',title:'Indian crop profiles',description:'Browse Indian crops.',button:'Explore crops →'};
+    const label=byId('cropBannerTitle');
+    if(label){
+      byId('cropBannerEyebrow').textContent=promo.eyebrow;
+      label.textContent=profiles.size+' '+promo.title;
+      byId('cropBannerDescription').textContent=promo.description;
+      byId('openCropLibrary').textContent=promo.button;
+    }
     updateSelected();searchCrops();
   }
+  byId('openCropLibrary')?.addEventListener('click',()=>{
+    if(typeof window.showPage==='function')window.showPage('scanner');
+    query?.scrollIntoView({behavior:'smooth',block:'center'});
+    query?.focus({preventScroll:true});
+  });
   select.addEventListener('change',updateSelected);
   query?.addEventListener('input',searchCrops);
   document.addEventListener('leafcare:languagechange',localize);

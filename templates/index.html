@@ -200,8 +200,9 @@
           </select>
           <label for="soilCrop" data-soil-text="crop">Select crop</label>
           <select id="soilCrop">
-            <option value="Tomato">Tomato</option><option value="Potato">Potato</option>
-            <option value="Chilli">Chilli</option><option value="Rice">Rice</option><option value="Other">Other / general</option>
+            {% for plant in crop_profiles %}
+            <option value="{{ plant.code }}" data-en="{{ plant.name_en }}" data-hi="{{ plant.name_hi }}" data-mr="{{ plant.name_mr }}">{{ plant.name_en }}</option>
+            {% endfor %}
           </select>
           <label for="soilPhValue" data-soil-text="enter">Measured soil pH</label>
           <input type="number" id="soilPhValue" step="any" min="0" max="14" required inputmode="decimal" placeholder="e.g. 6.5" aria-describedby="soilPhError">

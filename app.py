@@ -597,6 +597,43 @@ def create_app(test_config=None):
             normalized_image.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
             normalized_image.save(saved_path, format="JPEG", quality=92)
 
+            # No class-validated classifier exists for these catalog additions.
+            # Avoid wasting remote model inference and fabricating diagnoses.
+            if crop not in LEGACY_MODEL_CROPS:
+                requested_language = request.form.get("language", "en")
+                advice = (
+                    uncertain_guidance(requested_language) + " " +
+                    indian_field_guidance(
+                        crop, season, field_conditions, requested_language,
+                        model_unverified=True,
+                    )
+                ).strip()
+                scan = ScanHistory(
+                    user_id=current_user.id,
+                    plant_name=crop,
+                    disease_name="Inconclusive",
+                    health_status="Uncertain",
+                    treatment_advice=advice,
+                )
+                db.session.add(scan)
+                try:
+                    db.session.commit()
+                except SQLAlchemyError:
+                    db.session.rollback()
+                    app.logger.exception("Could not save reference-only crop scan")
+                    return jsonify(error="Could not save the crop reference note. Please try again."), 503
+                return jsonify(
+                    crop=crop,
+                    disease="Inconclusive",
+                    is_sick="",
+                    sickness="",
+                    health_status="Uncertain",
+                    model_coverage="unverified",
+                    top_predictions=[],
+                    advice=advice,
+                    scan=serialize_scan(scan),
+                )
+
             try:
                 with _prediction_lock:
                     raw_result = get_model_client().predict(

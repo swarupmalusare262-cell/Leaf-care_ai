@@ -1,0 +1,32 @@
+name: ESP32 robot firmware compile
+
+on:
+  pull_request:
+    paths:
+      - 'hardware/robot/leafcare_robot_esp32/**'
+      - '.github/workflows/robot-firmware.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.5
+      - name: Compile monitoring-only default firmware for classic ESP32
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir firmware-build hardware/robot/leafcare_robot_esp32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leafcare-esp32-monitoring-firmware
+          path: firmware-build/
+          retention-days: 7

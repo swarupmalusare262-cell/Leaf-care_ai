@@ -70,10 +70,50 @@
     }
     if(!rows.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No readings yet.';tr.append(td);rows.append(tr);}
   }
+  let lastScanAt=0, lastScannedPhoto=null, scanBusy=false, generation=0;
+  function resetScreening(){
+    generation++;lastScannedPhoto=null;
+    $('robotAutoScan').checked=false;$('robotScanResult').hidden=true;
+    text('robotScanStatus','Automatic screening is off.');
+  }
+  async function screenSnapshot(){
+    const crop=$('robotCrop').value, at=photoTime;
+    if(actionBusy||!crop||!$('robotAutoScan').checked||!state.online||!at||!photoUrl||
+       scanBusy||lastScannedPhoto===at||Date.now()-lastScanAt<300000||
+       Date.now()/1000-at>180||document.hidden||!$('robot').classList.contains('active-page'))return;
+    if(typeof isAnalyzing!=='undefined'&&isAnalyzing)return;
+    const gen=generation, url=photoUrl;
+    scanBusy=true;lastScanAt=Date.now();lastScannedPhoto=at;
+    text('robotScanStatus','Screening snapshot…');
+    try{
+      const photo=await (await fetch(url)).blob();
+      const form=new FormData();
+      form.append('image',photo,'robot-plant.jpg');form.append('crop',crop);
+      form.append('season','Unspecified');form.append('field_conditions','Unspecified');
+      form.append('language',window.leafcareLanguage?.()||'en');
+      const response=await fetch('/api/analyze',{method:'POST',headers:{'X-CSRFToken':csrf},body:form});
+      const result=await response.json();
+      if(!response.ok||!result.scan)throw new Error(result.error||'Screening unavailable.');
+      if(typeof scans!=='undefined'&&Array.isArray(scans)){scans.unshift(result.scan);if(typeof updateDashboard==='function')updateDashboard();}
+      if(gen!==generation)return;
+      text('robotScanDisease',result.disease+' · '+result.health_status);
+      text('robotScanAdvice',result.advice||'No guidance returned.');
+      text('robotScanTime','Photo received: '+time(at)+' · Crop: '+crop);
+      $('robotScanResult').hidden=false;text('robotScanStatus','Screening saved to your scan history.');
+    }catch(e){if(gen===generation)text('robotScanStatus',e.message+' Next eligible snapshot can be screened after the cooldown.');}
+    finally{scanBusy=false;}
+  }
+  $('robotAutoScan').addEventListener('change',()=>{
+    if($('robotAutoScan').checked&&!$('robotCrop').value){$('robotAutoScan').checked=false;text('robotScanStatus','Select the actual crop first.');return;}
+    generation++;
+    text('robotScanStatus',$('robotAutoScan').checked?'Automatic screening enabled for this open page.':'Automatic screening is off.');
+    if($('robotAutoScan').checked)void screenSnapshot();
+  });
+  $('robotCrop').addEventListener('change',()=>{resetScreening();});
   async function refresh(){
     if(busy||actionBusy||document.hidden||!$('robot').classList.contains('active-page'))return;
     busy=true;
-    try{const data=await api('status');render(data);await refreshPhoto(data.image_at);}
+    try{const data=await api('status');render(data);await refreshPhoto(data.image_at);void screenSnapshot();}
     catch(e){text('robotStatus','Connection unavailable. Displayed readings may be stale.');$('robotStatus').dataset.online='false';text('robotMessage',e.message);}
     finally{busy=false;}
   }
@@ -83,7 +123,7 @@
     if(!window.confirm(prompt))return;
     actionBusy=true;$('robotPair').disabled=true;$('robotUnpair').disabled=true;
     try{
-      const data=await api(kind,{method:'POST'});clearPhoto();$('robotKey').value=data.token||'';$('robotKeyBox').hidden=!data.token;
+      const data=await api(kind,{method:'POST'});resetScreening();clearPhoto();$('robotKey').value=data.token||'';$('robotKeyBox').hidden=!data.token;
       text('robotMessage',data.token?'Copy this one-time device key to the robot securely.':'Robot unpaired; stored data deleted.');
     }catch(e){text('robotMessage',e.message);}
     finally{actionBusy=false;$('robotPair').disabled=false;await refresh();}
@@ -93,14 +133,14 @@
   $('robotAnalyze').onclick=async()=>{
     if(!photoUrl)return;
     try{
-      if(typeof isAnalyzing!=='undefined'&&isAnalyzing)throw new Error('Wait for the current scan to finish.');
+      if(scanBusy||(typeof isAnalyzing!=='undefined'&&isAnalyzing))throw new Error('Wait for the current scan to finish.');
       const response=await fetch(photoUrl);const blob=await response.blob();
       if(typeof setFile!=='function'||typeof showPage!=='function')throw new Error('Scanner unavailable.');
       setFile(new File([blob],'robot-plant.jpg',{type:'image/jpeg'}));
       showPage('scanner');if(typeof toast==='function')toast('Robot photo loaded. Select the crop and analyze.');
     }catch(e){text('robotMessage',e.message);}
   };
-  new MutationObserver(()=>{if($('robot').classList.contains('active-page'))void refresh();else{$('robotKey').value='';$('robotKeyBox').hidden=true;}}).observe($('robot'),{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{if($('robot').classList.contains('active-page'))void refresh();else{generation++;$('robotAutoScan').checked=false;text('robotScanStatus','Automatic screening is off.');$('robotKey').value='';$('robotKeyBox').hidden=true;}}).observe($('robot'),{attributes:true,attributeFilter:['class']});
   setInterval(refresh,10000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
   window.addEventListener('pagehide',()=>{clearPhoto();$('robotKey').value='';});

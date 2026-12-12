@@ -1,10 +1,12 @@
 """Account-isolated robot telemetry. Actuator decisions stay on the robot."""
+import csv
+from datetime import datetime, timezone
 import hashlib
 import math
 import secrets
 import time
 from functools import wraps
-from io import BytesIO
+from io import BytesIO, StringIO
 
 from flask import Blueprint, jsonify, request, send_file
 from flask_login import current_user, login_required
@@ -204,3 +206,20 @@ def unpair():
     RobotDevice.query.filter_by(user_id=current_user.id).delete()
     db.session.commit()
     return jsonify(ok=True)
+
+
+@robot_bp.get("/api/robot/export")
+@login_required
+def export_readings():
+    rows = RobotReading.query.filter_by(user_id=current_user.id).order_by(RobotReading.id.desc()).limit(MAX_HISTORY).all()
+    fields = ["soil_ph", "moisture_percent", "moisture_threshold", "ph_calibrated",
+              "moisture_calibrated", "armed", "tank_ok", "auto_irrigation",
+              "water_pump", "fertilizer_pump", "water_cycles", "feed_cycles", "feed_ready"]
+    stream = StringIO()
+    writer = csv.writer(stream)
+    writer.writerow(["received_utc", "moisture_unit", *fields])
+    for row in reversed(rows):
+        writer.writerow([datetime.fromtimestamp(row.at, timezone.utc).isoformat(),
+                         "relative_calibrated_percent", *[row.data.get(field) for field in fields]])
+    return send_file(BytesIO(stream.getvalue().encode("utf-8")), mimetype="text/csv",
+                     as_attachment=True, download_name="leafcare-robot-readings.csv")

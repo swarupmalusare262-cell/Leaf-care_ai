@@ -131,3 +131,19 @@ dispensing. No chemical quantity is calculated by the website.
 - Soil testing and crop-specific fertilizer recommendations:
   https://extension.psu.edu/soil-testing
 
+
+## 5. Dashboard screening and data export
+
+Choose the actual crop in Robot Control Centre, then enable automatic screening if you consent to sending plant photos to the existing AI model. A visible dashboard tab screens fresh new snapshots no more often than every five minutes in that page session. It stops when the tab is left or hidden; it is not a 24-hour server-side AI job. Results are saved in existing scan history. Unsupported crops and model failures do not generate confident diagnoses. Neither analysis nor CSV export can actuate equipment.
+
+Download CSV exports the latest 120 saved readings in UTC, including the reported pump activation counts (not measured delivery volume). Unpairing or rotating a key clears these records; download first if needed.
+
+## 6. Commissioning checklist
+
+- Confirm exact board, sensor voltage ranges, probe type, driver polarity and wiring.
+- Compile and flash the firmware with pumps physically disconnected.
+- Calibrate pH and relative moisture; validate against independent measurements.
+- Test telemetry and camera from the actual Pi, including loss of network.
+- Check emergency cutoff and float switches, then test with LEDs before any pump.
+- Measure water-only flow under supervision; commission only with an approved crop-specific threshold and nutrient plan.
+- Verify actual pump delivery independently. No autonomous driving is provided: mobility and obstacle protection require a separate design matched to the chassis and motor drivers.

@@ -107,6 +107,7 @@
           <button type="submit" class="auth-submit">{{ "Create account" if mode == "register" else "Log in" }} <span>→</span></button>
         </form>
 
+        <p class="owner-privacy-notice">{% if mode == "register" %}By creating an account, your name, email and usage counts may be visible to the LeafCare owner for administration.{% endif %} <a href="{{ url_for('owner.privacy') }}">Read our privacy &amp; feedback notice</a>.</p>
         <p class="auth-switch">
           {{ "Already have an account?" if mode == "register" else "New to LeafCare AI?" }}
           <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ "Log in" if mode == "register" else "Create an account" }}</a>

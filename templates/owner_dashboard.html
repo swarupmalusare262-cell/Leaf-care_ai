@@ -1,0 +1,26 @@
+{% extends "owner_base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_title %}Your LeafCare business, at a glance{% endblock %}
+{% block subtitle %}See how farmers are using your app and what they're telling you.{% endblock %}
+{% block content %}
+<section class="owner-stats" aria-label="Key statistics">
+ <article class="owner-stat"><span>Registered farmers</span><strong>{{ users }}</strong><small>+{{ new_users }} in the last 30 days</small></article>
+ <article class="owner-stat"><span>Plant scans saved</span><strong>{{ scans }}</strong><small>{{ scans_week }} in the past 7 days</small></article>
+ <article class="owner-stat"><span>Open feedback</span><strong>{{ pending }}</strong><small>New and being reviewed</small></article>
+ <article class="owner-stat"><span>Average customer rating</span><strong>{{ average_rating if average_rating is not none else '—' }}<span class="owner-star">★</span></strong><small>Voluntary feedback, 1–5 stars</small></article>
+</section>
+<div class="owner-columns">
+ <section class="owner-card"><div class="owner-card-title"><div><small class="owner-kicker">USAGE</small><h2>Most scanned crops</h2></div><span class="owner-icon">↗</span></div>
+  {% if top_crops %}<div class="owner-crop-list">{% set peak=top_crops[0][1] %}{% for crop, count in top_crops %}
+   <div class="owner-crop"><div><b>{{ crop }}</b><span>{{ count }} scan{{ '' if count==1 else 's' }}</span></div><div class="owner-track"><span style="width:{{ ((count / peak) * 100)|round|int }}%"></span></div></div>
+   {% endfor %}</div>{% else %}<p class="owner-empty">No saved crop scans yet.</p>{% endif %}
+ </section>
+ <section class="owner-card"><div class="owner-card-title"><div><small class="owner-kicker">CUSTOMER VOICE</small><h2>Latest feedback</h2></div><a href="{{ url_for('owner.feedback_list') }}">View all</a></div>
+ {% if latest %}<div class="owner-latest">{% for note in latest %}
+ <article><div class="owner-review-heading"><b>{{ note.user.full_name }}</b><span>★ {{ note.rating }}/5</span></div>
+ <p>{{ note.message|truncate(150, True) }}</p><small>{{ note.category|capitalize }} · {{ note.created_at.strftime('%d %b %Y') }} · {{ note.status|capitalize }}</small></article>
+ {% endfor %}</div>{% else %}<p class="owner-empty">No feedback has been submitted yet. Farmers can use the Feedback link in their dashboard.</p>{% endif %}
+ </section>
+</div>
+<section class="owner-card owner-actions"><div><h2>Stay close to your farmers</h2><p>See registered accounts and review each feedback message. Contact farmers only when they have agreed to follow-up.</p></div><div><a class="owner-button" href="{{ url_for('owner.customers') }}">View customers</a><a class="owner-button gold" href="{{ url_for('owner.feedback_list') }}">Manage feedback</a></div></section>
+{% endblock %}

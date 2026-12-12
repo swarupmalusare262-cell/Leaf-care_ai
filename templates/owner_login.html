@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#061c29">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='owner.css', v='1') }}">
+<title>Private Owner Login | LeafCare AI</title>
+</head>
+<body class="owner-login-body">
+<div class="owner-login-wrap">
+ <a class="owner-brand owner-login-brand" href="{{ url_for('login') }}"><span class="owner-leaf">✿</span><span>LeafCare <b>AI</b><small>OWNER AREA</small></span></a>
+ <main class="owner-login-panel">
+  <span class="owner-kicker">PRIVATE ACCESS</span>
+  <h1>Welcome, owner.</h1><p>Manage your farming app, listen to customers and track growth.</p>
+  {% with messages=get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div role="alert" class="owner-flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  {% if not_configured %}
+   <p class="owner-warning">Owner access is not configured yet. Add the <code>LEAFCARE_OWNER_USERNAME</code> and <code>LEAFCARE_OWNER_PASSWORD_HASH</code> environment variables in Render. Farmer accounts cannot access this area.</p>
+  {% else %}
+  <form class="owner-login-form" method="post" autocomplete="on">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   <label for="ownerUsername">Owner username</label>
+   <input required id="ownerUsername" name="username" maxlength="120" autocomplete="username" placeholder="Owner username" autofocus>
+   <label for="ownerPassword">Owner password</label>
+   <input required id="ownerPassword" name="password" type="password" autocomplete="current-password" placeholder="Owner password">
+   <button class="owner-button gold" type="submit">Access owner dashboard →</button>
+  </form>
+  {% endif %}
+  <p class="owner-login-foot"><a href="{{ url_for('login') }}">← Back to farmer login</a></p>
+ </main>
+ <p class="owner-login-note">Protected access · No passwords are displayed in customer records.</p>
+</div>
+</body></html>

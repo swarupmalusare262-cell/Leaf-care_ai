@@ -62,6 +62,34 @@ class RobotTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/robot/unpair").status_code, 200)
         self.assertFalse(self.client.get("/api/robot/status").json["paired"])
 
+    def test_robot_export_is_private_and_contains_only_own_readings(self):
+        self.assertEqual(self.device.get("/api/robot/export").status_code, 401)
+        paired = self.client.post("/api/robot/pair")
+        headers = {"Authorization": "Bearer " + paired.json["token"]}
+        sent = self.device.post("/api/robot/telemetry", json=self.sample(soil_ph=6.73), headers=headers)
+        self.assertEqual(sent.status_code, 200)
+        report = self.client.get("/api/robot/export")
+        self.assertEqual(report.status_code, 200)
+        self.assertIn("attachment", report.headers["Content-Disposition"])
+        self.assertIn("no-store", report.headers["Cache-Control"])
+        self.assertIn(b"6.73", report.data)
+        self.assertIn(b"relative_calibrated_percent", report.data)
+        self.device.post("/register", data={"full_name": "Second Farmer",
+            "email": "robot-second@example.test", "password": "TestPass1234",
+            "confirm_password": "TestPass1234"})
+        other = self.device.get("/api/robot/export")
+        self.assertEqual(other.status_code, 200)
+        self.assertNotIn(b"6.73", other.data)
+
+    def test_automatic_screening_controls(self):
+        page = self.client.get("/dashboard")
+        self.assertIn(b'id="robotCrop"', page.data)
+        self.assertIn(b'id="robotAutoScan"', page.data)
+        self.assertIn(b'/api/robot/export', page.data)
+        source = self.client.get("/static/robot.js").get_data(as_text=True)
+        for marker in ("300000", "screenSnapshot", "lastScannedPhoto", "/api/analyze", "document.hidden"):
+            self.assertIn(marker, source)
+
     def test_sensor_validation(self):
         for change in ({"soil_ph":15}, {"moisture_percent":-1}, {"armed":"true"}, {"water_cycles":-1}):
             with self.assertRaises(ValueError):

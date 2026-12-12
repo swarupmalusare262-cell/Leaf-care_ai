@@ -175,6 +175,68 @@ class OwnerPortalTests(unittest.TestCase):
         unmatched = self.client.get("/owner/customers?q=doesnotexist")
         self.assertIn(b"No matching customers", unmatched.data)
 
+    def test_login_retries_keep_username_without_exposing_password(self):
+        attempted = "leafcare-owner"
+        fail = self.client.post("/owner/login", data={
+            "username": attempted,
+            "password": "incorrect-example",
+        })
+        self.assertEqual(fail.status_code, 200)
+        self.assertIn(b'value="leafcare-owner"', fail.data)
+        self.assertNotIn(b"incorrect-example", fail.data)
+        self.assertIn(b'id="ownerPasswordToggle"', fail.data)
+        self.assertIn(b"owner-login.js", fail.data)
+        self.assertIn("no-store", fail.headers["Cache-Control"])
+        self.assertEqual(fail.headers["X-Frame-Options"], "DENY")
+        self.assertEqual(fail.headers["Referrer-Policy"], "same-origin")
+        script = self.client.get("/static/owner-login.js")
+        self.assertEqual(script.status_code, 200)
+        self.assertIn(b"aria-pressed", script.data)
+        allowed = self.owner_login()
+        self.assertEqual(allowed.status_code, 200)
+        self.assertIn(b"Most scanned crops", allowed.data)
+
+    def test_mobile_sign_out_remains_accessible(self):
+        self.owner_login()
+        dashboard = self.client.get("/owner")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b'owner-mobile-logout', dashboard.data)
+        self.assertEqual(dashboard.data.count(b'action="/owner/logout"'), 2)
+        self.assertIn(b'name="csrf_token"', dashboard.data)
+        response = self.client.post("/owner/logout")
+        self.assertEqual(response.status_code, 302)
+        denied = self.client.get("/owner/customers")
+        self.assertEqual(denied.status_code, 302)
+
+    def test_feedback_review_keeps_selected_filter(self):
+        self.farmer()
+        result = self.client.post("/feedback", data={
+            "category": "bug", "rating": "4",
+            "message": "Please improve the responsive layout.",
+        })
+        self.assertEqual(result.status_code, 302)
+        self.client.post("/logout")
+        self.owner_login()
+        page = self.client.get("/owner/feedback?status=new&page=1")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'name="view_status" value="new"', page.data)
+        response = self.client.post("/owner/feedback/1/status", data={
+            "status": "resolved", "view_status": "new", "page": "1",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("status=new", response.headers["Location"])
+        self.assertIn("page=1", response.headers["Location"])
+        redirected = self.client.get(response.headers["Location"])
+        self.assertNotIn(b"Please improve the responsive layout.", redirected.data)
+
+    def test_private_paths_excluded_from_search_robots(self):
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Disallow: /owner\n", response.data)
+        self.assertIn(b"Disallow: /dashboard\n", response.data)
+        self.assertIn(b"Disallow: /feedback\n", response.data)
+        self.assertIn("text/plain", response.mimetype)
+
     def test_owner_login_disabled_without_configuration(self):
         self.owner_vars.stop()
         self.owner_vars = patch.dict(os.environ, {

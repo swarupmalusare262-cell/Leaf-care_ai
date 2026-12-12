@@ -104,6 +104,8 @@ def secure_owner_response(response):
     response.headers["Pragma"] = "no-cache"
     response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "same-origin"
     return response
 
 
@@ -134,7 +136,7 @@ def login():
             session["owner_verified_at"] = time.time()
             session["owner_verified_for"] = _owner_fingerprint(password_hash)
             return redirect(url_for("owner.dashboard"))
-        flash("Owner username or password is incorrect.", "error")
+        flash("Owner login failed. Check your owner username (not your farmer email) and password. Avoid spaces when pasting.", "error")
     return render_template("owner_login.html", not_configured=False)
 
 
@@ -243,7 +245,14 @@ def feedback_status(feedback_id):
         flash("Could not update the feedback status.", "error")
     else:
         flash("Feedback updated.", "success")
-    return redirect(url_for("owner.feedback_list"))
+    # Keep the active inbox filter after a review action, rather than
+    # unexpectedly returning the owner to the unfiltered first page.
+    view = (request.form.get("view_status") or "all").lower()
+    if view not in FEEDBACK_STATUSES and view != "all":
+        view = "all"
+    page = request.form.get("page", type=int) or 1
+    page = min(10000, max(1, page))
+    return redirect(url_for("owner.feedback_list", status=view, page=page))
 
 
 @owner_bp.route("/feedback", methods=["GET", "POST"])

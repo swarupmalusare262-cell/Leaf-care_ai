@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#071e2c">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='owner.css', v='1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='owner.css', v='2') }}">
 <title>{% block title %}Owner Console{% endblock %} | LeafCare AI</title>
 </head>
 <body class="owner-app">
@@ -24,7 +24,8 @@
     </div>
   </aside>
   <main class="owner-main">
-    <header class="owner-top"><div><span class="owner-kicker">LEAFCARE AI · COMMAND CENTRE</span><h1>{% block page_title %}{% endblock %}</h1><p>{% block subtitle %}{% endblock %}</p></div><span class="owner-chip">● Private dashboard</span></header>
+    <header class="owner-top"><div><span class="owner-kicker">LEAFCARE AI · COMMAND CENTRE</span><h1>{% block page_title %}{% endblock %}</h1><p>{% block subtitle %}{% endblock %}</p></div><div class="owner-header-actions"><span class="owner-chip">● Private dashboard</span>
+    <form class="owner-mobile-logout" method="post" action="{{ url_for('owner.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="owner-logout">Sign out <span aria-hidden="true">↗</span></button></form></div></header>
     {% with messages=get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div role="status" class="owner-flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
     {% block content %}{% endblock %}
     <footer class="owner-footer">LeafCare AI · Owner area · Customer details are private <span>No automatic marketing messages are sent.</span></footer>

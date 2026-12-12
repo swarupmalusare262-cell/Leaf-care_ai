@@ -74,3 +74,22 @@
 @media(max-width:720px){.owner-shell{display:block}.owner-sidebar{padding:14px 18px;gap:15px}.owner-sidebar nav{display:flex;overflow-x:auto;gap:5px}.owner-sidebar nav a{white-space:nowrap;font-size:12px;padding:9px}.owner-sidebar-bottom{display:none}.owner-main{padding:20px 14px}.owner-top{flex-direction:column;margin-bottom:22px}.owner-chip{align-self:flex-start}.owner-actions{flex-direction:column;align-items:stretch}.owner-stats{gap:9px}.owner-stat{padding:15px}.owner-stat strong{font-size:28px}.owner-card{padding:16px}.owner-card-title{flex-direction:column;align-items:stretch}.owner-footer{display:block}.owner-footer span{display:block;margin-top:4px}.owner-search input{flex:1 1 170px}.owner-feedback-head>div:last-child{display:flex;gap:6px}.owner-brand{font-size:17px}}
 @media(max-width:390px){.owner-stats{grid-template-columns:1fr 1fr}.owner-stat strong{font-size:24px}.owner-chip{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Owner portal usability fixes, 2026-12 */
+.owner-login-hint{margin:0 0 6px!important;color:#c8e2df!important;font-size:12px!important;line-height:1.6!important}
+.owner-password-field{position:relative;display:flex;align-items:center}
+.owner-login-form .owner-password-field input{padding-right:80px;min-width:0}
+.owner-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);
+ border:1px solid #4a9396;background:#174652;color:#e8fff8;min-width:62px;min-height:35px;
+ padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px}
+.owner-password-toggle:hover{background:#206773}
+.owner-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.owner-mobile-logout{display:none}
+@media(max-width:720px){
+ .owner-top .owner-header-actions{width:100%;justify-content:space-between}
+ .owner-mobile-logout{display:block}
+ .owner-mobile-logout .owner-logout{width:auto;min-height:40px;padding:9px 14px;gap:12px;white-space:nowrap}
+ .owner-top .owner-chip{font-size:10px;min-height:40px;display:inline-flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){.owner-password-toggle{transition:none}}

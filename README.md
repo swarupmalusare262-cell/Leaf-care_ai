@@ -107,6 +107,66 @@ closing the tab or disconnecting releases it. An internet connection is still
 needed for the hosted website and other live AI features.
 
 
+## Water pH Monitor (irrigation water)
+
+LeafCare's **Soil pH Checker** now has two switchable modes: **Soil pH**
+and **Water pH Monitor**, both accessible under the existing soil pH
+navigation and via a new **Water pH Monitor** shortcut on the homepage.
+
+**Water mode** is for **actual measured irrigation water** (well/borewell,
+canal/river, pond/reservoir, tank, rainwater or another source):
+
+- Enter a reading from a properly calibrated *water-rated* pH meter,
+  a water pH test kit or an accredited laboratory.
+- Interpret the result on a 0–14 pH scale and compare it with the **FAO
+  normal reference interval of 6.5–8.4 for irrigation water**. An in-range
+  value does **not** mean that water is safe or suitable for a particular
+  field, crop, or drinking.
+- A separate USB water-sensor interface accepts a compatible water pH probe
+  and an ESP32/Arduino via desktop Chrome/Edge Web Serial (HTTPS; 115200
+  baud). Select the device with **Connect water sensor**. It must send
+  **newline-separated JSON** including numeric pH 0–14 and
+  `"calibrated":true` (e.g. `{"ph":7.2,"calibrated":true}`).
+  Optional `"sample_type":"water"` is accepted; an explicit non-water
+  sample type is rejected.
+- **Use reading** copies a fresh measured sensor value into the water pH
+  checker. The **Live session monitor** displays the last 12 actual
+  calibrated USB readings and minimum, maximum and average. It does not
+  synthesize data or stream to the server.
+- English, Hindi and Marathi labels, instructions and guidance.
+- Soil and water interpretation stay separate. Selecting Water mode does
+  not change or replace a soil-pH measurement.
+
+### Water sensor setup and precautions
+
+The existing
+[`hardware/esp32_soil_ph_usb.ino`](hardware/esp32_soil_ph_usb.ino)
+sketch demonstrates the serial protocol and two-point calibration on a
+classic ESP32. It may be used to read water **only with a pH electrode and
+amplifier explicitly rated and calibrated for liquid water**. A sensor
+rated only for direct soil testing is **not** automatically waterproof or
+suitable for immersion. Disconnect the soil sensor in LeafCare before
+trying to access the *same* serial port from Water mode. A separately
+configured sensor may also use `"sample_type":"water"`. Keep the probe
+within its manufacturer's specified temperature, voltage and immersion limits.
+
+**pH alone does not establish suitability for irrigation.** Depending
+on source and use, a water laboratory should assess electrical
+conductivity (EC), total salinity, sodium adsorption ratio (SAR),
+alkalinity/bicarbonates and other relevant ions/contaminants. A pH
+outside the reference range is a reason to verify the measurement and
+test further, **not** proof the water cannot be used. Do not add acids,
+alkalis, fertilizer or chemicals based solely on the monitor.
+
+**Privacy:** Measurements and live trend points stay in the browser's
+current page session and are not sent to Render, the database, or the
+owner dashboard. Refreshing/closing the page clears the live trend;
+sensor access is explicitly granted by the user.
+
+Reference (FAO): [Water quality for agriculture, Ayers & Westcot]
+(https://www.fao.org/4/t0234e/t0234e06.htm), [FAO irrigation-water
+guidelines](https://www.fao.org/4/T0234e/T0234E01.htm).
+
 ## Indian crop database and Indian field guidance
 
 The application seeds a **47-entry Indian crop reference catalog** into the

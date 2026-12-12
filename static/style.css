@@ -968,3 +968,156 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 @media(prefers-reduced-motion:reduce){
   .cinematic-auth .auth-owner-login-tab{transition:none}
 }
+
+
+/* LeafCare water pH: independent irrigation-water monitor within Soil pH tool. */
+.farm-workspace .ph-monitor-tabs{
+ display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 20px;padding:7px;
+ background:linear-gradient(115deg,#0b313e,#123d46);
+ border:1px solid #417e82;border-radius:14px;max-width:600px
+}
+.farm-workspace .ph-mode-tab{
+ display:inline-flex;justify-content:center;align-items:center;gap:10px;
+ flex:1 1 180px;min-height:46px;padding:12px 16px;
+ background:transparent!important;color:#c6e8e7!important;
+ border:1px solid transparent!important;border-radius:11px!important;
+ box-shadow:none!important;font:800 12px 'DM Sans',sans-serif;cursor:pointer
+}
+.farm-workspace .ph-mode-tab.active{
+ background:linear-gradient(115deg,#18606a,#17847c)!important;
+ color:#eafffb!important;border-color:#64d8c9!important;
+ box-shadow:0 4px 13px #07383f86!important
+}
+.farm-workspace .ph-mode-tab:focus-visible{outline:2px solid #ffd08c;outline-offset:2px}
+.farm-workspace .ph-mode-panel[hidden]{display:none!important}
+.farm-workspace .home-water-shortcut{
+ display:inline-flex;align-items:center;gap:8px;min-height:44px;
+ background:linear-gradient(115deg,#114c71,#1e829b)!important;
+ color:#ecfcff!important;border:1px solid #78cce1!important;
+ box-shadow:0 6px 20px #1378a344!important
+}
+.farm-workspace .home-water-shortcut:hover{filter:brightness(1.1)}
+.farm-workspace .water-ph-intro{padding:6px 0 18px}
+.farm-workspace .water-ph-intro .eyebrow{color:#71e2e4}
+.farm-workspace .water-ph-intro h2{margin:7px 0 6px;font:800 24px Manrope,sans-serif;color:#efffff}
+.farm-workspace .water-ph-intro p{font:500 13px/1.6 'DM Sans',sans-serif;color:#c6e4e5;max-width:830px;margin:0}
+.farm-workspace .water-ph-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.farm-workspace .water-ph-panel,.farm-workspace .water-ph-result-panel{
+ min-width:0;padding:clamp(16px,2.5vw,25px);border:1px solid #3c8996;
+ border-radius:15px;background:linear-gradient(155deg,#0a3244,#0e2837);
+ box-shadow:0 12px 28px #031c2880
+}
+.farm-workspace .water-ph-panel .panel-title{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 19px}
+.farm-workspace .water-ph-panel .panel-title h3,.farm-workspace .water-ph-result-panel>h3{
+ color:#f2fffc;margin:0 0 6px;font:800 17px Manrope,sans-serif
+}
+.farm-workspace .water-ph-panel .panel-title p{color:#b8d7de;font-size:11px;line-height:1.65;margin:0}
+.farm-workspace .water-drop-icon{
+ background:#165c77;border:1px solid #66bfd8;border-radius:12px;
+ display:grid;place-items:center;font-size:24px;width:45px;height:45px;flex-shrink:0
+}
+.farm-workspace .water-ph-form{display:grid;gap:11px}
+.farm-workspace .water-ph-form>label{
+ color:#d1edf3;font:800 12px/1.5 'DM Sans',sans-serif;margin-top:1px
+}
+.farm-workspace .water-ph-form select,.farm-workspace .water-ph-form input{
+ box-sizing:border-box;width:100%;min-height:45px;max-width:100%;
+ color:#eaffff;background:#0a293c;border:1px solid #548ca1;
+ border-radius:10px;padding:10px 12px;font:600 13px 'DM Sans',sans-serif;
+}
+.farm-workspace .water-ph-form option{background:#092b38;color:#eaffff}
+.farm-workspace .water-ph-form input::placeholder{color:#9bc3d1}
+.farm-workspace .water-ph-form :is(input,select):focus-visible{outline:2px solid #7cebe2;outline-offset:2px}
+.farm-workspace .water-ph-error{color:#ffcbcb;font-size:12px;margin:0}
+.farm-workspace .water-ph-error:empty{display:none}
+.farm-workspace .water-ph-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:7px}
+.farm-workspace .water-ph-actions button{
+ min-height:43px;padding:10px 14px;border-radius:10px!important;
+ font:800 11px 'DM Sans',sans-serif;
+}
+.farm-workspace .water-ph-actions button.primary{
+ background:linear-gradient(120deg,#187b85,#0d5969)!important;
+ color:#f5fffe!important;border:1px solid #64d6de!important
+}
+.farm-workspace .water-ph-actions button.secondary{
+ background:#153e4f!important;color:#e9ffff!important;
+ border:1px solid #438b9b!important;
+}
+.farm-workspace .water-ph-actions button:disabled{opacity:.48;cursor:not-allowed;filter:none}
+.farm-workspace .water-usb-box{
+ margin-top:24px;padding:17px;border:1px solid #337e8c;border-radius:14px;
+ background:linear-gradient(150deg,#0b4153,#0d2a3c);
+}
+.farm-workspace .water-usb-title{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.farm-workspace .water-usb-title h4{color:#c5f8f5;font:800 14px Manrope,sans-serif;margin:0 0 5px}
+.farm-workspace .water-usb-title p{font-size:11px;color:#b3d5d8;line-height:1.6;margin:0}
+.farm-workspace .water-usb-title>span{font-size:28px;color:#86e9f4}
+.farm-workspace .water-live-reading{
+ display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin:15px 0 9px
+}
+.farm-workspace .water-live-reading strong{font:900 36px Manrope,sans-serif;color:#bcf8f5;line-height:1}
+.farm-workspace .water-live-reading>span{font:800 15px Manrope,sans-serif;color:#9bdfe2}
+.farm-workspace .water-live-reading small{flex-basis:100%;font-size:11px;color:#b6d7db}
+.farm-workspace #waterUsbStatus{font-size:11px;line-height:1.6;color:#c5dee3;min-height:17px}
+.farm-workspace #waterUsbStatus[data-status="reading"]{color:#b9ffe2}
+.farm-workspace #waterUsbStatus[data-status="stale"],.farm-workspace #waterUsbStatus[data-status="invalid"]{color:#ffe2ae}
+.farm-workspace #waterUsbStatus[data-status="connectionError"]{color:#ffb7bb}
+.farm-workspace .water-calibration-note{color:#bfe3e0;font-size:11px;line-height:1.7;margin:14px 0}
+.farm-workspace .water-ph-setup{color:#daefed;font-size:11px;line-height:1.8}
+.farm-workspace .water-ph-setup summary{cursor:pointer;font-weight:800;color:#93efe5}
+.farm-workspace .water-ph-setup p{overflow-wrap:anywhere}
+.farm-workspace .water-ph-setup a{color:#9feef0;text-decoration:underline}
+.farm-workspace .water-ph-scale{position:relative;margin:20px 8px 26px}
+.farm-workspace .water-ph-gradient{
+ height:15px;border-radius:30px;border:1px solid #ffffff30;
+ background:linear-gradient(90deg,#f55453 0%,#ffb44d 26%,#f4e879 42%,#70df9f 50%,#73d9d9 62%,#488dd4 82%,#a567e2 100%)
+}
+.farm-workspace .water-ph-scale-labels{display:flex;justify-content:space-between;margin-top:6px;color:#c4dddd;font-size:10px}
+.farm-workspace .water-ph-indicator{
+ position:absolute;top:-7px;left:50%;transform:translateX(-50%);
+ width:4px;height:29px;border-radius:3px;background:#f8ffff;
+ border:1px solid #234e55;box-shadow:0 0 5px #011c2b
+}
+.farm-workspace .water-ph-reading{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px;border-radius:12px;background:#114151}
+.farm-workspace .water-ph-reading>strong{font:900 37px Manrope,sans-serif;color:#bff7f3}
+.farm-workspace .water-ph-reading>div{display:grid;gap:5px}
+.farm-workspace .water-ph-reading b{font-size:13px;color:#f3ffff}
+.farm-workspace .water-ph-reading span{font-size:11px;color:#bbdcdd}
+.farm-workspace .water-ph-reference{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;
+ padding:12px 0;border-top:1px solid #3e7b88;border-bottom:1px solid #3e7b88
+}
+.farm-workspace .water-ph-reference span{font-size:11px;color:#c1e4e9}
+.farm-workspace .water-ph-reference b{white-space:nowrap;color:#b4ffea;font-size:17px}
+.farm-workspace .water-ph-result-panel h4{margin:18px 0 9px;color:#d8fff8;font-size:14px}
+.farm-workspace #waterPhAdvice{font-size:12px;line-height:1.8;color:#d4ebe9}
+.farm-workspace #waterResultSource{font-size:11px;line-height:1.5;color:#a9d7dd}
+.farm-workspace .water-ph-empty{text-align:center;padding:22px 9px;color:#b9d5dc}
+.farm-workspace .water-ph-empty span{font-size:26px}
+.farm-workspace .water-ph-empty p{font-size:12px}
+.farm-workspace .water-ph-caution{
+ font-size:11px;line-height:1.7;color:#ffd6a4;padding:11px 13px;
+ margin:16px 0 8px;background:#604b3140;border-left:3px solid #f3c079;border-radius:7px
+}
+.farm-workspace .water-ph-sources{font-size:11px;line-height:1.8;color:#b1d5de}
+.farm-workspace .water-ph-sources a{color:#94e1e9;text-decoration:underline}
+.farm-workspace .water-ph-session{margin-top:24px;padding-top:17px;border-top:1px solid #4f808f}
+.farm-workspace .water-ph-session-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.farm-workspace .water-ph-session-head h4{margin:0;color:#ebfcf9}
+.farm-workspace .water-ph-session-head button{padding:8px 10px;border:1px solid #4895a1!important;background:#123d51!important;color:#d8fcff!important;border-radius:8px!important;font-size:10px}
+.farm-workspace .water-ph-session>p{color:#b3d6dd;font-size:11px;line-height:1.6;margin:8px 0 16px}
+.farm-workspace .water-ph-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.farm-workspace .water-ph-stats>div{display:grid;gap:6px;min-width:0;padding:10px 8px;background:#153b4c;border:1px solid #3e7b89;border-radius:9px}
+.farm-workspace .water-ph-stats small{font-size:9px;color:#acdae2}
+.farm-workspace .water-ph-stats strong{font:800 16px Manrope,sans-serif;color:#e6fffb}
+.farm-workspace .water-ph-recent{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.farm-workspace .water-ph-recent>span{padding:6px 9px;background:#134557;border:1px solid #347d93;border-radius:20px;font-size:10px;color:#dcf8f6}
+@media(max-width:1040px){.farm-workspace .water-ph-layout{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .farm-workspace .ph-monitor-tabs{gap:5px;padding:5px}
+ .farm-workspace .ph-mode-tab{flex:1 1 110px;font-size:11px;padding:11px 9px}
+ .farm-workspace .water-ph-intro h2{font-size:21px}
+ .farm-workspace .water-ph-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .farm-workspace .home-water-shortcut{padding:10px 13px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.farm-workspace .home-water-shortcut{transition:none!important}}

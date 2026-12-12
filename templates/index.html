@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='feedback-main-54') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='water-ph-56') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -59,7 +59,7 @@
   <section id="dashboard" class="page active-page">
     <div class="welcome">
       <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
-      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
+      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-water-shortcut" id="homeWaterShortcut" aria-label="Water pH Monitor"><span aria-hidden="true">💧</span> <span data-water-text="home">Water pH Monitor</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero">
       <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
@@ -184,6 +184,11 @@
       <h1 data-soil-text="title">Soil pH checker</h1>
       <p data-soil-text="intro">Enter a reading from a soil pH meter, test kit, or laboratory. LeafCare compares it with a general crop range.</p>
     </div>
+    <div class="ph-monitor-tabs" role="tablist" aria-label="pH monitoring modes">
+      <button id="soilModeTab" type="button" class="ph-mode-tab active" role="tab" aria-controls="soilPhMode" aria-selected="true"><span aria-hidden="true">◉</span> <span data-water-text="soilTab">Soil pH Checker</span></button>
+      <button id="waterModeTab" type="button" class="ph-mode-tab" role="tab" aria-controls="waterPhMode" aria-selected="false" tabindex="-1"><span aria-hidden="true">💧</span> <span data-water-text="waterTab">Water pH Monitor</span></button>
+    </div>
+    <div id="soilPhMode" class="ph-mode-panel" role="tabpanel" aria-labelledby="soilModeTab">
     <div class="soil-ph-layout">
       <div class="panel soil-ph-panel">
         <div class="panel-title"><div><h3 data-soil-text="check">Check soil pH</h3><p data-soil-text="saved">No reading is uploaded or saved to your account.</p></div><span class="step">01</span></div>
@@ -229,6 +234,75 @@
         </div>
         <p class="soil-ph-caution" data-soil-text="disclaimer">A soil photograph alone cannot measure pH reliably. This tool interprets a reading you supply; it does not measure soil, diagnose nutrient deficiency, or prescribe amendment quantities.</p>
         <p class="soil-ph-sources"><a href="https://extension.oregonstate.edu/catalog/ec-1657-living-land-managing-soil-ph" target="_blank" rel="noopener noreferrer">OSU Extension: Managing soil pH</a> · <a href="https://aggie-horticulture.tamu.edu/vegetable/guides/organic-vegetable-production-guide/appendix-of-useful-tables/" target="_blank" rel="noopener noreferrer">Texas A&amp;M: Crop pH ranges</a></p>
+      </div>
+    </div>
+    </div>
+    <div id="waterPhMode" class="ph-mode-panel" role="tabpanel" aria-labelledby="waterModeTab" hidden>
+      <div class="water-ph-intro">
+        <span class="eyebrow" data-water-text="eyebrow">IRRIGATION WATER · TESTED READINGS</span>
+        <h2 data-water-text="title">Water pH Monitor</h2>
+        <p data-water-text="intro">Measure your irrigation water with a calibrated water-rated pH meter, kit, or laboratory test. Use a compatible USB sensor for live readings.</p>
+      </div>
+      <div class="water-ph-layout">
+        <div class="panel water-ph-panel">
+          <div class="panel-title"><div><h3 data-water-text="manualTitle">Measure irrigation water pH</h3><p data-water-text="private">Readings stay in this browser session and are not sent to the server.</p></div><span class="water-drop-icon" aria-hidden="true">💧</span></div>
+          <form id="waterPhForm" class="water-ph-form">
+            <label for="waterSourceType" data-water-text="waterSource">Water source</label>
+            <select id="waterSourceType">
+              <option value="borewell" data-water-source="borewell">Borewell / Well</option>
+              <option value="canal" data-water-source="canal">Canal / River</option>
+              <option value="pond" data-water-source="pond">Pond / Reservoir</option>
+              <option value="tank" data-water-source="tank">Storage tank</option>
+              <option value="rain" data-water-source="rain">Rainwater</option>
+              <option value="other" data-water-source="other">Other source</option>
+            </select>
+            <label for="waterReadingMethod" data-water-text="readingMethod">How was the water tested?</label>
+            <select id="waterReadingMethod">
+              <option value="meter" data-water-method="meter">Calibrated water pH meter</option>
+              <option value="kit" data-water-method="kit">Water pH test kit</option>
+              <option value="lab" data-water-method="lab">Laboratory report</option>
+              <option value="usb" data-water-method="usb">Calibrated USB water pH probe</option>
+            </select>
+            <label for="waterPhValue" data-water-text="measured">Measured water pH</label>
+            <input type="number" id="waterPhValue" inputmode="decimal" min="0" max="14" step="any" required placeholder="e.g. 7.4" aria-describedby="waterPhError">
+            <p id="waterPhError" class="water-ph-error" role="alert" aria-live="polite"></p>
+            <div class="water-ph-actions"><button type="submit" class="primary" data-water-text="check">Check water pH</button><button type="button" id="waterPhClear" class="secondary" data-water-text="clear">Clear</button></div>
+          </form>
+          <section class="water-usb-box" aria-labelledby="waterUsbHeading">
+            <div class="water-usb-title"><div><h4 id="waterUsbHeading" data-water-text="usbTitle">Live USB water pH sensor</h4><p data-water-text="usbIntro">For calibrated water-rated pH probes connected through ESP32 / Arduino (115200 baud).</p></div><span aria-hidden="true">⌁</span></div>
+            <div class="water-live-reading"><strong id="waterUsbLive">—</strong><span>pH</span><small data-water-text="liveLabel">Live calibrated reading</small></div>
+            <p id="waterUsbStatus" role="status" aria-live="polite">No water sensor connected.</p>
+            <div class="water-ph-actions">
+              <button type="button" class="primary" id="waterUsbConnect" data-water-text="connect">Connect water sensor</button>
+              <button type="button" class="secondary" id="waterUsbUse" disabled data-water-text="use">Use reading</button>
+              <button type="button" class="secondary" id="waterUsbDisconnect" disabled data-water-text="disconnect">Disconnect</button>
+            </div>
+            <p class="water-calibration-note" data-water-text="calibration">Use a water-compatible electrode. Calibrate using fresh pH 7 and pH 4 buffers and rinse between samples. Disconnect any soil sensor before connecting the same USB port here.</p>
+            <details class="water-ph-setup"><summary data-water-text="setup">USB sensor format and setup</summary>
+              <p data-water-text="setupInfo">In desktop Chrome/Edge over HTTPS, select your ESP32/Arduino USB port. The sensor must transmit newline-separated JSON like {"ph":7.2,"calibrated":true} at 115200 baud. An optional "sample_type":"water" field is supported. The water probe and amplifier must be calibrated and rated for immersion; never immerse a non-waterproof soil sensor.</p>
+              <a href="https://github.com/swarupmalusare262-cell/Leaf-care_ai/tree/main/hardware" target="_blank" rel="noopener noreferrer" data-water-text="hardware">ESP32 example firmware</a>
+            </details>
+          </section>
+        </div>
+        <div class="panel water-ph-result-panel">
+          <h3 data-water-text="resultTitle">Water pH interpretation</h3>
+          <div class="water-ph-scale" aria-label="Water pH scale from 0 to 14"><div class="water-ph-gradient"></div><div class="water-ph-scale-labels"><span>0</span><span>7</span><span>14</span></div><span id="waterPhIndicator" class="water-ph-indicator" aria-hidden="true"></span></div>
+          <div id="waterPhResult" hidden aria-live="polite">
+            <div class="water-ph-reading"><strong id="waterResultValue">7.4</strong><div><b id="waterResultClass">Alkaline water</b><span id="waterResultStatus">Within reference range</span></div></div>
+            <div class="water-ph-reference"><span data-water-text="rangeLabel">FAO normal irrigation-water pH range</span><b>6.5 – 8.4</b></div>
+            <h4 data-water-text="interpretationTitle">Recommended next steps</h4><p id="waterPhAdvice"></p>
+            <small id="waterResultSource"></small>
+          </div>
+          <div id="waterResultEmpty" class="water-ph-empty"><span aria-hidden="true">💧</span><p data-water-text="empty">Enter a measured water pH or connect your sensor to see a result.</p></div>
+          <p class="water-ph-caution" data-water-text="caution">Irrigation suitability cannot be determined from pH alone. Get laboratory testing for electrical conductivity (EC), salinity, sodium/SAR, alkalinity and relevant contaminants. Do not add acids or chemicals based only on this reading.</p>
+          <p class="water-ph-sources"><a href="https://www.fao.org/4/t0234e/t0234e06.htm" target="_blank" rel="noopener noreferrer">FAO: Water quality for agriculture</a> · <a href="https://www.fao.org/4/T0234e/T0234E01.htm" target="_blank" rel="noopener noreferrer">FAO: Irrigation-water assessment</a></p>
+          <section class="water-ph-session" aria-labelledby="waterPhTrendHeading">
+            <div class="water-ph-session-head"><h4 id="waterPhTrendHeading" data-water-text="trendTitle">Live session monitor</h4><button type="button" id="waterPhTrendClear" class="secondary" data-water-text="clearTrend">Clear readings</button></div>
+            <p data-water-text="trendIntro">Latest 12 calibrated USB readings from this session; not stored after leaving the page.</p>
+            <div class="water-ph-stats"><div><small data-water-text="count">Samples</small><strong id="waterPhCount">0</strong></div><div><small data-water-text="average">Average</small><strong id="waterPhAverage">—</strong></div><div><small data-water-text="minimum">Minimum</small><strong id="waterPhMin">—</strong></div><div><small data-water-text="maximum">Maximum</small><strong id="waterPhMax">—</strong></div></div>
+            <div id="waterPhRecent" class="water-ph-recent" aria-live="polite"><span data-water-text="noSamples">No live sensor readings yet.</span></div>
+          </section>
+        </div>
       </div>
     </div>
   </section>
@@ -315,6 +389,7 @@
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>
+<script src="{{ url_for('static', filename='water-ph.js', v='water-56') }}"></script>
 <script src="{{ url_for('static', filename='feedback-main.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54') }}"></script>
 </body>

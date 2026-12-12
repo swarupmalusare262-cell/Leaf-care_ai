@@ -31,7 +31,8 @@ function leafcareSpeechSegments(value, lang='en'){
     const c=text[i], next=text[i+1]||'', prev=text[i-1]||'';
     if(c==='\n'){add(i, text[i+1]==='\n'?370:240);start=i+1;}
     else if(/[!?।॥]/.test(c)||(c==='.'&&!(/\d/.test(prev)&&/\d/.test(next))&&(!next||/\s/.test(next)))){
-      add(i+1, c==='?'?240:190);
+      const paragraph=/^\s*\n\s*\n/.test(text.slice(i+1));
+      add(i+1,paragraph?360:c==='?'?240:160);
     }else if(i-start>180 && /[,;:]/.test(c) && /\s/.test(next)){
       add(i+1,110);
     }else if(i-start>235 && c===' '){add(i,85);start=i+1;}
@@ -65,7 +66,11 @@ function leafcareSpeechPlayer(message, {lang='en',locale,voice,rate=.92,onEnd=()
     try{
       const u=new SpeechSynthesisUtterance(segment.text);
       utterance=u;u.lang=voice.lang||locale;u.voice=voice;
-      u.rate=rate;u.pitch=1;u.volume=1;
+      // Gentle variation, not exaggerated emotion. Punctuation still drives the voice engine.
+      const question=/[?？]$/.test(segment.text);
+      const short=segment.text.length<45;
+      u.rate=Math.min(1.2,Math.max(.65,rate*(question?.97:short?.99:1)));
+      u.pitch=question?1.035:1;u.volume=1;
       u.onend=()=>{if(cancelled||utterance!==u)return;utterance=null;
         if(index>=segments.length){cancelled=true;onEnd();}
         else timer=setTimeout(next,segment.pause);
@@ -487,9 +492,9 @@ $('voiceNav').onclick = () => {
   const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent=copy[5];toolbar.append(clear);
   d.insertBefore(toolbar,d.querySelector('form'));d.insertBefore(transcript,d.querySelector('form'));
   const extra=({
-    en:{quick:'Common farming questions',prompts:['How do I know when to water my plants?','Why are my leaves turning yellow?','What is soil pH?','How do I choose fertilizer for my crop?','What is soil moisture?','What is water pH?'],replay:'Read again',retry:'Retry question',detail:'More detail',scan:'Use my latest scan in the answer',latest:'Explain my latest scan',built:'Quick farming guide',ai:'AI answer',failed:'Could not get an answer. Please try again or choose a common question.',noSpeech:'No speech heard. Tap the microphone and try again.',denied:'Microphone access denied. Allow access in browser settings or type your question.',network:'Voice recognition is unavailable. Type your question.',simpler:'Explain more simply',simplify:'Please explain your previous answer using even simpler words.'},
-    hi:{quick:'खेती के आम सवाल',prompts:['पौधों को पानी कब देना चाहिए?','पत्ते पीले क्यों हो रहे हैं?','मिट्टी का pH क्या है?','फसल के लिए खाद कैसे चुनें?','मिट्टी की नमी क्या है?','पानी का pH क्या है?'],replay:'फिर सुनें',retry:'फिर पूछें',detail:'थोड़ा विस्तार से',scan:'मेरी पिछली जाँच का उपयोग करें',latest:'मेरी पिछली जाँच समझाएँ',built:'खेती की सरल जानकारी',ai:'AI का उत्तर',failed:'उत्तर नहीं मिला। फिर कोशिश करें या आम सवाल चुनें।',noSpeech:'आवाज़ नहीं सुनाई दी। माइक्रोफोन दबाकर फिर बोलें।',denied:'माइक्रोफोन की अनुमति नहीं है। अनुमति दें या सवाल लिखें।',network:'आवाज़ पहचान उपलब्ध नहीं है। सवाल लिखें।',simpler:'और सरल समझाएँ',simplify:'पिछला उत्तर और आसान शब्दों में समझाइए।'},
-    mr:{quick:'शेतीचे सामान्य प्रश्न',prompts:['पिकांना पाणी कधी द्यावे?','पाने पिवळी का पडत आहेत?','मातीचा pH म्हणजे काय?','पिकासाठी खत कसे निवडावे?','मातीतील ओलावा म्हणजे काय?','पाण्याचा pH म्हणजे काय?'],replay:'पुन्हा ऐका',retry:'पुन्हा विचारा',detail:'थोडे सविस्तर',scan:'माझ्या शेवटच्या तपासणीचा वापर करा',latest:'माझी शेवटची तपासणी समजावून सांगा',built:'शेतीची सोपी माहिती',ai:'AI चे उत्तर',failed:'उत्तर मिळाले नाही. पुन्हा प्रयत्न करा किंवा सामान्य प्रश्न निवडा.',noSpeech:'आवाज ऐकू आला नाही. मायक्रोफोन दाबून पुन्हा बोला.',denied:'मायक्रोफोनची परवानगी नाही. परवानगी द्या किंवा प्रश्न लिहा.',network:'आवाज ओळख उपलब्ध नाही. प्रश्न लिहा.',simpler:'अजून सोप्या शब्दांत',simplify:'मागील उत्तर अजून सोप्या शब्दांत समजावून सांगा.'}
+    en:{quick:'Common farming questions',prompts:['How do I know when to water my plants?','Why are my leaves turning yellow?','What is soil pH?','How do I choose fertilizer for my crop?','What is soil moisture?','What is water pH?','How do I choose a crop?'],replay:'Read again',retry:'Retry question',detail:'More detail',scan:'Use my latest scan in the answer',latest:'Explain my latest scan',built:'Quick farming guide',ai:'AI answer',failed:'Could not get an answer. Please try again or choose a common question.',noSpeech:'No speech heard. Tap the microphone and try again.',denied:'Microphone access denied. Allow access in browser settings or type your question.',network:'Voice recognition is unavailable. Type your question.',simpler:'Explain more simply',simplify:'Please explain your previous answer using even simpler words.'},
+    hi:{quick:'खेती के आम सवाल',prompts:['पौधों को पानी कब देना चाहिए?','पत्ते पीले क्यों हो रहे हैं?','मिट्टी का pH क्या है?','फसल के लिए खाद कैसे चुनें?','मिट्टी की नमी क्या है?','पानी का pH क्या है?','कौन सी फसल उगाऊँ?'],replay:'फिर सुनें',retry:'फिर पूछें',detail:'थोड़ा विस्तार से',scan:'मेरी पिछली जाँच का उपयोग करें',latest:'मेरी पिछली जाँच समझाएँ',built:'खेती की सरल जानकारी',ai:'AI का उत्तर',failed:'उत्तर नहीं मिला। फिर कोशिश करें या आम सवाल चुनें।',noSpeech:'आवाज़ नहीं सुनाई दी। माइक्रोफोन दबाकर फिर बोलें।',denied:'माइक्रोफोन की अनुमति नहीं है। अनुमति दें या सवाल लिखें।',network:'आवाज़ पहचान उपलब्ध नहीं है। सवाल लिखें।',simpler:'और सरल समझाएँ',simplify:'पिछला उत्तर और आसान शब्दों में समझाइए।'},
+    mr:{quick:'शेतीचे सामान्य प्रश्न',prompts:['पिकांना पाणी कधी द्यावे?','पाने पिवळी का पडत आहेत?','मातीचा pH म्हणजे काय?','पिकासाठी खत कसे निवडावे?','मातीतील ओलावा म्हणजे काय?','पाण्याचा pH म्हणजे काय?','कोणते पीक घ्यावे?'],replay:'पुन्हा ऐका',retry:'पुन्हा विचारा',detail:'थोडे सविस्तर',scan:'माझ्या शेवटच्या तपासणीचा वापर करा',latest:'माझी शेवटची तपासणी समजावून सांगा',built:'शेतीची सोपी माहिती',ai:'AI चे उत्तर',failed:'उत्तर मिळाले नाही. पुन्हा प्रयत्न करा किंवा सामान्य प्रश्न निवडा.',noSpeech:'आवाज ऐकू आला नाही. मायक्रोफोन दाबून पुन्हा बोला.',denied:'मायक्रोफोनची परवानगी नाही. परवानगी द्या किंवा प्रश्न लिहा.',network:'आवाज ओळख उपलब्ध नाही. प्रश्न लिहा.',simpler:'अजून सोप्या शब्दांत',simplify:'मागील उत्तर अजून सोप्या शब्दांत समजावून सांगा.'}
   })[lang];
   const form=d.querySelector('form');
   const voiceLabels=({

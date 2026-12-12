@@ -20,4 +20,6 @@ const player=context.leafcareSpeechPlayer('First. Second.',{voice:voices[2],loca
 player.start();assert.equal(calls.length,1);calls[0].onend();assert.equal(timers.length,1);assert.ok(timers[0].ms>0);timers[0].fn();assert.equal(calls.length,2);calls[1].onend();assert.equal(ended,1);
 const cancelled=context.leafcareSpeechPlayer('First. Second.',{voice:voices[2],locale:'en-IN'});
 cancelled.start();calls[2].onend();cancelled.cancel();timers[1].fn();assert.equal(calls.length,3);
+const paragraph=context.leafcareSpeechSegments('First thought.\n\nNext thought.','en');
+assert.equal(paragraph[0].pause,360);
 console.log('Voice segmentation, locale selection, pauses and cancellation passed.');

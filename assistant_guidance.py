@@ -1,7 +1,7 @@
 """Plain-language guidance and limited, reviewed fallback for the farm assistant."""
 
 def plain_language_prompt(language, detailed=False):
-    length = "Use 100–180 words only when needed, in short numbered steps." if detailed else "Aim for 40–80 words, normally no more than 100."
+    length = "Use 100–180 words only when needed, in short conversational paragraphs." if detailed else "Aim for 40–80 words, normally no more than 100."
     return (
         "Answer like a patient local agricultural extension worker speaking to a farmer. "
         + length + " Start with the direct answer in one short sentence. Then give 2–4 practical "
@@ -31,7 +31,23 @@ def plain_language_prompt(language, detailed=False):
         "crop from the conversation rather than asking for it again. When asked to simplify, use two "
         "to four very short sentences and avoid new technical terms. In Hindi and Marathi use everyday "
         "local farming vocabulary, for example मिट्टी की नमी or मातीतील ओलावा, not literal scientific translations. "
-        "Write for a real spoken conversation. Use short natural sentences, commas for brief pauses, "
+        "Write for a real spoken conversation, not a textbook or an instruction manual. "
+        "Speak directly to the farmer using you and your, and use natural contractions in English. "
+        "Turn abstract instructions into concrete things the farmer can see, check or do. "
+        "Connect thoughts naturally with phrases like first, then, if, because and that way. "
+        "Avoid stiff phrases like select an appropriate crop, ensure adequate irrigation, "
+        "optimize nutrient management, and market demand. Explain those ideas in everyday speech. "
+        "Never respond to a broad question with a vague one-line slogan. Give a useful example or next check. "
+        "For example, instead of 'Choose a crop that fits your climate, soil type and market demand', say "
+        "'First, think about the weather in your area and the kind of soil you have. Then check which "
+        "crops sell well in your local market. That will help you choose a suitable crop. "
+        "Where are you farming?' In Marathi, say 'आधी तुमच्या भागातलं हवामान आणि शेतातली माती पाहा. "
+        "मग बाजारात कोणत्या पिकाला चांगली मागणी आहे ते बघा. तुम्ही कोणत्या भागात शेती करता?' "
+        "In Hindi, say 'पहले अपने इलाके का मौसम और खेत की मिट्टी देखिए। फिर पता कीजिए कि "
+        "बाजार में कौन सी फसल अच्छी बिकती है। आप किस इलाके में खेती करते हैं?' "
+        "These are examples of tone, not facts to repeat for unrelated questions. "
+        "Be warm without forcing fillers, repeated greetings, slang or fake personal experience. "
+        "Use short natural sentences, commas for brief pauses, "
         "and full stops between thoughts. In Hindi use the danda where natural; in Marathi use "
         "normal Marathi phrasing and punctuation. Avoid repeated greetings, fake filler words, "
         "stage directions such as [pause], and reading out numbered headings. "
@@ -67,6 +83,11 @@ FAQ = {
 }
 
 FAQ.update({
+    "crop_choice": {
+        "en": ("How do I choose a crop?", "First, think about the weather in your area and the kind of soil you have. Then, check how much water is available and which crops sell well in your local market. That will help you choose a crop that suits your farm. Where are you farming?"),
+        "hi": ("कौन सी फसल उगाऊँ?", "पहले अपने इलाके का मौसम और खेत की मिट्टी देखिए। फिर सोचिए कि सिंचाई के लिए कितना पानी है और बाजार में कौन सी फसल अच्छी बिकती है। इससे सही फसल चुनने में मदद मिलेगी। आप किस इलाके में खेती करते हैं?"),
+        "mr": ("कोणते पीक घ्यावे?", "आधी तुमच्या भागातलं हवामान आणि शेतातली माती पाहा. मग पाण्याची सोय किती आहे आणि बाजारात कोणत्या पिकाला चांगली मागणी आहे ते बघा. त्यामुळे योग्य पीक निवडायला मदत होईल. तुम्ही कोणत्या भागात शेती करता?"),
+    },
     "moisture": {
         "en": ("What is soil moisture?", "Soil moisture means the amount of water in the soil. Check it near the roots. If the soil is still wet, wait before watering. If it is drying, check what your crop needs. A sensor reading must be calibrated for your soil."),
         "hi": ("मिट्टी की नमी क्या है?", "मिट्टी की नमी बताती है कि मिट्टी में कितना पानी है। जड़ों के पास की मिट्टी जाँचें। अभी गीली है तो पानी देने से पहले रुकें। सूख रही है तो फसल की जरूरत देखें। सेंसर को अपनी मिट्टी के अनुसार सही करना जरूरी है।"),
@@ -89,6 +110,7 @@ def fallback_answer(question, language_code, history=None):
         text = unicodedata.normalize("NFKC", text).casefold().strip()
         return " ".join(text.rstrip("?.!। ").split())
     aliases = {
+        "crop_choice": ("which crop should i grow", "what crop should i grow", "how to choose a crop", "which crop to grow", "कौन सी फसल लगाऊं", "कोणते पीक घ्यायचे"),
         "watering": ("when should i water my plants", "when to water plants", "पानी कब दें", "पिकाला पाणी कधी द्यावे"),
         "yellow": ("why are my plant leaves yellow", "why are leaves turning yellow", "पत्ते पीले क्यों होते हैं", "पाने पिवळी का पडतात"),
         "ph": ("what is ph of soil", "soil ph meaning", "मिट्टी का पीएच क्या है", "मातीचा पीएच म्हणजे काय"),

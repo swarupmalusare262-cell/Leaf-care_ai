@@ -370,6 +370,19 @@ class LeafCareAppTests(unittest.TestCase):
                 self.assertIn(expected, response.json["reply"])
             remote.assert_not_called()
 
+    def test_crop_choice_is_conversational_and_localized(self):
+        from assistant_guidance import fallback_answer, plain_language_prompt
+        self.assertIn("not a textbook", plain_language_prompt("English"))
+        self.assertIn("market demand", plain_language_prompt("English"))
+        for language, question, expected in (
+            ("en", "Which crop should I grow?", "Where are you farming?"),
+            ("hi", "कौन सी फसल उगाऊँ?", "आप किस इलाके"),
+            ("mr", "कोणते पीक घ्यावे?", "तुम्ही कोणत्या भागात"),
+        ):
+            reply = fallback_answer(question, language)
+            self.assertIn(expected, reply)
+            self.assertIsNone(fallback_answer(question, language, [{"role": "user", "content": "my field"}]))
+
     def test_assistant_plain_language_prompt_and_optional_context(self):
         from assistant_guidance import plain_language_prompt
         normal = plain_language_prompt("Marathi")

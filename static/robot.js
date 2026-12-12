@@ -49,6 +49,8 @@
     const report = v => fresh?onOff(v):(typeof v==='boolean'?'Last: '+onOff(v):'—');
     text('robotWater',report(r.water_pump));text('robotFeed',report(r.fertilizer_pump));
     text('robotAuto',typeof r.auto_irrigation==='boolean'?(r.auto_irrigation?'Local auto mode enabled':'Local auto mode disabled'):'Local automation only');
+    text('robotWaterCount',Number.isInteger(r.water_cycles)?r.water_cycles+' activations since controller boot':'');
+    text('robotFeedCount',Number.isInteger(r.feed_cycles)?r.feed_cycles+' activations since controller boot · local plan only':'Approved local plan only');
     text('robotArm',report(r.armed));text('robotTank',typeof r.tank_ok==='boolean'?(fresh?'':'Last: ')+(r.tank_ok?'Ready':'Blocked'):'—');
     text('robotThreshold',Number.isFinite(r.moisture_threshold)?number(r.moisture_threshold)+'% relative':'Not set');
     let advice='No live control recommendation without fresh, calibrated data.';

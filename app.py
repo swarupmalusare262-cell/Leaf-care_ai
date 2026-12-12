@@ -124,6 +124,27 @@ def prepare_database_uri(database_uri):
     ).render_as_string(hide_password=False)
 
 
+def database_engine_options(database_uri):
+    """Use pooler-safe PostgreSQL connections, particularly with Supabase.
+
+    Supavisor in transaction pooling mode can reuse server sessions between
+    client connections. Psycopg3's auto-prepared _pg3_* statements can then
+    collide with prepared statements from another session. Disabling
+    auto-prepare is safe for ordinary direct PostgreSQL connections too.
+    """
+    url = make_url(database_uri)
+    if url.get_backend_name() == "postgresql" and url.get_driver_name() == "psycopg":
+        return {
+            "connect_args": {"prepare_threshold": None, "connect_timeout": 10},
+            "pool_pre_ping": True,
+            "pool_recycle": 300,
+            "pool_size": 3,
+            "max_overflow": 2,
+            "pool_timeout": 15,
+        }
+    return {}
+
+
 def get_model_client():
     global _gradio_client
     if _gradio_client is None:
@@ -385,6 +406,7 @@ def create_app(test_config=None):
         SECRET_KEY=secret_key,
         SQLALCHEMY_DATABASE_URI=database_uri,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SQLALCHEMY_ENGINE_OPTIONS=database_engine_options(database_uri),
         MAX_CONTENT_LENGTH=MAX_UPLOAD_BYTES + 64 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SECURE=production,

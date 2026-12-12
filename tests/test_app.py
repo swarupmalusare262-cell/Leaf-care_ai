@@ -9,7 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 from sqlalchemy.engine import URL
 
-from app import create_app, database_uri_from_environment, prediction_crop_mismatch, localized_guidance, prediction_is_uncertain
+from app import create_app, database_uri_from_environment, database_engine_options, prediction_crop_mismatch, localized_guidance, prediction_is_uncertain
 from extensions import db
 from models import CropProfile, ScanHistory, User
 from crop_catalog import CROP_CODES, load_indian_crops, indian_field_guidance, legacy_model_label_matches
@@ -167,6 +167,25 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertTrue(prediction_is_uncertain(label, {label: 0.65, "Other": 0.60}, "Needs attention"))
         self.assertTrue(prediction_is_uncertain(label, {label: 0.95}, "Healthy"))
         self.assertTrue(prediction_is_uncertain("Tomato___Healthy", {"Tomato___Healthy": 0.95}, "Needs attention"))
+
+    def test_supabase_pooler_uses_no_psycopg_prepared_statements(self):
+        uri = "postgresql+psycopg://user:password@pooler.example.com:6543/postgres"
+        options = database_engine_options(uri)
+        self.assertIsNone(options["connect_args"]["prepare_threshold"])
+        self.assertEqual(options["connect_args"]["connect_timeout"], 10)
+        self.assertTrue(options["pool_pre_ping"])
+        self.assertEqual(options["pool_recycle"], 300)
+        self.assertLessEqual(options["pool_size"] + options["max_overflow"], 6)
+        # Keep SQLite and test engines untouched.
+        self.assertEqual(database_engine_options("sqlite://"), {})
+
+    def test_indian_crop_seed_is_idempotent(self):
+        from crop_catalog import seed_crop_profiles, CROP_DEFINITIONS
+        with self.app.app_context():
+            seed_crop_profiles(db.session)
+            self.assertEqual(CropProfile.query.count(), len(CROP_DEFINITIONS))
+            seed_crop_profiles(db.session)
+            self.assertEqual(CropProfile.query.count(), len(CROP_DEFINITIONS))
 
     def test_production_database_path_uses_persistent_sqlite_file(self):
         with patch.dict("os.environ", {"DATABASE_PATH": "/var/data/leafcare.db"}, clear=True):

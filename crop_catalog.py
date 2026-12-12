@@ -41,18 +41,34 @@ def seed_crop_profiles(session):
     """Idempotently populate the actual SQL database with crop metadata."""
     from models import CropProfile
 
+    # Read existing profiles in one query rather than 47 get-by-primary-key
+    # round trips for every Gunicorn worker. This also avoids repeatedly
+    # preparing the same SQL over a transaction-mode pooler.
+    existing = {item.code: item for item in session.query(CropProfile).all()}
+    changed = False
     for item in CROP_DEFINITIONS:
-        profile = session.get(CropProfile, item["code"])
+        profile = existing.get(item["code"])
         if profile is None:
             profile = CropProfile(code=item["code"])
             session.add(profile)
-        profile.name_en = item["name_en"]
-        profile.name_hi = item["name_hi"]
-        profile.name_mr = item["name_mr"]
-        profile.category = item["category"]
-        profile.seasons = ",".join(item["seasons"])
-        profile.common_issues = ";".join(item["common_issues"])
-        profile.legacy_model_eligible = bool(item["legacy_model_eligible"])
+            changed = True
+        fields = {
+            "name_en": item["name_en"],
+            "name_hi": item["name_hi"],
+            "name_mr": item["name_mr"],
+            "category": item["category"],
+            "seasons": ",".join(item["seasons"]),
+            "common_issues": ";".join(item["common_issues"]),
+            "legacy_model_eligible": bool(item["legacy_model_eligible"]),
+        }
+        for key, value in fields.items():
+            if getattr(profile, key, None) != value:
+                setattr(profile, key, value)
+                changed = True
+    if not changed:
+        # Close the read-only transaction and release its database connection.
+        session.rollback()
+        return
     try:
         session.commit()
     except IntegrityError:

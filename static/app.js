@@ -646,3 +646,27 @@ document.addEventListener('leafcare:languagechange', () => {
   updateDashboard();
   renderHistory();
 });
+
+/* Dashboard shortcut to the real USB soil pH sensor controls. */
+const homeSensorShortcut = document.getElementById('homeSensorShortcut');
+if (homeSensorShortcut) {
+  const sensorButtonLabels = {
+    en: 'Connect pH sensor',
+    hi: 'pH सेंसर जोड़ें',
+    mr: 'pH सेन्सर जोडा'
+  };
+  homeSensorShortcut.addEventListener('click', () => {
+    showPage('soil');
+    const target = document.getElementById('soilSensorConnect');
+    target?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'center'});
+    target?.focus({preventScroll:true});
+  });
+  function updateHomeSensorLabel() {
+    const language = window.leafcareLanguage?.() || 'en';
+    const label = sensorButtonLabels[language] || sensorButtonLabels.en;
+    document.getElementById('homeSensorShortcutText').textContent = label;
+    homeSensorShortcut.setAttribute('aria-label', label);
+  }
+  document.addEventListener('leafcare:languagechange',updateHomeSensorLabel);
+  updateHomeSensorLabel();
+}

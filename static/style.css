@@ -676,3 +676,65 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 }
 @media(max-width:380px){.mobile-app-nav button small{font-size:9px}.mobile-app-nav{gap:0;padding-left:4px;padding-right:4px}}
 @media(prefers-reduced-motion:reduce){.install-app-button,.cinematic-auth .auth-install-button{transition:none!important;transform:none!important}}
+
+
+/* Soil pH checker — native-looking, accessible farm dashboard tool. */
+.soil-ph-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:18px;align-items:start}
+.farm-workspace .soil-ph-panel,.farm-workspace .soil-ph-result-panel{
+ background:linear-gradient(145deg,#092f3b,#0b2635)!important;color:#ebfffc!important;
+ border:1px solid #397f84!important;border-radius:17px!important;
+ padding:clamp(18px,3vw,27px)!important;box-shadow:0 10px 25px #001b253a
+}
+.soil-ph-panel .panel-title{margin-bottom:20px}
+.soil-ph-panel .panel-title p{line-height:1.6}
+.soil-ph-form{display:grid;gap:11px}
+.soil-ph-form label{color:#d3f2ef;font-weight:700;letter-spacing:.01em;font-size:13px}
+.farm-workspace .soil-ph-form input,.farm-workspace .soil-ph-form select{
+ display:block;width:100%;min-width:0;border:1px solid #56969b!important;border-radius:11px!important;
+ color:#f1ffff!important;background:#081f2b!important;min-height:46px;font:600 15px 'DM Sans',sans-serif;
+ padding:12px;outline:none
+}
+.farm-workspace .soil-ph-form input:focus-visible,.farm-workspace .soil-ph-form select:focus-visible{
+ border-color:#5cead6!important;box-shadow:0 0 0 3px #60decd36
+}
+.soil-ph-form select option{background:#0a2936;color:#ecffff}
+.soil-ph-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.soil-ph-actions button{min-height:44px;padding:11px 18px}
+.soil-ph-error{color:#ffc3b5!important;font-weight:600;font-size:12px;margin:0;min-height:8px}
+.soil-ph-result-panel h3{font:800 20px Manrope,sans-serif;color:#f6ffff;margin:0 0 22px}
+.soil-ph-scale{position:relative;margin:30px 12px 24px}
+.soil-ph-gradient{height:18px;border-radius:20px;
+ background:linear-gradient(90deg,#df3a39 0%,#f1a52c 28%,#e9cf4b 45%,#59a875 50%,#46d9b5 55%,#3e9bdd 73%,#6c4bb2 100%);
+ box-shadow:0 0 18px #31a5ac35;position:relative}
+.soil-ph-scale-labels{display:flex;justify-content:space-between;padding-top:9px;color:#c8eeea;font-size:12px}
+.soil-ph-indicator{position:absolute;top:-8px;left:50%;height:33px;width:5px;
+ background:#fff;border:1px solid #12313a;border-radius:8px;box-shadow:0 0 0 2px #63f1d9,0 0 10px #b5fff6;
+ transform:translateX(-50%);transition:left .35s ease}
+.soil-ph-reading{display:flex;align-items:center;gap:22px;padding:17px;
+ border:1px solid #398b89;border-radius:14px;background:#0b414acc;margin:24px 0 16px}
+.soil-ph-reading strong{font:800 42px Manrope,sans-serif;color:#88fbe0}
+.soil-ph-reading div{display:grid;gap:4px}
+.soil-ph-reading b{font-size:15px}.soil-ph-reading span{color:#b8e8de;font-size:12px}
+.soil-ph-reference{display:flex;justify-content:space-between;gap:12px;align-items:center;
+ border:1px solid #3b7880;border-radius:10px;padding:12px 14px}
+.soil-ph-reference span{color:#c0dedf}.soil-ph-reference b{color:#f9d58a;font-size:16px}
+.soil-ph-result-panel h4{margin:19px 0 6px;font-size:15px;color:#b8ffdf}
+.soil-ph-result-panel #soilAdvice{line-height:1.75;color:#e2f5ef}
+.soil-ph-caution{margin:20px 0 6px;border-left:3px solid #e5b972;
+ padding:11px 13px;background:#1d4147;color:#e5f5f1!important;line-height:1.7;
+ font-size:12px;border-radius:6px}
+.soil-ph-sources{font-size:11px;line-height:1.7;color:#b5d6d6!important}
+.soil-ph-sources a{color:#a0ece0}
+.soil-ph-result-panel [hidden]{display:none!important}
+.soil-ph-result-panel [data-status="low"] .soil-ph-reading strong{color:#ffce8a}
+.soil-ph-result-panel [data-status="high"] .soil-ph-reading strong{color:#a3ccff}
+@media(max-width:850px){.soil-ph-layout{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .mobile-app-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .mobile-app-nav button{min-width:0}
+ .mobile-app-nav button small{font-size:9px;white-space:nowrap}
+ .soil-ph-layout{gap:12px}
+ .soil-ph-reading strong{font-size:36px}
+}
+@media(max-width:390px){.mobile-app-nav button small{font-size:8px}.mobile-app-nav button span{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.soil-ph-indicator{transition:none}}

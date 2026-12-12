@@ -334,10 +334,55 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn('class="nav-text" data-weather-text="title"', sidebar)
         self.assertIn('class="nav-text" data-soil-text="title"', sidebar)
         self.assertIn('class="nav-text">Robot Control Centre</span>', sidebar)
-        self.assertIn(b'sidebar-59', page.data)
+        self.assertIn(b'style.css', page.data)
         css = self.client.get("/static/style.css").get_data(as_text=True)
         self.assertIn(".sidebar button.nav > .nav-text", css)
         self.assertIn("flex: 0 0 auto;", css)
+
+    def test_assistant_known_question_fallback_and_unknown_question_error(self):
+        self.register()
+        with patch.dict("os.environ", {"GROQ_API_KEY": ""}):
+            for language, question in (("en", "What is soil pH?"),
+                                       ("hi", "मिट्टी का pH क्या है?"),
+                                       ("mr", "मातीचा pH म्हणजे काय?")):
+                response = self.client.post("/api/assistant", json={"question": question, "language": language})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json["source"], "built_in")
+                self.assertIn("7", response.json["reply"])
+            unknown = self.client.post("/api/assistant", json={"question": "What is the current market price of cotton?"})
+            self.assertEqual(unknown.status_code, 503)
+            followup = self.client.post("/api/assistant", json={"question": "What is soil pH?",
+                "history": [{"role": "user", "content": "Tell me about my field"}]})
+            self.assertEqual(followup.status_code, 503)
+
+    def test_assistant_plain_language_prompt_and_optional_context(self):
+        from assistant_guidance import plain_language_prompt
+        normal = plain_language_prompt("Marathi")
+        self.assertIn("40–80 words", normal)
+        self.assertIn("at most one", normal)
+        self.assertIn("Never invent sensor readings", normal)
+        self.assertIn("100–180 words", plain_language_prompt("English", True))
+        self.register()
+        with self.app.app_context():
+            user = User.query.first()
+            db.session.add(ScanHistory(user_id=user.id, plant_name="Tomato",
+                disease_name="Inconclusive", health_status="Uncertain",
+                treatment_advice="private scan marker"))
+            db.session.commit()
+        result = BytesIO(json.dumps({"choices": [{"message": {"content": "Check the soil before watering."}}]}).encode())
+        with patch.dict("os.environ", {"GROQ_API_KEY": "test-only-key"}), patch("app.urllib.request.urlopen") as remote:
+            remote.return_value.__enter__.return_value = result
+            response = self.client.post("/api/assistant", json={"question": "How should I water?"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json["source"], "ai")
+            sent = json.loads(remote.call_args.args[0].data)
+            self.assertNotIn("private scan marker", sent["messages"][0]["content"])
+            self.assertIn("everyday words", sent["messages"][0]["content"])
+            result.seek(0)
+            response = self.client.post("/api/assistant", json={"question": "Explain my scan", "include_scan": True})
+            self.assertEqual(response.status_code, 200)
+            sent = json.loads(remote.call_args.args[0].data)
+            self.assertIn("private scan marker", sent["messages"][0]["content"])
 
     def test_soil_ph_checker_assets_and_navigation(self):
         script = self.client.get("/static/soil-ph.js")

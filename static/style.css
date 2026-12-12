@@ -874,3 +874,64 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 .cinematic-auth .owner-privacy-notice a{color:#a0f8df!important}
 @media(max-width:760px){.farm-workspace .home-feedback-shortcut{padding:10px 12px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.farm-workspace .home-feedback-shortcut{transform:none!important;transition:none!important}}
+
+
+/* Farmer feedback, embedded alongside scanner, soil and weather pages */
+.farm-workspace .feedback-main-page .page-heading{margin-bottom:22px}
+.farm-workspace .feedback-main-page .page-heading .eyebrow{color:#65e4c4}
+.farm-workspace .feedback-main-page .page-heading h1{color:#e8fdf5}
+.farm-workspace .feedback-main-page .page-heading p{color:#b7ddd7}
+.farm-workspace .feedback-main-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(285px,.8fr);gap:18px;align-items:start}
+.farm-workspace .feedback-main-panel,.farm-workspace .feedback-main-history{
+ padding:clamp(18px,2vw,26px);border-radius:15px;border:1px solid #418b87;
+ background:linear-gradient(155deg,#103947,#0a2b38);box-shadow:0 13px 25px #00171c66
+}
+.farm-workspace .feedback-main-panel .panel-title,.farm-workspace .feedback-main-history .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.farm-workspace .feedback-main-panel h3,.farm-workspace .feedback-main-history h3{margin:0 0 5px;color:#ecfffa}
+.farm-workspace .feedback-main-panel .panel-title p,.farm-workspace .feedback-main-history .panel-title p{margin:0;font-size:12px;color:#bfdedb}
+.feedback-heart{display:grid;place-items:center;width:42px;height:42px;font-size:24px;flex-shrink:0;background:#155964;border:1px solid #5cbdad;border-radius:12px;color:#ddfff0}
+.farm-workspace .main-feedback-form{display:grid;gap:12px}
+.farm-workspace .main-feedback-form>label:not(.main-feedback-consent),.farm-workspace .main-feedback-stars legend{display:block;font-size:12px;font-weight:800;color:#defdf5}
+.farm-workspace .main-feedback-form select,.farm-workspace .main-feedback-form textarea{
+ width:100%;box-sizing:border-box;min-height:44px;background:#092a38;color:#eefdfa;
+ border:1px solid #4d9998;border-radius:10px;padding:11px 13px;font:500 13px 'DM Sans',sans-serif
+}
+.farm-workspace .main-feedback-form textarea{min-height:137px;line-height:1.65;resize:vertical}
+.farm-workspace .main-feedback-form textarea::placeholder{color:#a5c9ca}
+.farm-workspace .main-feedback-form :is(select,textarea):focus-visible{outline:2px solid #62e5c8;outline-offset:2px}
+.farm-workspace .main-feedback-stars{padding:0;border:0;margin:2px 0}
+.farm-workspace .main-feedback-rating-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.farm-workspace .main-feedback-rating-row label{position:relative;display:inline-flex;cursor:pointer}
+.farm-workspace .main-feedback-rating-row input{position:absolute;opacity:0;inset:0}
+.farm-workspace .main-feedback-rating-row label span{display:inline-flex;align-items:center;justify-content:center;min-width:53px;min-height:40px;padding:8px 11px;border:1px solid #588d90;background:#123d47;color:#f6db9c;border-radius:10px;font-weight:800}
+.farm-workspace .main-feedback-rating-row input:checked+span{background:#835e29;border-color:#ffd585;color:#fff}
+.farm-workspace .main-feedback-rating-row input:focus-visible+span{outline:2px solid #f1c681;outline-offset:2px}
+.farm-workspace .main-feedback-consent{display:flex;align-items:start;gap:11px;color:#d3efea;font-size:12px;font-weight:500;line-height:1.65;cursor:pointer}
+.farm-workspace .main-feedback-consent input{flex-shrink:0;accent-color:#46c7b0;width:17px;height:17px;margin:2px 0 0}
+.farm-workspace .main-feedback-privacy{padding:10px 12px;background:#11404c;border-left:3px solid #85ddcb;border-radius:6px;font-size:11px;line-height:1.65;color:#d0e4e0;margin:0}
+.farm-workspace .main-feedback-send{justify-self:start;display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:11px 24px;background:linear-gradient(110deg,#15847d,#0d655f)!important;border:1px solid #70dfcd!important;color:white!important;border-radius:10px!important}
+.farm-workspace .feedback-main-entries{display:grid;gap:11px}
+.farm-workspace .feedback-main-entry{padding:15px;border-radius:11px;border:1px solid #386f75;background:#092a38;color:#dcf3ed}
+.farm-workspace .feedback-main-entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.farm-workspace .feedback-main-entry-head b{color:#ffd799;font-size:14px}
+.farm-workspace .feedback-main-state{background:#16434a;border:1px solid #56a59b;border-radius:22px;padding:4px 9px;font-size:10px;color:#dcfff0;font-weight:800}
+.farm-workspace .feedback-main-state.state-resolved{background:#154f42;color:#c4ffe6}
+.farm-workspace .feedback-main-state.state-new{background:#645025;color:#ffeaba}
+.farm-workspace .feedback-main-entry small{color:#a7cdd0;font-size:11px}
+.farm-workspace .feedback-main-entry p{font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:#ecf9f6}
+.farm-workspace .feedback-main-delete button{padding:7px 10px;border:1px solid #bf8589;border-radius:8px;background:#412e35;color:#ffe3df;font-size:11px;font-weight:800}
+.farm-workspace .feedback-main-empty{text-align:center;padding:30px 10px;color:#c5e1e1;display:grid;gap:8px}
+.farm-workspace .feedback-main-empty>span{font-size:30px;color:#68e0bd}
+.farm-workspace .feedback-main-empty b{color:#e8fffa}
+.farm-workspace .feedback-main-empty p{font-size:12px}
+.farm-workspace .feedback-main-more{margin-top:21px;color:#a4d9d0;font-size:11px;line-height:1.8}
+.farm-workspace .feedback-main-more a{color:#c4ffe9;text-decoration:underline}
+.farm-workspace .feedback-footer-link{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;color:#baf9e6!important;text-decoration:underline;font:inherit;cursor:pointer}
+@media(max-width:950px){.farm-workspace .feedback-main-layout{grid-template-columns:1fr}}
+@media(max-width:760px){
+  /* Seven mobile actions require a single scrollable row, never a clipped second row. */
+  .farm-workspace .mobile-app-nav{display:flex!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;justify-content:flex-start;scrollbar-width:thin}
+  .farm-workspace .mobile-app-nav button{flex:0 0 clamp(66px,15.5vw,88px);scroll-snap-align:center}
+  .farm-workspace .feedback-main-panel,.farm-workspace .feedback-main-history{padding:17px}
+  .farm-workspace .main-feedback-send{width:100%;justify-content:center}
+}

@@ -345,6 +345,25 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(User.query.count(), 0)
 
+    def test_farmer_login_has_left_owner_tab(self):
+        page = self.client.get("/login")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'class="auth-access-row"', page.data)
+        self.assertIn(b'class="auth-owner-login-tab"', page.data)
+        self.assertIn(b'href="/owner/login"', page.data)
+        self.assertIn(b"Owner Login", page.data)
+        # Its position must precede the right-side language selector.
+        self.assertLess(
+            page.data.index(b'auth-owner-login-tab'),
+            page.data.index(b'auth-language-menu'),
+        )
+        self.assertIn(b'owner-login-tab-55', page.data)
+        owner_page = self.client.get("/owner/login")
+        self.assertIn(owner_page.status_code, (200, 503))
+        # Public account registration does not gain an owner role.
+        signup = self.client.get("/register")
+        self.assertNotIn(b'auth-owner-login-tab', signup.data)
+
     def test_login_success_failure_remember_and_logout(self):
         self.register()
         self.client.post("/logout")

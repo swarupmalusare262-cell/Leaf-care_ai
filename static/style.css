@@ -864,3 +864,13 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
  .farm-workspace .india-field-controls{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.crop-home-banner button,.crop-match{transition:none!important}}
+
+/* Customer feedback shortcut, consistently styled with farm workspace. */
+.farm-workspace .customer-feedback-link{display:flex;align-items:center;gap:9px;text-decoration:none}
+.farm-workspace .home-feedback-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid #5ecabf!important;border-radius:10px!important;background:linear-gradient(120deg,#0b4c56,#168477)!important;color:#ecfffb!important;text-decoration:none!important;font-size:12px;font-weight:800;box-shadow:0 5px 17px #19ac9660}
+.farm-workspace .home-feedback-shortcut:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.farm-workspace footer a{color:#baf9e6;text-decoration:underline;text-underline-offset:3px}
+.cinematic-auth .owner-privacy-notice{font-size:11px;line-height:1.7;color:#b9d8da!important;margin:12px 0 8px}
+.cinematic-auth .owner-privacy-notice a{color:#a0f8df!important}
+@media(max-width:760px){.farm-workspace .home-feedback-shortcut{padding:10px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.farm-workspace .home-feedback-shortcut{transform:none!important;transition:none!important}}

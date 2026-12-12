@@ -265,7 +265,7 @@ function renderFertilizerGuide(crop, status) {
 function displayResult(data) {
   stopScanReading();
   spokenScan = data;
-  $('resultDisease').textContent = data.disease;
+  $('resultDisease').textContent = window.leafcareDiseaseName?.(data.disease) || data.disease;
   const status = data.health_status || 'Uncertain';
   const statusBadge = $('healthStatus');
   statusBadge.textContent = status;
@@ -280,7 +280,7 @@ function displayResult(data) {
       const row = document.createElement('div');
       row.className = 'top-prediction-row';
       const label = document.createElement('span');
-      label.textContent = item.label;
+      label.textContent = window.leafcareDiseaseName?.(item.label) || item.label;
       row.append(label);
       topPredictions.appendChild(row);
     });
@@ -309,7 +309,7 @@ function updateDashboard() {
   }
   recentList.className = 'recent-list';
   recentList.innerHTML = scans.slice(0, 5).map(scan =>
-    `<div class="recent-scan-row"><div><b>${escapeHtml(scan.crop)}</b><small>${escapeHtml(scan.time)}</small></div><div>${escapeHtml(scan.disease)}</div><div class="history-status">${escapeHtml(scan.health_status)}</div></div>`
+    `<div class="recent-scan-row"><div><b>${escapeHtml(window.leafcareCropName?.(scan.crop) || scan.crop)}</b><small>${escapeHtml(scan.time)}</small></div><div>${escapeHtml(window.leafcareDiseaseName?.(scan.disease) || scan.disease)}</div><div class="history-status">${escapeHtml(scan.health_status)}</div></div>`
   ).join('');
 }
 
@@ -317,7 +317,7 @@ function renderHistory() {
   const query = ($('historySearch')?.value || '').trim().toLowerCase();
   const status = $('historyStatus')?.value || 'all';
   const filtered = scans.filter(scan => {
-    const matchesQuery = [scan.crop, scan.disease, scan.advice, scan.time].some(value => String(value || '').toLowerCase().includes(query));
+    const matchesQuery = [scan.crop, scan.disease, window.leafcareDiseaseName?.(scan.disease), window.leafcareCropName?.(scan.crop), scan.advice, scan.time].some(value => String(value || '').toLowerCase().includes(query));
     return matchesQuery && (status === 'all' || scan.health_status === status);
   });
   $('historyCount').textContent = `${filtered.length} of ${scans.length} records`;
@@ -334,8 +334,8 @@ function renderHistory() {
     <div class="scan-history-row scan-history-head"><div>PLANT</div><div>DISEASE</div><div>HEALTH</div><div>DATE &amp; TIME</div><div>TREATMENT SUGGESTIONS</div></div>
     ${filtered.map(scan => `
       <article class="scan-history-row">
-        <div><small class="history-label">Plant</small><b>${escapeHtml(scan.crop)}</b></div>
-        <div><small class="history-label">Disease</small><span>${escapeHtml(scan.disease)}</span></div>
+        <div><small class="history-label">Plant</small><b>${escapeHtml(window.leafcareCropName?.(scan.crop) || scan.crop)}</b></div>
+        <div><small class="history-label">Disease</small><span>${escapeHtml(window.leafcareDiseaseName?.(scan.disease) || scan.disease)}</span></div>
         <div><small class="history-label">Health</small><span class="history-status">${escapeHtml(scan.health_status)}</span></div>
         <div><small class="history-label">Scanned</small><span>${escapeHtml(scan.time)}</span></div>
         <div class="history-advice"><small class="history-label">Suggested next steps</small><span>${escapeHtml(scan.advice)}</span></div>
@@ -350,7 +350,7 @@ $('historyStatus').addEventListener('change', renderHistory);
 $('exportHistory').onclick = () => {
   if (!scans.length) { toast('There are no scans to export yet.'); return; }
   const columns = ['Date & time', 'Crop', 'Disease', 'Health status', 'Suggested next steps'];
-  const rows = scans.map(scan => [scan.time, scan.crop, scan.disease, scan.health_status, scan.advice]);
+  const rows = scans.map(scan => [scan.time, window.leafcareCropName?.(scan.crop) || scan.crop, window.leafcareDiseaseName?.(scan.disease) || scan.disease, scan.health_status, scan.advice]);
   const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
   const csv = '\uFEFF' + [columns, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -441,7 +441,7 @@ $('voiceNav').onclick = () => {
   function reply(intent){
     stop(); const scan=scans[0]; let message=t[10];
     if(intent && !scan) message=t[9];
-    else if(intent==='scan') message=scan.crop+' — '+scan.disease+'. '+(({hi:{Healthy:'स्वस्थ','Needs attention':'ध्यान देने की जरूरत',Uncertain:'अनिश्चित'},mr:{Healthy:'निरोगी','Needs attention':'लक्ष देणे आवश्यक',Uncertain:'अनिश्चित'}})[lang]?.[scan.health_status]||scan.health_status);
+    else if(intent==='scan') message=(window.leafcareCropName?.(scan.crop,lang) || scan.crop)+' — '+(window.leafcareDiseaseName?.(scan.disease,lang) || scan.disease)+'. '+(({hi:{Healthy:'स्वस्थ','Needs attention':'ध्यान देने की जरूरत',Uncertain:'अनिश्चित'},mr:{Healthy:'निरोगी','Needs attention':'लक्ष देणे आवश्यक',Uncertain:'अनिश्चित'}})[lang]?.[scan.health_status]||scan.health_status);
     else if(intent==='treatment') message=lang==='en'?t[15]+' '+scan.advice:({hi:'सहेजी गई सलाह का अनुवाद अभी उपलब्ध नहीं है। रोग की पुष्टि के लिए कृषि विशेषज्ञ से संपर्क करें।',mr:'जतन केलेल्या सल्ल्याचे भाषांतर सध्या उपलब्ध नाही. रोगाची खात्री करण्यासाठी कृषी तज्ज्ञांचा सल्ला घ्या.'})[lang];
     else if(intent==='fertilizer'){
       const saved=Array.from(document.querySelectorAll('#fertilizerCard [id]')).map(el=>[el,el.textContent]);
@@ -523,7 +523,7 @@ $('readScan').onclick=()=>{
   speechSynthesis.cancel();
   renderFertilizerGuide(spokenScan.crop,spokenScan.health_status);
   const status=spokenScan.health_status==='Healthy'?t.healthy:spokenScan.health_status==='Needs attention'?t.attention:t.uncertain;
-  const message=[t.intro,t.crop+' '+spokenScan.crop,t.disease+' '+spokenScan.disease,t.status+' '+status,t.advice+' '+$('adviceText').textContent,t.fert+' '+$('fertilizerRecommendation').textContent,$('fertilizerCaution').textContent].join('. ');
+  const message=[t.intro,t.crop+' '+(window.leafcareCropName?.(spokenScan.crop,lang) || spokenScan.crop),t.disease+' '+(window.leafcareDiseaseName?.(spokenScan.disease,lang) || spokenScan.disease),t.status+' '+status,t.advice+' '+$('adviceText').textContent,t.fert+' '+$('fertilizerRecommendation').textContent,$('fertilizerCaution').textContent].join('. ');
   const u=new SpeechSynthesisUtterance(leafcareSpeechText(message));
   u.lang={en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[lang]||'en-IN';
   u.rate=.9;
@@ -630,3 +630,19 @@ document.addEventListener('click',event=>{
  document.addEventListener('visibilitychange',toggle);
  draw();toggle();
 })();
+
+
+/* Re-render saved model labels when language changes, without modifying
+   canonical English scan history or running a new AI classification. */
+document.addEventListener('leafcare:languagechange', () => {
+  if (typeof spokenScan !== 'undefined' && spokenScan && !$('resultContent').hidden) {
+    const language = window.leafcareLanguage?.() || 'en';
+    $('resultDisease').textContent = window.leafcareDiseaseName?.(spokenScan.disease,language) || spokenScan.disease;
+    document.querySelectorAll('#topPredictions .top-prediction-row span').forEach((node,i)=>{
+      const prediction=spokenScan.top_predictions?.[i];
+      if(prediction)node.textContent=window.leafcareDiseaseName?.(prediction.label,language) || prediction.label;
+    });
+  }
+  updateDashboard();
+  renderHistory();
+});

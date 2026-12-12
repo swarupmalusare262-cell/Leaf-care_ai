@@ -49,6 +49,7 @@ jobs:
           node --check static/water-ph.js
           node --check static/robot.js
           node --check static/app.js
+          node tests/test_voice.cjs
       - name: Run application tests
         env:
           FLASK_ENV: testing

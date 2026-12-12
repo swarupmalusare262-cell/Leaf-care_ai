@@ -1228,3 +1228,8 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 #farmVoiceDialog form input{background:#0a303b!important;color:#eafffa!important;border-color:#4f9698!important;font:inherit}
 #farmVoiceDialog form input::placeholder{color:#b1d4d2}
 @media(max-width:480px){.farm-workspace #farmVoiceDialog{padding:14px!important}.assistant-quick button{flex:1 1 42%}.assistant-settings{display:grid!important}}
+
+#farmVoiceDialog .assistant-setting select{max-width:min(100%,240px);min-height:38px;border-radius:8px;padding:6px 8px;background:#123d47;color:#f0ffff;border:1px solid #4f9698;font:inherit}
+#farmVoiceDialog .assistant-voice-note{flex-basis:100%;font-size:12px;color:inherit;opacity:.8}
+#farmVoiceDialog .assistant-quick button{font-size:13px;min-height:44px!important}
+#farmVoiceDialog [aria-live]{font-size:16px;line-height:1.65}

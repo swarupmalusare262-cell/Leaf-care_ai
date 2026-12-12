@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07353d"><meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='owner.css', v='1') }}">
+<title>Feedback | LeafCare AI</title>
+</head><body class="customer-feedback-body">
+<header class="feedback-header"><a href="{{ url_for('dashboard') }}">✿ LeafCare <b>AI</b></a><a href="{{ url_for('dashboard') }}">← Back to farm</a></header>
+<main class="customer-feedback-main">
+  <div class="feedback-intro"><span class="owner-kicker">WE LISTEN TO FARMERS · शेतकऱ्यांचा अभिप्राय</span><h1>Help us grow better 🌱</h1><p>Share your experience, report a problem or suggest new Indian crops. Your feedback goes privately to the LeafCare owner.</p></div>
+  {% with messages=get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div role="status" class="owner-flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  <section class="owner-card">
+   <form method="post" class="customer-feedback-form">
+     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+     <label for="feedbackCategory">What is your feedback about?</label>
+     <select required id="feedbackCategory" name="category">{% for value, label in categories.items() %}<option value="{{ value }}" {{ 'selected' if request.form.get('category')==value else '' }}>{{ label }}</option>{% endfor %}</select>
+     <fieldset class="feedback-rating"><legend>Rate your LeafCare experience</legend><div>
+       {% for n in [5,4,3,2,1] %}<label><input required type="radio" name="rating" value="{{ n }}" {{ 'checked' if request.form.get('rating')==n|string else '' }}><span>{{ n }} ★</span></label>{% endfor %}
+     </div></fieldset>
+     <label for="feedbackText">Your message (12–1500 characters)</label>
+     <textarea id="feedbackText" name="message" required maxlength="1500" minlength="12" rows="6" placeholder="What worked well? What should we improve?">{{ request.form.get('message','') }}</textarea>
+     <label class="feedback-consent"><input type="checkbox" name="contact_ok" {{ 'checked' if request.form.get('contact_ok')=='on' else '' }}> I agree that the LeafCare owner may contact me using my registered email about this feedback. (Optional)</label>
+     <p class="owner-data-note">Your name, feedback, rating, and account are visible privately to the owner. Your email is shown alongside this feedback only if you opt in. No public reviews or marketing emails.</p>
+     <button class="owner-button gold" type="submit">Send feedback →</button>
+   </form>
+  </section>
+  <section class="owner-card"><h2>Your recent feedback</h2><p class="owner-muted">Only you and the LeafCare owner can view these messages.</p>
+  {% for entry in entries %}<div class="my-feedback"><div><b>★ {{ entry.rating }} / 5 · {{ entry.category|title }}</b><span class="owner-status status-{{ entry.status }}">{{ entry.status|capitalize }}</span></div><p>{{ entry.message }}</p><small>{{ entry.created_at.strftime('%d %b %Y') }}</small>
+  <form method="post" action="{{ url_for('owner.delete_my_feedback', feedback_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="owner-delete" type="submit">Delete my feedback</button></form></div>
+  {% else %}<p class="owner-empty">You haven't sent any feedback yet.</p>{% endfor %}
+  </section>
+  <p class="feedback-bottom">You can review our <a href="{{ url_for('owner.privacy') }}">privacy notice</a> before submitting.</p>
+</main></body></html>

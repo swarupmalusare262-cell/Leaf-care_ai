@@ -16,7 +16,7 @@
   };
   const lang=()=>messages[window.leafcareLanguage?.()]||messages.en;
   let port=null,reader=null,reading=null,lastAt=0,closing=false,connected=false;
-  let buffer='',readTask=null,timeoutCheck=null,decoder=new TextDecoder(),lineCount=0;
+  let buffer='',readTask=null,timeoutCheck=null,lineCount=0;
   function setStatus(key){const el=byId('soilSensorStatus');el.dataset.status=key;el.textContent=lang()[key]||key;}
   function updateUI(){
     connect.disabled=!supported||!!port;
@@ -84,15 +84,15 @@
         break;
       }
     }catch(e){if(!closing)console.warn('LeafCare sensor serial read stopped:',e?.name||'read error');}
-    finally{if(port===openPort)await closePort('disconnected');}
+    finally{if(port===openPort)await closePort('disconnected',true);}
   }
-  async function closePort(status='disconnected'){
+  async function closePort(status='disconnected',fromReader=false){
     if(closing)return;
     closing=true;
     if(timeoutCheck){clearInterval(timeoutCheck);timeoutCheck=null;}
     const currentPort=port;port=null;connected=false;
     try{if(reader)await reader.cancel();}catch(_){}
-    try{if(readTask)await readTask;}catch(_){} // readTask has its own cleanup
+    try{if(readTask&&!fromReader)await readTask;}catch(_){} // avoid awaiting the current read task
     try{if(currentPort)await currentPort.close();}catch(_){}
     reader=null;readTask=null;buffer='';reading=null;lastAt=0;lineCount=0;
     closing=false;setStatus(status);updateUI();

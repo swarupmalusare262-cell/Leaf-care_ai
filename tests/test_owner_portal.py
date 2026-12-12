@@ -232,9 +232,9 @@ class OwnerPortalTests(unittest.TestCase):
     def test_private_paths_excluded_from_search_robots(self):
         response = self.client.get("/robots.txt")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Disallow: /owner\\n", response.data)
-        self.assertIn(b"Disallow: /dashboard\\n", response.data)
-        self.assertIn(b"Disallow: /feedback\\n", response.data)
+        self.assertIn(b"Disallow: /owner\n", response.data)
+        self.assertIn(b"Disallow: /dashboard\n", response.data)
+        self.assertIn(b"Disallow: /feedback\n", response.data)
         self.assertIn("text/plain", response.mimetype)
 
     def test_owner_login_disabled_without_configuration(self):

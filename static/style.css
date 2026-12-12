@@ -738,3 +738,26 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 }
 @media(max-width:390px){.mobile-app-nav button small{font-size:8px}.mobile-app-nav button span{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.soil-ph-indicator{transition:none}}
+
+
+/* One-tap Soil pH entry, matching the Farm Weather home shortcut. */
+.farm-workspace .home-soil-shortcut{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ white-space:nowrap;min-height:42px;padding:10px 14px;
+ border:1px solid #57cfc0!important;border-radius:10px!important;
+ background:linear-gradient(120deg,#0d3c49,#0e656b)!important;
+ color:#eafffb!important;box-shadow:0 4px 17px #16a99c40!important;
+ transition:transform .2s,box-shadow .2s!important;
+}
+.farm-workspace .home-soil-shortcut:hover{
+ transform:translateY(-2px)!important;box-shadow:0 0 22px #45e6d274!important
+}
+.farm-workspace .home-soil-shortcut>span:first-child{
+ font-size:18px;color:#8fffe3;line-height:1
+}
+@media(max-width:760px){
+ .farm-workspace .home-soil-shortcut{flex:0 1 auto;padding:10px 12px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .farm-workspace .home-soil-shortcut{transition:none!important;transform:none!important}
+}

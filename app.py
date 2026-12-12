@@ -432,6 +432,9 @@ def create_app(test_config=None):
     from owner_portal import owner_bp
     app.register_blueprint(owner_bp)
 
+    from robot_portal import robot_bp
+    app.register_blueprint(robot_bp)
+
     @login_manager.user_loader
     def load_user(user_id):
         try:

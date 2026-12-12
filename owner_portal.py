@@ -181,32 +181,32 @@ def dashboard():
 def customers():
     page = max(request.args.get("page", 1, type=int) or 1, 1)
     query_text = (request.args.get("q") or "").strip()[:100]
-    stats = (
-        db.session.query(
-            ScanHistory.user_id.label("user_id"),
-            func.count(ScanHistory.id).label("scan_count"),
-            func.max(ScanHistory.scanned_at).label("last_scan"),
-        )
-        .group_by(ScanHistory.user_id).subquery()
-    )
-    query = (
-        db.select(
-            User,
-            func.coalesce(stats.c.scan_count, 0).label("scan_count"),
-            stats.c.last_scan,
-        )
-        .outerjoin(stats, stats.c.user_id == User.id)
-        .order_by(User.created_at.desc(), User.id.desc())
-    )
+    query = User.query.order_by(User.created_at.desc(), User.id.desc())
     if query_text:
         pattern = "%" + query_text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        query = query.where(or_(
+        query = query.filter(or_(
             User.full_name.ilike(pattern, escape="\\"),
             User.email.ilike(pattern, escape="\\"),
         ))
-    results = db.paginate(query, page=page, per_page=25, error_out=False, max_per_page=25)
+    results = query.paginate(page=page, per_page=25, error_out=False, max_per_page=25)
+    ids = [account.id for account in results.items]
+    activities = {}
+    if ids:
+        activities = {
+            user_id: {"count": count, "last_scan": last_scan}
+            for user_id, count, last_scan in (
+                db.session.query(
+                    ScanHistory.user_id,
+                    func.count(ScanHistory.id),
+                    func.max(ScanHistory.scanned_at),
+                )
+                .filter(ScanHistory.user_id.in_(ids))
+                .group_by(ScanHistory.user_id)
+                .all()
+            )
+        }
     return render_template("owner_customers.html", active="customers",
-                           results=results, query_text=query_text)
+                           results=results, query_text=query_text, activities=activities)
 
 
 @owner_bp.get("/owner/feedback")

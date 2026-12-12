@@ -935,3 +935,36 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
   .farm-workspace .feedback-main-panel,.farm-workspace .feedback-main-history{padding:17px}
   .farm-workspace .main-feedback-send{width:100%;justify-content:center}
 }
+
+
+/* Private owner-login tab at the upper-left of the public farmer sign-in card. */
+.cinematic-auth .auth-access-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  margin:0 0 18px;
+}
+.cinematic-auth .auth-access-row .auth-language-menu{margin:0 0 0 auto;flex-shrink:0}
+.cinematic-auth .auth-owner-login-tab{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;
+  padding:9px 13px;border:1px solid #c7a566;border-radius:10px;
+  color:#453617!important;background:#fbf0d5;
+  font:800 12px 'DM Sans',sans-serif;text-decoration:none!important;
+  box-shadow:0 3px 10px #8f6b2933;transition:background-color .18s,border-color .18s;
+  white-space:nowrap;
+}
+.cinematic-auth .auth-owner-login-tab:hover{
+  background:#f6e4b6;border-color:#9f803d;
+}
+.cinematic-auth .auth-owner-login-tab:focus-visible{
+  outline:2px solid #207b63;outline-offset:3px;
+}
+.cinematic-auth .auth-owner-login-tab span:first-child{
+  font-size:17px;line-height:1;
+}
+@media(max-width:400px){
+  .cinematic-auth .auth-access-row{gap:7px}
+  .cinematic-auth .auth-owner-login-tab{font-size:11px;padding:9px 10px;min-height:40px}
+  .cinematic-auth .auth-access-row .auth-language-trigger{padding:9px 10px;font-size:11px;min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cinematic-auth .auth-owner-login-tab{transition:none}
+}

@@ -43,3 +43,30 @@ class ScanHistory(db.Model):
     treatment_advice = db.Column(db.Text, nullable=False)
     scanned_at = db.Column(db.DateTime(timezone=True), default=utc_now, nullable=False, index=True)
     user = db.relationship("User", back_populates="scans")
+
+
+class CropProfile(db.Model):
+    """Curated Indian crop reference catalog, not classifier training data."""
+
+    __tablename__ = "crop_profiles"
+
+    code = db.Column(db.String(80), primary_key=True)
+    name_en = db.Column(db.String(100), nullable=False)
+    name_hi = db.Column(db.String(120), nullable=False)
+    name_mr = db.Column(db.String(120), nullable=False)
+    category = db.Column(db.String(60), nullable=False)
+    seasons = db.Column(db.String(80), nullable=False)
+    common_issues = db.Column(db.Text, nullable=False)
+    legacy_model_eligible = db.Column(db.Boolean, default=False, nullable=False)
+
+    def to_dict(self):
+        return {
+            "code": self.code,
+            "name_en": self.name_en,
+            "name_hi": self.name_hi,
+            "name_mr": self.name_mr,
+            "category": self.category,
+            "seasons": [s for s in self.seasons.split(",") if s],
+            "common_issues": [s for s in self.common_issues.split(";") if s],
+            "legacy_model_eligible": self.legacy_model_eligible,
+        }

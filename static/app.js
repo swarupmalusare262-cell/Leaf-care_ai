@@ -173,6 +173,8 @@ $('analyzeBtn').onclick = async () => {
   const formData = new FormData();
   formData.append('image', selectedFile);
   formData.append('crop', $('crop').value);
+  formData.append('season', $('fieldSeason').value);
+  formData.append('field_conditions', $('fieldConditions').value);
   formData.append('language', window.leafcareLanguage ? window.leafcareLanguage() : 'en');
 
   try {
@@ -198,7 +200,7 @@ $('analyzeBtn').onclick = async () => {
     displayResult(data);
     scans.unshift(data.scan);
     updateDashboard();
-    toast('AI screening complete. Your result has been saved.');
+    toast(data.model_coverage === 'unverified' ? 'Crop reference note saved. Photo diagnosis is not verified for this crop.' : 'AI screening complete. Your result has been saved.');
   } catch (error) {
     $('analysisError').textContent = error.message || 'The hosted AI model could not complete the analysis. Please try again.';
     $('analysisError').hidden = false;

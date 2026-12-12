@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='pwa-mobile-v1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='soil-ph-45') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -27,6 +27,7 @@
   <button class="nav" data-target="scanner"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C7 3 3 9 6 17c8 4 15-1 14-13ZM4 21 16 9"/></svg></span> Disease scanner</button>
   <button class="nav" data-target="history"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span> Scan history</button>
   <button class="nav" data-target="weather"><span aria-hidden="true">☀</span> <span data-weather-text="title">Farm weather</span></button>
+  <button class="nav" data-target="soil"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button>
   <div class="nav-label tools-label">FARM HELP</div>
   <button class="nav" id="voiceNav"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span> Voice assistant</button>
   <div class="sidebar-bottom">
@@ -135,6 +136,46 @@
     </div>
   </section>
 
+  <section id="soil" class="page soil-ph-page">
+    <div class="page-heading"><div class="eyebrow">SOIL HEALTH · MEASURED DATA</div>
+      <h1 data-soil-text="title">Soil pH checker</h1>
+      <p data-soil-text="intro">Enter a reading from a soil pH meter, test kit, or laboratory. LeafCare compares it with a general crop range.</p>
+    </div>
+    <div class="soil-ph-layout">
+      <div class="panel soil-ph-panel">
+        <div class="panel-title"><div><h3 data-soil-text="check">Check soil pH</h3><p data-soil-text="saved">No reading is uploaded or saved to your account.</p></div><span class="step">01</span></div>
+        <form id="soilPhForm" class="soil-ph-form">
+          <label for="soilSource" data-soil-text="source">Where did the reading come from?</label>
+          <select id="soilSource">
+            <option value="device">Digital soil pH meter</option>
+            <option value="kit">Soil pH test kit</option>
+            <option value="lab">Laboratory test</option>
+          </select>
+          <label for="soilCrop" data-soil-text="crop">Select crop</label>
+          <select id="soilCrop">
+            <option value="Tomato">Tomato</option><option value="Potato">Potato</option>
+            <option value="Chilli">Chilli</option><option value="Rice">Rice</option><option value="Other">Other / general</option>
+          </select>
+          <label for="soilPhValue" data-soil-text="enter">Measured soil pH</label>
+          <input type="number" id="soilPhValue" step="0.1" min="0" max="14" required inputmode="decimal" placeholder="e.g. 6.5" aria-describedby="soilPhError">
+          <p id="soilPhError" class="soil-ph-error" role="alert" aria-live="polite"></p>
+          <div class="soil-ph-actions"><button type="submit" class="primary" data-soil-text="check">Check soil pH</button><button type="button" id="soilClear" class="secondary" data-soil-text="reset">Clear</button></div>
+        </form>
+      </div>
+      <div class="panel soil-ph-result-panel">
+        <h3 data-soil-text="result">Soil pH interpretation</h3>
+        <div class="soil-ph-scale" aria-label="pH scale 0 to 14"><div class="soil-ph-gradient"></div><div class="soil-ph-scale-labels"><span>0</span><span>7</span><span>14</span></div><span id="soilPhIndicator" class="soil-ph-indicator" aria-hidden="true"></span></div>
+        <div id="soilResult" hidden aria-live="polite">
+          <div class="soil-ph-reading"><strong id="soilResultValue">6.5</strong><div><b id="soilResultClass">Acidic soil</b><span id="soilResultStatus"></span></div></div>
+          <div class="soil-ph-reference"><span data-soil-text="guide">Typical reference range</span><b id="soilTarget"></b></div>
+          <h4 data-soil-text="tip">Recommended next step</h4><p id="soilAdvice"></p>
+        </div>
+        <p class="soil-ph-caution" data-soil-text="disclaimer">A soil photograph alone cannot measure pH reliably. This tool interprets a reading you supply; it does not measure soil, diagnose nutrient deficiency, or prescribe amendment quantities.</p>
+        <p class="soil-ph-sources"><a href="https://extension.oregonstate.edu/catalog/ec-1657-living-land-managing-soil-ph" target="_blank" rel="noopener noreferrer">OSU Extension: Managing soil pH</a> · <a href="https://aggie-horticulture.tamu.edu/vegetable/guides/organic-vegetable-production-guide/appendix-of-useful-tables/" target="_blank" rel="noopener noreferrer">Texas A&amp;M: Crop pH ranges</a></p>
+      </div>
+    </div>
+  </section>
+
   <section id="weather" class="page"><div class="page-heading"><h1 data-weather-text="title">Farm weather</h1><p data-weather-text="intro">Search your town for local forecasts and field guidance.</p></div><div class="panel weather-panel"><button type="button" class="secondary" onclick="showPage('dashboard')" data-weather-text="back">Back to overview</button><form id="weatherSearch"><label for="weatherTown" data-weather-text="town">Village or town</label><div class="weather-search-row"><input id="weatherTown" required minlength="2" maxlength="100" autocomplete="off"><button class="primary" data-weather-text="search">Search</button></div></form><div id="weatherPlaces"></div><p id="weatherStatus" role="status" aria-live="polite"></p><div id="weatherResult" hidden><h2 id="weatherLocation"></h2><p id="weatherTime"></p><div id="weatherMetrics" class="weather-grid"></div><h3 data-weather-text="forecast">7-day forecast</h3><div id="weatherDays" class="weather-days"></div><h3 data-weather-text="guidance">Field guidance</h3><div id="weatherAdvice"></div><p data-weather-text="caution">General weather guidance, not a crop-specific prescription or official warning. Check local conditions and official alerts.</p><button type="button" id="weatherRefresh" class="secondary" data-weather-text="refresh">Refresh forecast</button></div><p><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data: Open-Meteo</a></p></div></section>
   <footer>LeafCare AI · Plant health screening <span>Private farmer workspace</span></footer>
 </main>
@@ -142,6 +183,7 @@
   <button type="button" class="active" data-mobile-target="dashboard" aria-current="page" aria-label="Home"><span aria-hidden="true">⌂</span><small data-app-nav-label="home">Home</small></button>
   <button type="button" data-mobile-target="scanner" aria-label="Scan"><span aria-hidden="true">◈</span><small data-app-nav-label="scanner">Scan</small></button>
   <button type="button" data-mobile-target="weather" aria-label="Weather"><span aria-hidden="true">☀</span><small data-app-nav-label="weather">Weather</small></button>
+  <button type="button" data-mobile-target="soil" aria-label="Soil pH"><span aria-hidden="true">◉</span><small data-app-nav-label="soil">Soil pH</small></button>
   <button type="button" data-mobile-target="history" aria-label="History"><span aria-hidden="true">▤</span><small data-app-nav-label="history">History</small></button>
   <button type="button" id="mobileVoiceNav" aria-label="Assistant"><span aria-hidden="true">♩</span><small data-app-nav-label="voice">Assistant</small></button>
 </nav>
@@ -149,8 +191,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='language.js') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='marathi-disease-44') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='soil-ph-nav-45') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
+<script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='1') }}"></script>
 </body>
 </html>

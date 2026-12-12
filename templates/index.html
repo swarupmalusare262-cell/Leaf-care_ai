@@ -76,6 +76,14 @@
       <div class="stat-card"><div class="stat-icon orange">⌁</div><span class="stat-label">NEEDS ATTENTION</span><strong id="attentionCount">0</strong><small>Screenings flagged for review</small></div>
       <div class="stat-card"><div class="stat-icon blue">♧</div><span class="stat-label">PLANT TYPES</span><strong id="cropCount">0</strong><small>Different crops scanned</small></div>
     </div>
+    <div class="crop-home-banner">
+      <div>
+        <span class="eyebrow" id="cropBannerEyebrow">INDIAN CROP LIBRARY</span>
+        <h3 id="cropBannerTitle">{{ crop_profiles|length }} Indian crop profiles</h3>
+        <p id="cropBannerDescription">Browse crops used in Indian farming, with Hindi and Marathi names, growing seasons and common field problems. Reference data is not AI model training.</p>
+      </div>
+      <button type="button" class="secondary" id="openCropLibrary">Explore Indian crops →</button>
+    </div>
     <div class="bottom-grid">
       <div class="panel"><div class="panel-title"><div><h3>Recent activity</h3><p>Your latest saved leaf checks.</p></div><button class="text-button" onclick="showPage('history')">View all →</button></div><div id="recentList" class="empty-state"><div class="empty-icon">▧</div><b>No scans yet</b><p>Your recent scan activity will show up here.</p></div></div>
       <div class="tip-panel"><div class="tip-symbol">✦</div><span class="eyebrow">FIELD TIP</span><h3>A clearer photo,<br>a better result.</h3><p>Photograph one leaf in natural light. Keep the leaf in focus and avoid busy backgrounds.</p><button onclick="showPage('scanner')">Try the scanner →</button></div>

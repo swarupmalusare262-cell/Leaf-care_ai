@@ -134,6 +134,19 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(offline_page.status_code, 200)
         self.assertIn(b"You're offline", offline_page.data)
 
+    def test_marathi_disease_display_assets_are_available(self):
+        script = self.client.get("/static/disease-names.js")
+        self.assertEqual(script.status_code, 200)
+        content = script.get_data(as_text=True)
+        self.assertIn("leafcareDiseaseName", content)
+        self.assertIn("सेप्टोरिया", content)
+        self.assertIn("निश्चित निष्कर्ष नाही", content)
+        self.register()
+        dashboard = self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b"disease-names.js", dashboard.data)
+        self.assertLess(dashboard.data.index(b"disease-names.js"), dashboard.data.index(b"marathi-disease-44"))
+
     def test_pwa_install_and_mobile_navigation_present(self):
         login = self.client.get("/login")
         self.assertIn(b'manifest.webmanifest', login.data)

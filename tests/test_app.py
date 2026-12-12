@@ -269,6 +269,61 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn("value<0||value>14", code)
         self.assertIn("soilPhForm').requestSubmit()", code)
 
+    def test_water_ph_monitor_is_part_of_soil_ph_checker(self):
+        self.register()
+        page = self.client.get("/dashboard")
+        self.assertEqual(page.status_code, 200)
+        for item in (
+            b'id="soilPhMode"', b'id="waterPhMode"',
+            b'id="soilModeTab"', b'id="waterModeTab"',
+            b'id="homeWaterShortcut"',
+            b'id="waterPhForm"', b'id="waterPhValue"',
+            b'id="waterSourceType"', b'id="waterReadingMethod"',
+            b'id="waterPhResult"', b'id="waterPhRecent"',
+            b'id="waterPhAverage"', b'id="waterPhMin"',
+            b'id="waterPhMax"', b'id="waterUsbConnect"',
+            b'id="waterUsbUse"', b'id="waterUsbDisconnect"',
+            b'water-ph.js',
+        ):
+            self.assertIn(item, page.data, item)
+        self.assertIn(b'href="https://www.fao.org/4/t0234e/t0234e06.htm"', page.data)
+        self.assertIn(b'id="soilSensorConnect"', page.data)
+        # The irrigation-water monitor must be part of the same pH page,
+        # and not a second account or unrestricted endpoint.
+        self.assertLess(page.data.index(b'id="soil" class="page soil-ph-page"'), page.data.index(b'id="waterPhMode"'))
+        self.assertLess(page.data.index(b'id="waterPhMode"'), page.data.index(b'id="feedback"'))
+
+    def test_water_ph_monitor_frontend_and_bilingual_guidance(self):
+        script = self.client.get("/static/water-ph.js")
+        self.assertEqual(script.status_code, 200)
+        code = script.get_data(as_text=True)
+        for token in (
+            "6.5", "8.4", "Number.isFinite(value)",
+            "value < 0 || value > 14", "navigator.serial.requestPort()",
+            "baudRate:115200", "packet.calibrated !== true",
+            "packet.sample_type", "MAX_AGE_MS", "MAX_SAMPLES",
+            "sampleHistory", "waterPhForm", "waterPhIndicator",
+            "soilPhMode", "waterPhMode",
+            "leafcare:languagechange",
+            "waterUsbConnect", "waterUsbDisconnect", "waterUsbUse",
+            "renderSamples()", "form.requestSubmit()", "noSamples",
+        ):
+            self.assertIn(token, code, token)
+        self.assertIn("सिंचाई", code)
+        self.assertIn("सिंचन", code)
+        self.assertIn("EC", code)
+        self.assertIn("SAR", code)
+        self.assertIn("Do not add acids", code)
+        self.assertNotIn("fetch(", code)
+        self.assertNotIn("localStorage", code)
+        self.assertNotIn("sessionStorage", code)
+
+    def test_water_ph_page_requires_authentication(self):
+        anonymous = self.client.get("/dashboard")
+        self.assertEqual(anonymous.status_code, 302)
+        self.assertIn("/login", anonymous.headers["Location"])
+        self.assertEqual(self.client.get("/static/water-ph.js").status_code, 200)
+
     def test_soil_ph_checker_assets_and_navigation(self):
         script = self.client.get("/static/soil-ph.js")
         self.assertEqual(script.status_code, 200)

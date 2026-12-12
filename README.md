@@ -199,6 +199,65 @@ a trained model must be hosted behind a compatible inference endpoint and
 integrated deliberately, then retested.
 
 
+
+## Private Owner Console and farmer feedback
+
+LeafCare has a **separately authenticated owner dashboard** on the same Render
+Flask service (no second paid server required):
+
+- **Owner login:** `/owner/login`
+- **Owner overview:** `/owner` — total registered users, new signups in the
+  last 30 days, total and weekly saved scans, common crops, feedback count,
+  and average voluntary star rating.
+- **Customers:** `/owner/customers` — searchable, paginated customer names,
+  registered emails, signup dates, scan counts and latest scan dates.
+- **Feedback inbox:** `/owner/feedback` — ratings, comments and status
+  controls (new, reviewing, resolved); shows contact email with the feedback
+  only when the customer opted into follow-up.
+- **Farmer feedback:** `/feedback` (sign-in required), linked from the
+  dashboard home and navigation; 1–5 stars, category, message, optional
+  follow-up permission, recent submissions and self-delete.
+- **Privacy notice:** `/privacy`.
+
+The owner pages deliberately **never display customer passwords, password
+hashes, private scan advice, or raw uploaded images**. Feedback entries are
+private and stored in the existing database. To minimize spam, accounts can
+submit at most five feedback messages per 24 hours. POST forms use Flask-WTF
+CSRF protection, and owner pages are marked no-store/noindex.
+
+### Secure owner access setup (Render)
+
+Set these secret environment variables in your Render web service:
+
+- `LEAFCARE_OWNER_USERNAME`: your separate owner login name. It is NOT a
+  public farmer account.
+- `LEAFCARE_OWNER_PASSWORD_HASH`: a **Werkzeug scrypt password hash**. Do
+  not store the clear-text owner password in GitHub or this variable.
+  Generate a hash locally using:
+
+```powershell
+python -c "from werkzeug.security import generate_password_hash; from getpass import getpass; print(generate_password_hash(getpass('New owner password: ')))"
+```
+
+Use a long, unique password. Configure both variables in Render
+**Environment** and redeploy. Without them, the owner login is intentionally
+disabled (503). The username and password hash are only read server-side;
+no owner access is granted through ordinary public registration. To revoke
+owner sessions, replace the password hash in Render: existing owner sessions
+become invalid.
+
+**Operational note:** The in-memory IP-based login throttle is a best-effort
+safeguard for the current single-worker Render deployment; for multi-instance
+production, use a shared Redis-backed rate limiter and consider 2FA. Only
+log in at the HTTPS production domain, never share your credentials, and
+restrict access to the Render admin account.
+
+**Privacy responsibility:** Update the published privacy notice with an owner
+contact address, data retention policy and legally required disclosures before
+collecting substantial personal information. Do not use users' registration
+emails for unsolicited marketing or contact them from feedback without opt-in.
+
+
 ## Windows setup
 
 Use Python 3.10 or later. In PowerShell, from the project directory:

@@ -109,6 +109,12 @@ def validate_reading(raw):
     ):
         raise ValueError("Invalid configured moisture threshold.")
     output["moisture_threshold"] = threshold
+    for name in ("water_cycles", "feed_cycles"):
+        value = raw.get(name)
+        if type(value) is not int or not 0 <= value <= 1000000:
+            raise ValueError("Invalid actuator counter: " + name)
+        output[name] = value
+    output["feed_ready"] = raw.get("feed_ready") is True
     # Do not interpret a relative sensor percentage as volumetric water content.
     output["moisture_unit"] = "relative_calibrated_percent"
     return output

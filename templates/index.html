@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='soil-ph-45') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='soil-ph-home-46') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -58,7 +58,7 @@
   <section id="dashboard" class="page active-page">
     <div class="welcome">
       <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
-      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
+      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero">
       <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>

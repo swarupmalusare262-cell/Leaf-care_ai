@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='soil-ph-home-46') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='soil-sensor-47') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="farm-workspace">
@@ -144,6 +144,19 @@
     <div class="soil-ph-layout">
       <div class="panel soil-ph-panel">
         <div class="panel-title"><div><h3 data-soil-text="check">Check soil pH</h3><p data-soil-text="saved">No reading is uploaded or saved to your account.</p></div><span class="step">01</span></div>
+        <section class="soil-sensor-box" aria-labelledby="soilSensorHeading">
+          <div class="soil-sensor-heading"><span class="soil-sensor-icon" aria-hidden="true">◉</span><div><h4 id="soilSensorHeading">Live USB soil pH sensor</h4><small>ESP32 / Arduino · 115200 baud · calibrated probe</small></div></div>
+          <p id="soilSensorHelp">Connect a calibrated soil pH sensor through an ESP32 or Arduino using USB.</p>
+          <div class="soil-sensor-reading" aria-live="polite"><strong id="soilSensorLive">—</strong><span>pH</span><span class="soil-sensor-live-label">Live sensor</span></div>
+          <p id="soilSensorStatus" role="status" aria-live="polite">No sensor connected.</p>
+          <div class="soil-sensor-actions">
+            <button type="button" class="primary" id="soilSensorConnect">Connect USB sensor</button>
+            <button type="button" class="secondary" id="soilSensorUse" disabled>Use reading</button>
+            <button type="button" class="secondary" id="soilSensorDisconnect" disabled>Disconnect</button>
+          </div>
+          <p class="soil-sensor-calibration" id="soilSensorCalibration">Calibrate with pH 7 and 4 buffer solutions before taking readings.</p>
+          <details class="soil-sensor-help"><summary>Sensor setup and sample code</summary><p>Use a pH electrode with a compatible amplifier and an ESP32 or Arduino. Upload the example sketch from the LeafCare AI GitHub <a href="https://github.com/swarupmalusare262-cell/Leaf-care_ai/tree/main/hardware" target="_blank" rel="noopener noreferrer">hardware folder</a>. Once calibrated, it sends JSON readings such as <code>{"ph":6.7,"calibrated":true}</code> over USB at 115200 baud. Close Arduino Serial Monitor before connecting here. This is not a wireless connection.</p></details>
+        </section>
         <form id="soilPhForm" class="soil-ph-form">
           <label for="soilSource" data-soil-text="source">Where did the reading come from?</label>
           <select id="soilSource">
@@ -157,7 +170,7 @@
             <option value="Chilli">Chilli</option><option value="Rice">Rice</option><option value="Other">Other / general</option>
           </select>
           <label for="soilPhValue" data-soil-text="enter">Measured soil pH</label>
-          <input type="number" id="soilPhValue" step="0.1" min="0" max="14" required inputmode="decimal" placeholder="e.g. 6.5" aria-describedby="soilPhError">
+          <input type="number" id="soilPhValue" step="any" min="0" max="14" required inputmode="decimal" placeholder="e.g. 6.5" aria-describedby="soilPhError">
           <p id="soilPhError" class="soil-ph-error" role="alert" aria-live="polite"></p>
           <div class="soil-ph-actions"><button type="submit" class="primary" data-soil-text="check">Check soil pH</button><button type="button" id="soilClear" class="secondary" data-soil-text="reset">Clear</button></div>
         </form>
@@ -194,6 +207,7 @@
 <script src="{{ url_for('static', filename='app.js', v='soil-ph-nav-45') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
+<script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='1') }}"></script>
 </body>
 </html>

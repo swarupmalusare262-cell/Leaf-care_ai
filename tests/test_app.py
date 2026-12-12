@@ -134,6 +134,24 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(offline_page.status_code, 200)
         self.assertIn(b"You're offline", offline_page.data)
 
+    def test_soil_ph_usb_sensor_page_and_device_firmware(self):
+        self.register()
+        response = self.client.get("/dashboard")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="soilSensorConnect"', response.data)
+        self.assertIn(b'id="soilSensorUse"', response.data)
+        self.assertIn(b'id="soilSensorDisconnect"', response.data)
+        self.assertIn(b'soil-sensor.js', response.data)
+        self.assertIn(b'id="soilPhValue" step="any"', response.data)
+        sensor_script = self.client.get("/static/soil-sensor.js")
+        self.assertEqual(sensor_script.status_code, 200)
+        code = sensor_script.get_data(as_text=True)
+        self.assertIn("navigator.serial.requestPort()", code)
+        self.assertIn("baudRate:115200", code)
+        self.assertIn("obj.calibrated===false", code)
+        self.assertIn("value<0||value>14", code)
+        self.assertIn("soilPhForm').requestSubmit()", code)
+
     def test_soil_ph_checker_assets_and_navigation(self):
         script = self.client.get("/static/soil-ph.js")
         self.assertEqual(script.status_code, 200)

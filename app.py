@@ -26,7 +26,7 @@ from werkzeug.utils import secure_filename
 
 from extensions import csrf, db, login_manager
 from forms import LoginForm, RegistrationForm
-from models import CropProfile, ScanHistory, User
+from models import CropProfile, Feedback, ScanHistory, User
 from crop_catalog import (
     CROP_CODES, CROP_DEFINITIONS, LEGACY_MODEL_CROPS, SEASONS,
     FIELD_CONDITIONS, seed_crop_profiles, legacy_model_label_matches,
@@ -560,6 +560,11 @@ def create_app(test_config=None):
             .order_by(ScanHistory.scanned_at.desc())
             .all()
         )
+        recent_feedback = (
+            Feedback.query.filter_by(user_id=current_user.id)
+            .order_by(Feedback.created_at.desc(), Feedback.id.desc())
+            .limit(5).all()
+        )
         profiles_by_code = {item.code: item.to_dict() for item in CropProfile.query.all()}
         # Fixed order retains the original four scan choices at the top.
         profiles = [
@@ -570,6 +575,7 @@ def create_app(test_config=None):
             "index.html",
             scans=[serialize_scan(scan) for scan in scans],
             crop_profiles=profiles,
+            recent_feedback=recent_feedback,
         )
 
     @app.get("/api/crops")

@@ -462,11 +462,11 @@ def create_app(test_config=None):
         # Exclude account, feedback and private admin paths from crawlers.
         # Authentication continues to enforce actual access permissions.
         response = app.response_class(
-            "User-agent: *\\n"
-            "Disallow: /owner\\n"
-            "Disallow: /dashboard\\n"
-            "Disallow: /feedback\\n"
-            "Disallow: /api/\\n",
+            "User-agent: *\n"
+            "Disallow: /owner\n"
+            "Disallow: /dashboard\n"
+            "Disallow: /feedback\n"
+            "Disallow: /api/\n",
             mimetype="text/plain",
         )
         response.headers["Cache-Control"] = "public, max-age=3600"

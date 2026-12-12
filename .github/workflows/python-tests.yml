@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "app.py"
+      - "robot_portal.py"
+      - "hardware/robot/**"
+      - "static/robot.js"
       - "owner_portal.py"
       - "templates/**"
       - "static/owner.css"
@@ -38,9 +41,11 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Compile application and training scripts
         run: |
-          python -m compileall -q app.py owner_portal.py crop_catalog.py models.py tests training
+          python -m compileall -q app.py owner_portal.py robot_portal.py crop_catalog.py models.py tests training hardware/robot
       - name: Check water monitor JavaScript syntax
-        run: node --check static/water-ph.js
+        run: |
+          node --check static/water-ph.js
+          node --check static/robot.js
       - name: Run application tests
         env:
           FLASK_ENV: testing

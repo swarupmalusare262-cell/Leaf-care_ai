@@ -262,6 +262,7 @@ def feedback():
     # account. No additional customer contact fields are collected.
     my_entries = Feedback.query.filter_by(user_id=current_user.id).order_by(
         Feedback.created_at.desc()).limit(5).all()
+    from_dashboard = request.method == "POST" and request.form.get("origin") == "dashboard"
     if request.method == "POST":
         category = (request.form.get("category") or "").strip()
         rating_raw = (request.form.get("rating") or "").strip()
@@ -297,7 +298,13 @@ def feedback():
                     flash("Could not send feedback right now.", "error")
                 else:
                     flash("Thanks! Your feedback has been sent to the LeafCare owner.", "success")
-                    return redirect(url_for("owner.feedback"))
+                    return redirect(
+                        url_for("dashboard") + "#feedback"
+                        if from_dashboard else url_for("owner.feedback")
+                    )
+    # Stay on the new in-dashboard feedback page after validation failures.
+    if from_dashboard:
+        return redirect(url_for("dashboard") + "#feedback")
     return render_template("customer_feedback.html", categories=CATEGORIES,
                            entries=my_entries)
 
@@ -316,7 +323,11 @@ def delete_my_feedback(feedback_id):
         flash("Could not delete this feedback.", "error")
     else:
         flash("Your feedback was deleted.", "success")
-    return redirect(url_for("owner.feedback"))
+    return redirect(
+        url_for("dashboard") + "#feedback"
+        if request.form.get("origin") == "dashboard"
+        else url_for("owner.feedback")
+    )
 
 
 @owner_bp.get("/privacy")

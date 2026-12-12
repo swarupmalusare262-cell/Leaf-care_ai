@@ -81,6 +81,9 @@ function leafcareSpeechPlayer(message, {lang='en',locale,voice,rate=.92,onEnd=()
   }
   return {start:next,cancel(){cancelled=true;clearTimeout(timer);utterance=null;engine.cancel();}};
 }
+function leafcareAutoVoiceMode(permission,engine){
+  return permission==='allow' && (engine==='azure'||engine==='groq')?'online':'device';
+}
 const $ = id => document.getElementById(id);
 let selectedFile = null;
 let stream = null;
@@ -513,40 +516,44 @@ $('voiceNav').onclick = () => {
   const audioOpt=document.createElement('label');audioOpt.className='assistant-setting';
   const audioCheck=document.createElement('input');audioCheck.type='checkbox';audioCheck.checked=true;
   audioOpt.append(audioCheck,document.createTextNode(' '+voiceLabels.read));
-  const voiceOpt=document.createElement('label');voiceOpt.className='assistant-setting';voiceOpt.textContent=voiceLabels.voice+' ';
-  const voiceSelect=document.createElement('select');voiceOpt.append(voiceSelect);
-  function refreshVoices(){
-    const selected=voiceSelect.value;
-    voiceSelect.replaceChildren(new Option(voiceLabels.auto,''));
-    for(const v of leafcareVoices(locale))voiceSelect.append(new Option(v.name+' ('+v.lang+')',v.voiceURI));
-    if(Array.from(voiceSelect.options).some(o=>o.value===selected))voiceSelect.value=selected;
-  }
-  refreshVoices();window.speechSynthesis?.addEventListener('voiceschanged',refreshVoices);
-  const speedOpt=document.createElement('label');speedOpt.className='assistant-setting';speedOpt.textContent=voiceLabels.speed+' ';
-  const speed=document.createElement('select');
-  for(const [v,label] of [['0.76',voiceLabels.slow],['0.92',voiceLabels.normal],['1.07',voiceLabels.fast]])speed.append(new Option(label,v));
-  speed.value='0.92';speedOpt.append(speed);
-  const privacy=document.createElement('small');privacy.textContent=voiceLabels.privacy;privacy.className='assistant-voice-note';
+  // Choose a matching voice and natural speed automatically. The only choice
+  // left is permission to send answer text to the online speech provider.
+  const naturalRate=.92;
   const neuralLabels=({
-    en:{option:'Human AI voice (online)',note:'When enabled, answer text goes to the speech provider. API usage may be charged.',sample:'Test human voice',loading:'Generating human voice…',playing:'Playing AI-generated voice',fallback:'AI voice unavailable. Using device voice instead.',device:'Device voice',unconfigured:'Human AI voice is not configured for this language.',sampleText:'Well, first, check the weather in your area and the kind of soil you have. Then, see which crops sell well in your local market. Tell me, where are you farming?'},
-    hi:{option:'इंसान जैसी AI आवाज़ (ऑनलाइन)',note:'चालू करने पर उत्तर आवाज़ सेवा को भेजा जाएगा। शुल्क लग सकता है।',sample:'AI आवाज़ सुनें',loading:'AI आवाज़ तैयार हो रही है…',playing:'AI की बनाई आवाज़ चल रही है',fallback:'AI आवाज़ उपलब्ध नहीं है। उपकरण की आवाज़ चल रही है।',device:'उपकरण की आवाज़',unconfigured:'इस भाषा की AI आवाज़ अभी सेट नहीं है।',sampleText:'पहले अपने इलाके का मौसम और खेत की मिट्टी देखिए। फिर पता कीजिए कि बाजार में कौन सी फसल अच्छी बिकती है। आप किस इलाके में खेती करते हैं?'},
-    mr:{option:'माणसासारखा AI आवाज (ऑनलाइन)',note:'सुरू केल्यावर उत्तर आवाज सेवेला पाठवले जाईल. शुल्क लागू शकते.',sample:'AI आवाज ऐका',loading:'AI आवाज तयार होत आहे…',playing:'AI ने तयार केलेला आवाज चालू आहे',fallback:'AI आवाज उपलब्ध नाही. उपकरणाचा आवाज वापरत आहे.',device:'उपकरणाचा आवाज',unconfigured:'या भाषेसाठी AI आवाज अजून सेट केलेला नाही.',sampleText:'आधी तुमच्या भागातलं हवामान आणि शेतातली माती पाहा. मग बाजारात कोणत्या पिकाला चांगली मागणी आहे ते बघा. तुम्ही कोणत्या भागात शेती करता?'}
+    en:{allow:'Allow automatic AI voice',deviceOnly:'Use device voice only',note:'For a more natural voice, allow answer text to be sent to the online speech provider. Usage may be charged. Your choice is remembered on this browser.',loading:'Preparing natural AI voice…',playing:'Natural AI voice · automatic',fallback:'Online voice unavailable. Using the best device voice instead.',device:'Automatic device voice · natural speed',ready:'Natural AI voice · ready',unconfigured:'Automatic device voice · online voice is not configured for this language.',groq:'English AI accent may differ from Indian English.',checking:'Choosing the best available voice…'},
+    hi:{allow:'अपने आप AI आवाज़ की अनुमति दें',deviceOnly:'केवल उपकरण की आवाज़',note:'अधिक स्वाभाविक आवाज़ के लिए उत्तर ऑनलाइन आवाज़ सेवा को भेजने की अनुमति दें। शुल्क लग सकता है। आपकी पसंद इस ब्राउज़र में याद रखी जाएगी।',loading:'स्वाभाविक AI आवाज़ तैयार हो रही है…',playing:'स्वाभाविक AI आवाज़ · अपने आप',fallback:'ऑनलाइन आवाज़ उपलब्ध नहीं है। उपकरण की सबसे अच्छी आवाज़ चल रही है।',device:'उपकरण की आवाज़ · सामान्य गति',ready:'स्वाभाविक AI आवाज़ · तैयार',unconfigured:'उपकरण की आवाज़ · इस भाषा की ऑनलाइन आवाज़ सेट नहीं है।',groq:'अंग्रेज़ी का उच्चारण भारतीय अंग्रेज़ी से अलग हो सकता है।',checking:'उपलब्ध आवाज़ चुन रहे हैं…'},
+    mr:{allow:'आपोआप AI आवाज वापरण्यास परवानगी द्या',deviceOnly:'फक्त उपकरणाचा आवाज',note:'अधिक नैसर्गिक आवाजासाठी उत्तर ऑनलाइन आवाज सेवेला पाठवण्याची परवानगी द्या. शुल्क लागू शकते. तुमची निवड या ब्राउझरमध्ये लक्षात ठेवली जाईल.',loading:'नैसर्गिक AI आवाज तयार होत आहे…',playing:'नैसर्गिक AI आवाज · आपोआप',fallback:'ऑनलाइन आवाज उपलब्ध नाही. उपकरणातील योग्य आवाज वापरत आहे.',device:'उपकरणाचा आवाज · नैसर्गिक वेग',ready:'नैसर्गिक AI आवाज · तयार',unconfigured:'उपकरणाचा आवाज · या भाषेसाठी ऑनलाइन आवाज सेट केलेला नाही.',groq:'इंग्रजीचा उच्चार भारतीय इंग्रजीपेक्षा वेगळा असू शकतो.',checking:'योग्य उपलब्ध आवाज निवडत आहे…'}
   })[lang];
-  const neuralOpt=document.createElement('label');neuralOpt.className='assistant-setting';
-  const neuralCheck=document.createElement('input');neuralCheck.type='checkbox';neuralCheck.disabled=true;
-  neuralOpt.append(neuralCheck,document.createTextNode(' '+neuralLabels.option));
+  const preferenceKey='leafcare-online-voice-v1:'+document.body.dataset.voiceAccount;
+  let voicePermission='unset',voiceEngine=null;
+  try{const saved=localStorage.getItem(preferenceKey);if(saved==='allow'||saved==='device')voicePermission=saved;}catch(_){}
+  const voiceMode=document.createElement('small');voiceMode.className='assistant-voice-note';voiceMode.setAttribute('role','status');voiceMode.textContent=neuralLabels.checking;
   const neuralNote=document.createElement('small');neuralNote.className='assistant-voice-note';neuralNote.textContent=neuralLabels.note;
-  const voiceMode=document.createElement('small');voiceMode.className='assistant-voice-note';voiceMode.textContent=neuralLabels.device;
-  const sample=document.createElement('button');sample.type='button';sample.className='secondary';sample.textContent=neuralLabels.sample;sample.disabled=true;
-  sample.onclick=()=>{if(pending)return;stop();handsFree=false;check.checked=false;neuralCheck.checked=true;speak(neuralLabels.sampleText);};
-  settings.append(audioOpt,voiceOpt,speedOpt,privacy,neuralOpt,sample,neuralNote,voiceMode);
-  fetch('/api/assistant/voice-options',{cache:'no-store'}).then(r=>r.json()).then(data=>{
-    if(!d.open)return;
-    const engine=data.engines?.[lang];
-    if(!engine){voiceMode.textContent=neuralLabels.unconfigured;return;}
-    neuralCheck.disabled=false;sample.disabled=false;
-    if(lang==='en'&&engine==='groq')neuralNote.textContent+=' (Groq English; Indian accent not guaranteed.)';
-  }).catch(()=>{if(d.open)voiceMode.textContent=neuralLabels.unconfigured;});
+  const permissionButton=document.createElement('button');permissionButton.type='button';permissionButton.className='secondary assistant-permission';permissionButton.hidden=true;
+  function updateVoiceMode(){
+    permissionButton.hidden=!voiceEngine;
+    neuralNote.hidden=!voiceEngine;
+    permissionButton.textContent=voicePermission==='allow'?neuralLabels.deviceOnly:neuralLabels.allow;
+    voiceMode.textContent=!voiceEngine?neuralLabels.unconfigured:leafcareAutoVoiceMode(voicePermission,voiceEngine)==='online'?neuralLabels.ready:neuralLabels.device;
+    neuralNote.textContent=neuralLabels.note+(voiceEngine==='groq'?' '+neuralLabels.groq:'');
+  }
+  permissionButton.onclick=()=>{
+    if(!voiceEngine)return;
+    // Stop any current online playback before revoking permission.
+    stop();handsFree=false;check.checked=false;
+    voicePermission=voicePermission==='allow'?'device':'allow';
+    try{localStorage.setItem(preferenceKey,voicePermission);}catch(_){}
+    updateVoiceMode();
+  };
+  settings.append(audioOpt,voiceMode,neuralNote,permissionButton);
+  const voiceReady=fetch('/api/assistant/voice-options',{cache:'no-store'}).then(r=>{
+    if(!r.ok)throw Error('voice options unavailable');
+    return r.json();
+  }).then(data=>{
+    voiceEngine=['azure','groq'].includes(data.engines?.[lang])?data.engines[lang]:null;
+    if(d.open)updateVoiceMode();
+    return voiceEngine;
+  }).catch(()=>{if(d.open)updateVoiceMode();return null;});
   const latest=document.createElement('button');latest.type='button';latest.className='secondary';latest.textContent=extra.latest;latest.onclick=()=>{if(pending)return;scanCheck.checked=true;input.value=extra.latest;ask();};quick.append(latest);
   d.insertBefore(quick,form);d.insertBefore(settings,form);
   const tools=document.createElement('div');tools.className='assistant-reply-tools';
@@ -565,7 +572,16 @@ $('voiceNav').onclick = () => {
   function stop(){clearTimeout(restartTimer);const oldSpeech=activeSpeech;activeSpeech=null;oldSpeech?.cancel();phase('idle');if(pending){pending.abort();pending=null;}if(recognition){const old=recognition;recognition=null;try{old.abort();}catch(_){}} if('speechSynthesis' in window) speechSynthesis.cancel(); state.textContent=t[14];}
   const voiceNotice={en:'Matching voice unavailable. You can still read the answer.',hi:'हिंदी आवाज़ उपलब्ध नहीं है। उत्तर पढ़ सकते हैं।',mr:'मराठी आवाज उपलब्ध नाही. उत्तर वाचू शकता.'}[lang];
   function speak(message){
-    if(!neuralCheck.checked){speakDevice(message);return;}
+    if(voicePermission!=='allow'){speakDevice(message);return;}
+    const gate={cancel(){}};activeSpeech=gate;phase('thinking');state.textContent=neuralLabels.checking;
+    voiceReady.then(engine=>{
+      if(activeSpeech!==gate||!d.open)return;
+      activeSpeech=null;
+      if(leafcareAutoVoiceMode(voicePermission,engine)==='online')speakOnline(message);
+      else {voiceMode.textContent=neuralLabels.unconfigured;speakDevice(message,true);}
+    });
+  }
+  function speakOnline(message){
     const controller=new AbortController();let audio=null,url=null,done=false;
     const timeout=setTimeout(()=>controller.abort(),38000);
     const player={cancel(){done=true;clearTimeout(timeout);controller.abort();if(audio){audio.pause();audio.removeAttribute('src');audio.load();}if(url)URL.revokeObjectURL(url);}};
@@ -579,7 +595,7 @@ $('voiceNav').onclick = () => {
         if(!response.ok||!response.headers.get('Content-Type')?.startsWith('audio/'))throw Error('voice unavailable');
         const blob=await response.blob();if(done||activeSpeech!==player)return;
         clearTimeout(timeout);url=URL.createObjectURL(blob);audio=new Audio(url);
-        audio.playbackRate=Number(speed.value)/.92;
+        audio.playbackRate=1;
         audio.onended=()=>{if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;phase('idle');state.textContent=t[14];resume();};
         audio.onerror=fallback;
         await audio.play();if(done||activeSpeech!==player)return;
@@ -592,10 +608,10 @@ $('voiceNav').onclick = () => {
     function voiceFailed(){activeSpeech=null;handsFree=false;check.checked=false;phase('idle');if(d.open)state.textContent=voiceNotice;}
     if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiceFailed();return;}
     const voices=leafcareVoices(locale);
-    const voice=voices.find(v=>v.voiceURI===voiceSelect.value)||voices[0];
+    const voice=voices[0];
     if(!voice){voiceFailed();return;}
     activeSpeech?.cancel();
-    const player=leafcareSpeechPlayer(message,{lang,locale,voice,rate:Number(speed.value),
+    const player=leafcareSpeechPlayer(message,{lang,locale,voice,rate:naturalRate,
       onEnd:()=>{if(activeSpeech!==player)return;activeSpeech=null;phase('idle');state.textContent=t[14];resume();},
       onError:()=>{if(activeSpeech===player)voiceFailed();}
     });
@@ -641,7 +657,7 @@ $('voiceNav').onclick = () => {
   mic.onclick=()=>{stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){handsFree=false;check.checked=false;state.textContent=t[11];return;} const rec=new R();recognition=rec;rec.lang=locale;rec.interimResults=true;rec.onresult=e=>{if(recognition!==rec)return;const result=e.results[e.results.length-1];input.value=result[0].transcript;if(!result.isFinal)return;recognition=null;try{rec.stop();}catch(e){}if(handsFree||/^(stop|cancel|रुको|रुकिए|थांब|थांबा)[.!। ]*$/i.test(input.value.trim()))ask();else{phase('idle');state.textContent=voiceLabels.confirm;input.focus();}};rec.onerror=e=>{if(recognition===rec){recognition=null;handsFree=false;check.checked=false;phase('idle');state.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?extra.denied:e.error==='no-speech'?extra.noSpeech:extra.network;}};rec.onend=()=>{if(recognition===rec){recognition=null;handsFree=false;check.checked=false;phase('idle');state.textContent=extra.noSpeech;}};try{rec.start();phase('listening');state.textContent=t[12];}catch(e){recognition=null;handsFree=false;check.checked=false;phase('idle');state.textContent=t[11];}};
   d.querySelector('[data-action=stop]').onclick=()=>{handsFree=false;check.checked=false;stop();};
   d.querySelector('[data-action=close]').onclick=()=>d.close();
-  const visibility=()=>{if(document.hidden){handsFree=false;check.checked=false;stop();}};document.addEventListener('visibilitychange',visibility);d.addEventListener('close',()=>{handsFree=false;stop();window.speechSynthesis?.removeEventListener('voiceschanged',refreshVoices);document.removeEventListener('visibilitychange',visibility);d.remove();});
+  const visibility=()=>{if(document.hidden){handsFree=false;check.checked=false;stop();}};document.addEventListener('visibilitychange',visibility);d.addEventListener('close',()=>{handsFree=false;stop();document.removeEventListener('visibilitychange',visibility);d.remove();});
   d.showModal();
 };
 

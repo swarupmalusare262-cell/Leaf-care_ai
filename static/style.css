@@ -1233,3 +1233,6 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 #farmVoiceDialog .assistant-voice-note{flex-basis:100%;font-size:12px;color:inherit;opacity:.8}
 #farmVoiceDialog .assistant-quick button{font-size:13px;min-height:44px!important}
 #farmVoiceDialog [aria-live]{font-size:16px;line-height:1.65}
+
+#farmVoiceDialog .assistant-permission{min-height:40px;font-size:13px;max-width:100%;white-space:normal}
+#farmVoiceDialog .assistant-permission[hidden],#farmVoiceDialog .assistant-voice-note[hidden]{display:none!important}

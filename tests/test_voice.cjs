@@ -22,4 +22,9 @@ const cancelled=context.leafcareSpeechPlayer('First. Second.',{voice:voices[2],l
 cancelled.start();calls[2].onend();cancelled.cancel();timers[1].fn();assert.equal(calls.length,3);
 const paragraph=context.leafcareSpeechSegments('First thought.\n\nNext thought.','en');
 assert.equal(paragraph[0].pause,360);
-console.log('Voice segmentation, locale selection, pauses and cancellation passed.');
+assert.equal(context.leafcareAutoVoiceMode('allow','groq'),'online');
+assert.equal(context.leafcareAutoVoiceMode('allow','azure'),'online');
+assert.equal(context.leafcareAutoVoiceMode('unset','groq'),'device');
+assert.equal(context.leafcareAutoVoiceMode('device','azure'),'device');
+assert.equal(context.leafcareAutoVoiceMode('allow',null),'device');
+console.log('Voice segmentation, locale selection, pauses, cancellation and automatic selection passed.');

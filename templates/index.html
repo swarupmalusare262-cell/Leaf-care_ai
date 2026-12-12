@@ -15,10 +15,10 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='voice-neural-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='voice-auto-4') }}">
 <script>try{if(localStorage.getItem('leafcare-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
-<body class="farm-workspace">
+<body class="farm-workspace" data-voice-account="{{ current_user.id }}">
 <div class="farm-atmosphere" id="farmAtmosphere" aria-hidden="true"></div>
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✿</div><div>LeafCare<span>AI</span><small>SMART FARMING · INDIA</small></div></div>
@@ -389,7 +389,7 @@
 <script src="{{ url_for('static', filename='language.js') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
 <script src="{{ url_for('static', filename='crop-library.js', v='india-49') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='voice-neural-3') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='voice-auto-4') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>

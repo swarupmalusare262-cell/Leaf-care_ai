@@ -1,0 +1,42 @@
+name: LeafCare Python tests
+
+on:
+  pull_request:
+    paths:
+      - "app.py"
+      - "crop_catalog.py"
+      - "models.py"
+      - "data/**"
+      - "tests/**"
+      - "training/**"
+      - "requirements.txt"
+      - ".github/workflows/python-tests.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Flask application dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Compile application and training scripts
+        run: |
+          python -m compileall -q app.py crop_catalog.py models.py tests training
+      - name: Run application tests
+        env:
+          FLASK_ENV: testing
+          SECRET_KEY: github-actions-test-only-not-production
+          DATABASE_PATH: ":memory:"
+        run: python -m unittest discover -s tests -v

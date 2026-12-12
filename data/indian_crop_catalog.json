@@ -1,0 +1,783 @@
+{
+  "catalog_version": 1,
+  "notes": "Educational Indian crop catalog. Season windows and disease occurrence vary by state, variety, irrigation, and weather. Common issues are not diagnoses.",
+  "sources": [
+    "https://nriipm.res.in/OnlineDatabases.aspx",
+    "https://nriipm.res.in/databasenetworking.aspx",
+    "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2114896"
+  ],
+  "crops": [
+    {
+      "code": "Tomato",
+      "name_en": "Tomato",
+      "name_hi": "टमाटर",
+      "name_mr": "टोमॅटो",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "common_issues": [
+        "early blight",
+        "late blight",
+        "leaf curl",
+        "wilt"
+      ],
+      "legacy_model_eligible": true
+    },
+    {
+      "code": "Potato",
+      "name_en": "Potato",
+      "name_hi": "आलू",
+      "name_mr": "बटाटा",
+      "category": "Vegetable",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "late blight",
+        "early blight",
+        "scab"
+      ],
+      "legacy_model_eligible": true
+    },
+    {
+      "code": "Chilli",
+      "name_en": "Chilli",
+      "name_hi": "मिर्च",
+      "name_mr": "मिरची",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "common_issues": [
+        "leaf curl",
+        "anthracnose",
+        "powdery mildew"
+      ],
+      "legacy_model_eligible": true
+    },
+    {
+      "code": "Rice",
+      "name_en": "Rice",
+      "name_hi": "धान",
+      "name_mr": "भात",
+      "category": "Cereal",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "common_issues": [
+        "blast",
+        "bacterial leaf blight",
+        "brown spot"
+      ],
+      "legacy_model_eligible": true
+    },
+    {
+      "code": "Wheat",
+      "name_en": "Wheat",
+      "name_hi": "गेहूं",
+      "name_mr": "गहू",
+      "category": "Cereal",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "rust",
+        "loose smut",
+        "leaf blight"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Maize",
+      "name_en": "Maize",
+      "name_hi": "मक्का",
+      "name_mr": "मका",
+      "category": "Cereal",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "common_issues": [
+        "leaf blight",
+        "rust",
+        "downy mildew"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Cotton",
+      "name_en": "Cotton",
+      "name_hi": "कपास",
+      "name_mr": "कापूस",
+      "category": "Fibre",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "leaf curl",
+        "bacterial blight",
+        "root rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Soybean",
+      "name_en": "Soybean",
+      "name_hi": "सोयाबीन",
+      "name_mr": "सोयाबीन",
+      "category": "Oilseed",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "rust",
+        "charcoal rot",
+        "yellow mosaic"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Sugarcane",
+      "name_en": "Sugarcane",
+      "name_hi": "गन्ना",
+      "name_mr": "ऊस",
+      "category": "Cash crop",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "red rot",
+        "smut",
+        "wilt"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Onion",
+      "name_en": "Onion",
+      "name_hi": "प्याज",
+      "name_mr": "कांदा",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "common_issues": [
+        "purple blotch",
+        "downy mildew",
+        "basal rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Garlic",
+      "name_en": "Garlic",
+      "name_hi": "लहसुन",
+      "name_mr": "लसूण",
+      "category": "Vegetable",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "purple blotch",
+        "white rot",
+        "rust"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Brinjal",
+      "name_en": "Brinjal",
+      "name_hi": "बैंगन",
+      "name_mr": "वांगी",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "common_issues": [
+        "bacterial wilt",
+        "little leaf",
+        "fruit rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Okra",
+      "name_en": "Okra",
+      "name_hi": "भिंडी",
+      "name_mr": "भेंडी",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "common_issues": [
+        "yellow vein mosaic",
+        "powdery mildew",
+        "leaf spot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Groundnut",
+      "name_en": "Groundnut",
+      "name_hi": "मूंगफली",
+      "name_mr": "भुईमूग",
+      "category": "Oilseed",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "common_issues": [
+        "leaf spot",
+        "rust",
+        "stem rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Chickpea",
+      "name_en": "Chickpea",
+      "name_hi": "चना",
+      "name_mr": "हरभरा",
+      "category": "Pulse",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "wilt",
+        "ascochyta blight",
+        "dry root rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Pigeon Pea",
+      "name_en": "Pigeon Pea",
+      "name_hi": "अरहर (तूर)",
+      "name_mr": "तूर",
+      "category": "Pulse",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "wilt",
+        "sterility mosaic",
+        "phytophthora blight"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Green Gram",
+      "name_en": "Green Gram",
+      "name_hi": "मूंग",
+      "name_mr": "मूग",
+      "category": "Pulse",
+      "seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "common_issues": [
+        "yellow mosaic",
+        "powdery mildew",
+        "leaf spot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Black Gram",
+      "name_en": "Black Gram",
+      "name_hi": "उड़द",
+      "name_mr": "उडीद",
+      "category": "Pulse",
+      "seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "common_issues": [
+        "yellow mosaic",
+        "leaf crinkle",
+        "powdery mildew"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Mustard",
+      "name_en": "Mustard",
+      "name_hi": "सरसों",
+      "name_mr": "मोहरी",
+      "category": "Oilseed",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "alternaria blight",
+        "white rust",
+        "downy mildew"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Sunflower",
+      "name_en": "Sunflower",
+      "name_hi": "सूरजमुखी",
+      "name_mr": "सूर्यफूल",
+      "category": "Oilseed",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "common_issues": [
+        "alternaria leaf spot",
+        "downy mildew",
+        "rust"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Turmeric",
+      "name_en": "Turmeric",
+      "name_hi": "हल्दी",
+      "name_mr": "हळद",
+      "category": "Spice",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "leaf spot",
+        "rhizome rot",
+        "leaf blotch"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Ginger",
+      "name_en": "Ginger",
+      "name_hi": "अदरक",
+      "name_mr": "आले",
+      "category": "Spice",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "soft rot",
+        "leaf spot",
+        "bacterial wilt"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Banana",
+      "name_en": "Banana",
+      "name_hi": "केला",
+      "name_mr": "केळी",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "sigatoka",
+        "panama wilt",
+        "bunchy top"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Mango",
+      "name_en": "Mango",
+      "name_hi": "आम",
+      "name_mr": "आंबा",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "anthracnose",
+        "powdery mildew",
+        "dieback"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Guava",
+      "name_en": "Guava",
+      "name_hi": "अमरूद",
+      "name_mr": "पेरू",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "wilt",
+        "anthracnose",
+        "algal leaf spot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Pomegranate",
+      "name_en": "Pomegranate",
+      "name_hi": "अनार",
+      "name_mr": "डाळिंब",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "bacterial blight",
+        "fruit rot",
+        "leaf spot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Grapes",
+      "name_en": "Grapes",
+      "name_hi": "अंगूर",
+      "name_mr": "द्राक्षे",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "downy mildew",
+        "powdery mildew",
+        "anthracnose"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Citrus",
+      "name_en": "Citrus",
+      "name_hi": "खट्टे फल",
+      "name_mr": "लिंबूवर्गीय फळे",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "citrus greening",
+        "canker",
+        "gummosis"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Lemon",
+      "name_en": "Lemon",
+      "name_hi": "नींबू",
+      "name_mr": "लिंबू",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "canker",
+        "citrus greening",
+        "root rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Cucumber",
+      "name_en": "Cucumber",
+      "name_hi": "खीरा",
+      "name_mr": "काकडी",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "common_issues": [
+        "downy mildew",
+        "powdery mildew",
+        "anthracnose"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Cabbage",
+      "name_en": "Cabbage",
+      "name_hi": "पत्तागोभी",
+      "name_mr": "कोबी",
+      "category": "Vegetable",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "black rot",
+        "downy mildew",
+        "clubroot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Cauliflower",
+      "name_en": "Cauliflower",
+      "name_hi": "फूलगोभी",
+      "name_mr": "फुलकोबी",
+      "category": "Vegetable",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "black rot",
+        "downy mildew",
+        "clubroot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Peas",
+      "name_en": "Peas",
+      "name_hi": "मटर",
+      "name_mr": "वाटाणा",
+      "category": "Pulse",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "powdery mildew",
+        "rust",
+        "wilt"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Papaya",
+      "name_en": "Papaya",
+      "name_hi": "पपीता",
+      "name_mr": "पपई",
+      "category": "Fruit",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "ringspot virus",
+        "powdery mildew",
+        "root rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Coconut",
+      "name_en": "Coconut",
+      "name_hi": "नारियल",
+      "name_mr": "नारळ",
+      "category": "Plantation",
+      "seasons": [
+        "Year-round"
+      ],
+      "common_issues": [
+        "bud rot",
+        "leaf blight",
+        "root wilt"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Sorghum",
+      "name_en": "Sorghum",
+      "name_hi": "ज्वार",
+      "name_mr": "ज्वारी",
+      "category": "Cereal",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "common_issues": [
+        "anthracnose",
+        "grain mold",
+        "smut"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Pearl Millet",
+      "name_en": "Pearl Millet",
+      "name_hi": "बाजरा",
+      "name_mr": "बाजरी",
+      "category": "Cereal",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "downy mildew",
+        "ergot",
+        "smut"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Finger Millet",
+      "name_en": "Finger Millet",
+      "name_hi": "रागी",
+      "name_mr": "नाचणी",
+      "category": "Cereal",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "blast",
+        "leaf spot",
+        "smut"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Sesame",
+      "name_en": "Sesame",
+      "name_hi": "तिल",
+      "name_mr": "तीळ",
+      "category": "Oilseed",
+      "seasons": [
+        "Kharif"
+      ],
+      "common_issues": [
+        "phyllody",
+        "leaf spot",
+        "stem rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Coriander",
+      "name_en": "Coriander",
+      "name_hi": "धनिया",
+      "name_mr": "कोथिंबीर",
+      "category": "Spice",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "powdery mildew",
+        "wilt",
+        "stem gall"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Spinach",
+      "name_en": "Spinach",
+      "name_hi": "पालक",
+      "name_mr": "पालक",
+      "category": "Leafy vegetable",
+      "seasons": [
+        "Rabi",
+        "Zaid"
+      ],
+      "common_issues": [
+        "downy mildew",
+        "leaf spot",
+        "damping off"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Fenugreek",
+      "name_en": "Fenugreek",
+      "name_hi": "मेथी",
+      "name_mr": "मेथी",
+      "category": "Leafy vegetable",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "powdery mildew",
+        "leaf spot",
+        "root rot"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Bottle Gourd",
+      "name_en": "Bottle Gourd",
+      "name_hi": "लौकी",
+      "name_mr": "दुधी भोपळा",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "common_issues": [
+        "powdery mildew",
+        "downy mildew",
+        "mosaic"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Bitter Gourd",
+      "name_en": "Bitter Gourd",
+      "name_hi": "करेला",
+      "name_mr": "कारले",
+      "category": "Vegetable",
+      "seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "common_issues": [
+        "powdery mildew",
+        "downy mildew",
+        "mosaic"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Watermelon",
+      "name_en": "Watermelon",
+      "name_hi": "तरबूज",
+      "name_mr": "कलिंगड",
+      "category": "Fruit",
+      "seasons": [
+        "Zaid"
+      ],
+      "common_issues": [
+        "anthracnose",
+        "fusarium wilt",
+        "powdery mildew"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Apple",
+      "name_en": "Apple",
+      "name_hi": "सेब",
+      "name_mr": "सफरचंद",
+      "category": "Fruit",
+      "seasons": [
+        "Rabi"
+      ],
+      "common_issues": [
+        "scab",
+        "powdery mildew",
+        "rust"
+      ],
+      "legacy_model_eligible": false
+    },
+    {
+      "code": "Other",
+      "name_en": "Other",
+      "name_hi": "अन्य पौधा",
+      "name_mr": "इतर पीक",
+      "category": "Other",
+      "seasons": [
+        "Varies"
+      ],
+      "common_issues": [
+        "not classified",
+        "local expert confirmation"
+      ],
+      "legacy_model_eligible": false
+    }
+  ]
+}

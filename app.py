@@ -697,11 +697,15 @@ def create_app(test_config=None):
                 )
 
             try:
-                with _prediction_lock:
+                if not _prediction_lock.acquire(timeout=2):
+                    return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
+                try:
                     raw_result = get_model_client().predict(
                         handle_file(str(saved_path)),
                         api_name=API_NAME,
                     )
+                finally:
+                    _prediction_lock.release()
                 predicted_class, is_sick, sickness, raw_top_predictions = (
                     normalize_prediction_result(raw_result)
                 )
@@ -779,8 +783,8 @@ def create_app(test_config=None):
             return jsonify(
                 crop=crop,
                 disease=disease,
-                is_sick=str(is_sick or ""),
-                sickness=str(sickness or ""),
+                is_sick="" if health_status == "Uncertain" else str(is_sick if is_sick is not None else ""),
+                sickness="" if health_status == "Uncertain" else str(sickness or ""),
                 health_status=health_status,
                 model_coverage="unverified" if model_unverified else "legacy_limited",
                 top_predictions=[] if health_status == "Uncertain" else format_top_predictions(raw_top_predictions, disease),

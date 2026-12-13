@@ -649,7 +649,7 @@ class LeafCareAppTests(unittest.TestCase):
                 {"Tomato___Leaf_Mold": 0.2},
             )
             response = self.client.post("/api/analyze", data={
-                "image": (image, "leaf.png"), "crop": "Tomato",
+                "image": (BytesIO(image.getvalue()), "leaf.png", "image/png"), "crop": "Tomato",
             }, content_type="multipart/form-data")
         self.assertEqual(response.status_code, 200)
         payload = response.get_json()
@@ -666,7 +666,7 @@ class LeafCareAppTests(unittest.TestCase):
         with patch("app._prediction_lock") as lock, patch("app.get_model_client") as remote:
             lock.acquire.return_value = False
             response = self.client.post("/api/analyze", data={
-                "image": (image, "leaf.png"), "crop": "Tomato",
+                "image": (BytesIO(image.getvalue()), "leaf.png", "image/png"), "crop": "Tomato",
             }, content_type="multipart/form-data")
             lock.acquire.assert_called_once_with(timeout=2)
             lock.release.assert_not_called()

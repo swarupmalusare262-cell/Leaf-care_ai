@@ -1,19 +1,18 @@
 services:
   - type: web
-    name: leafcare-ai
+    name: Leaf-care_ai
     runtime: python
-    plan: starter
+    plan: free
+    branch: main
+    region: oregon
     buildCommand: python -m pip install -r requirements.txt
     startCommand: gunicorn app:app
     healthCheckPath: /health
-    disk:
-      name: leafcare-data
-      mountPath: /var/data
-      sizeGB: 1
+    autoDeployTrigger: checksPass
     envVars:
       - key: SECRET_KEY
-        generateValue: true
-      - key: DATABASE_PATH
-        value: /var/data/leafcare.db
+        sync: false
+      - key: DATABASE_URL
+        sync: false
       - key: FLASK_ENV
         value: production

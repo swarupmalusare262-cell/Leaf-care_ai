@@ -5,13 +5,54 @@
 <title>Saathi • Get help</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f1f5f2;color:#123c39;font:16px/1.45 system-ui,sans-serif;max-width:770px;padding:16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-weight:800;letter-spacing:3px;margin:4px 0 18px}small,p{font-size:14px;letter-spacing:0;font-weight:450;margin:6px 0 12px}a,button,select,input,textarea{display:block;font:inherit;border:1px solid #cfddd8;border-radius:14px;padding:12px;color:inherit;background:white;min-width:0}button,a{cursor:pointer;text-decoration:none;font-weight:700;text-align:center}a:hover,button:hover{box-shadow:0 0 0 2px #237568}a:active,button:active{transform:scale(.98)}.urgent{display:flex;align-items:center;justify-content:space-between;background:#b7213e;color:white;border:0;padding:18px 22px;border-radius:22px;text-align:left;font-size:27px}.urgent small{display:block;margin:2px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.grid a{padding:12px 2px;font-size:clamp(13px,3.5vw,16px)}b{display:block;font-size:22px;color:#006855}section,details{background:white;border-radius:20px;padding:16px;margin:14px 0}h2{font-size:21px;margin:0 0 8px}summary{cursor:pointer;font-weight:bold}select,textarea,input{width:100%;margin:6px 0 10px}button{background:#e2f5eb;border:0}textarea{min-height:110px}#people .row{border-top:1px solid #ddd;padding:10px 0}strong{overflow-wrap:anywhere;flex:1}#people a{padding:10px}#people a:first-of-type,.dark{background:#006158;color:white}dialog{border:none;border-radius:24px;color:inherit;width:min(92%,480px)}dialog::backdrop{background:#062725bf}dialog p{font-size:24px;font-weight:700}label{font-weight:600}form{margin-top:12px}svg{vertical-align:middle}footer{font-size:13px;padding-bottom:22px}
-[hidden]{display:none!important}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}#station,#sendclip,#stop{margin:10px 0;width:100%}#stop{background:#b7213e;color:white;font-size:20px}video{width:100%;background:#122;border-radius:12px}#caption,#recipients{white-space:pre-line;overflow-wrap:anywhere}#capture .row>*{flex:1;padding:12px 7px}#gps button{padding:12px 9px}#gps,#capture{margin:10px 0}#status{font-weight:600}#gps small,#capture small{display:block;margin-bottom:0}</style>
-<header><span><img alt="" width="32" height="32" style="vertical-align:middle;border-radius:10px" src="/icon-192.png"> SAATHI</span><small>Maharashtra · India</small></header>
-<a class="urgent" href="tel:112"><span>Call 112<small>Police, ambulance or fire rescue</small></span><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 1Q5 19 3 6q-1-3 1-3Z"/></svg></a>
+[hidden]{display:none!important}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}#station,#sendclip,#stop{margin:10px 0;width:100%}#stop{background:#b7213e;color:white;font-size:20px}video{width:100%;background:#122;border-radius:12px}#caption,#recipients{white-space:pre-line;overflow-wrap:anywhere}#capture .row>*{flex:1;padding:12px 7px}#gps button{padding:12px 9px}#gps,#capture{margin:10px 0}#status{font-weight:600}#gps small,#capture small{display:block;margin-bottom:0}
+#words{background:linear-gradient(115deg,#103f3c,#18655b);color:white;border-radius:20px;padding:14px 20px 19px;margin-top:14px}
+#words span{font-size:11px;font-weight:700;letter-spacing:2px;color:#bdf6d8}
+#words button{color:white;background:#ffffff14;padding:9px 14px}
+blockquote{margin:5px 0 0;font:italic 24px/1.28 Georgia,serif}
+#profileLink{letter-spacing:0;font-size:14px;padding:10px 14px}#account{box-shadow:0 4px 18px #113a3010}
+#enter{width:100%}#authStatus{color:#a71936;font-weight:600}
+#signin .row button{flex:1;padding:12px 5px;font-size:14px}
+#notes p{font-size:15px}#notes a{display:inline;padding:0;border:none;text-decoration:underline}
+#notes details{padding:10px 0 0;border-top:1px solid #cfddd8;border-radius:0;margin:0}
+#account,#trusted,#capture{scroll-margin-top:12px}
+</style>
+<header><span><img alt="" width="32" height="32" style="vertical-align:middle;border-radius:10px" src="/icon-192.png"> SAATHI</span><a id="profileLink" href="#account">Sign in</a></header>
+<a class="urgent" href="tel:112"><span>Call 112<small>Maharashtra · Police, medical or fire</small></span><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 1Q5 19 3 6q-1-3 1-3Z"/></svg></a>
 <div class="grid"><a href="tel:100">Police<b>100</b></a><a href="tel:108">Ambulance<b>108</b></a><a href="tel:101">Fire brigade<b>101</b></a><a href="tel:1098">Child help<b>1098</b></a><a href="tel:181">Women<b>181</b></a><a href="tel:1077">Disaster<b>1077</b></a></div>
 <p>Real phone links. Complete the call on your phone. If a link fails, dial the number manually.</p>
 <div class="row" style="margin-bottom:8px"><a class="dark" style="flex:1" href="#capture">Record &amp; share</a><a style="flex:1" href="#trusted">Text someone</a></div><button style="width:100%" onclick="document.querySelector('dialog').showModal()">I can’t speak · Show a help card</button>
 <dialog><p>Please call 112 for me. I need help and cannot speak.</p><p lang="mr">कृपया माझ्यासाठी 112 वर फोन करा. मला मदत हवी आहे. मला बोलता येत नाही.</p><p lang="hi">कृपया मेरे लिए 112 पर कॉल करें। मुझे मदद चाहिए। मैं बोल नहीं पा रहा/रही हूँ।</p><button onclick="this.parentNode.close()">Close card</button></dialog>
+<aside id="words">
+<div class="row"><span>A MOMENT FOR YOU</span><button id="nextQuote" aria-label="Next quote">Next →</button></div>
+<blockquote id="quote" aria-live="polite">“You can ask for help before you have all the words.”</blockquote>
+</aside>
+<section id="account">
+<div id="signin">
+<h2 id="heading">Sign in to SAATHI</h2>
+<p>Access your private contacts on this browser. Emergency tools are always available.</p>
+<form id="auth" method="post">
+<label>Username<input id="username" autocomplete="username" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false"></label>
+<label>Password<input id="password" autocomplete="current-password" type="password" required minlength="10" maxlength="128"></label>
+<label hidden id="repeat">Confirm password<input id="confirmation" autocomplete="new-password" type="password" maxlength="128"></label>
+<p hidden id="warning">Use at least 10 characters and a unique password. Contacts are encrypted on this browser only. Your username is visible in browser storage. No password recovery or sync. Clearing site data deletes profiles.</p>
+<button class="dark" id="enter">Sign in</button>
+</form>
+<p id="authStatus" role="alert"></p>
+<div class="row"><button id="switchMode">Create profile</button><button id="guest">Continue as guest</button></div>
+</div>
+<div hidden id="signed" class="row"><strong id="identity"></strong><button id="logout">Sign out</button></div>
+</section>
+<section id="notes">
+<h2>Safety reminders</h2>
+<p><strong>In immediate danger?</strong> Call <a href="tel:112">112</a> first. Don’t delay to sign in, record or wait for GPS.</p>
+<p><strong>If words are hard</strong> — Try “I need help. I’m near ____. Please stay with me.” Show the help card only to someone you feel safe approaching.</p>
+<details><summary>More ways to get help</summary>
+<p>Children can call <a href="tel:1098">1098</a>. Women can reach the Maharashtra helpline at <a href="tel:181">181</a>.</p>
+<p>Pick a trusted adult or friend and agree on what they should do if you send a short code word.</p>
+<p>Check the recipient and location before sharing. Opening Messages doesn’t send anything. Press Send and check for a reply.</p>
+<p>Maps results aren’t verified police contacts. Confirm the recipient before sharing a recording.</p>
+</details></section>
 <section id="gps">
 <h2>My location</h2>
 <p>Find me when I open SAATHI or return to it. Only the setting is saved. Choose separately whether to share.</p>
@@ -43,8 +84,8 @@
 <label for="place">Nearby landmark or address (optional)</label><input id="place" autocomplete="off" placeholder="e.g. Main gate, platform 2">
 <label for="draft">SMS preview</label><textarea readonly id="draft"></textarea>
 <p>Choose SMS, check the recipient and press Send in Messages. Delivery is unconfirmed. You can also select and copy the text above.</p>
-<div id="people"></div>
-<details id="add"><summary>+ Add a trusted person</summary><form><label>Name<input id="person" required maxlength="35" pattern=".*\S.*"></label><label>Mobile number<input id="phone" type="tel" required pattern="[+]?[0-9]{7,15}" placeholder="+91 followed by number"></label><p>Save only people you trust. Contacts stay in this browser, visible to anyone using this profile.</p><button class="dark">Save contact</button></form></details>
+<p id="contactNote">Guest contacts · Visible to anyone using this browser. Sign in above for a separate private list.</p><div id="people"></div>
+<details id="add"><summary>+ Add a trusted person</summary><form id="contactForm"><label>Name<input id="person" required maxlength="35" pattern=".*\S.*"></label><label>Mobile number<input id="phone" type="tel" required pattern="[+]?[0-9]{7,15}" placeholder="+91 followed by number"></label><button class="dark" id="savePerson">Save contact</button></form></details>
 <p id="storage" role="status"></p></section>
 <details><summary>Install SAATHI on this phone</summary>
 <p>Android Chrome · Open the browser menu, then Add to Home screen → Install.</p>
@@ -55,8 +96,98 @@
 <script>
 const el=id=>document.getElementById(id),key='saathi.contacts.v2',valid=n=>/^\+?[0-9]{7,15}$/.test(n);
 let contacts=[],fix='',requestId=0,expires=0;
-try{contacts=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x.name==='string'&&typeof x.phone==='string'&&valid(x.phone))}catch{el('storage').textContent='Contacts unavailable. Check your browser settings.'}
-function save(){try{localStorage.setItem(key,JSON.stringify(contacts))}catch{el('storage').textContent='Browser storage unavailable. Changes only apply to this page.'}draw()}
+const quotes=[
+ 'You can ask for help before you have all the words.',
+ 'Your discomfort is enough reason to step away.',
+ 'A simple “Can you stay with me?” can be the first step.',
+ 'You deserve to feel safe, even around people you know.',
+ 'If the first person doesn’t listen, you deserve another chance to be heard.',
+ 'Looking out for someone can start with “Are you okay?”'
+];
+let q=Math.floor(Date.now()/86400000)%quotes.length;
+function showQuote(){el('quote').textContent='“'+quotes[q]+'”'}
+el('nextQuote').onclick=()=>{q=(q+1)%quotes.length;showQuote()};showQuote();
+let active=null,creating=false,busy=false;
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+const bytes=a=>new Uint8Array(a);
+function guestContacts(){
+ try{return JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x.name==='string'&&typeof x.phone==='string'&&valid(x.phone))}
+ catch{el('storage').textContent='Cannot load guest contacts.';return []}
+}
+contacts=guestContacts();
+async function derive(password,salt){
+ const base=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function params(profile,iv){return {name:'AES-GCM',iv,additionalData:encoder.encode(profile.id)}}
+async function persist(profile,list){
+ const iv=random(12);
+ const cipher=await crypto.subtle.encrypt(params(profile,iv),profile.secret,encoder.encode(JSON.stringify(list)));
+ const data=JSON.stringify({salt:[...profile.salt],iv:[...iv],cipher:[...bytes(cipher)]});
+ if(localStorage.getItem(profile.id)!==profile.raw)throw Error('Changed in another tab');
+ localStorage.setItem(profile.id,data);profile.raw=data;
+}
+function lockInputs(value){
+ busy=value;
+ for(const id of ['enter','switchMode','guest','logout','savePerson'])el(id).disabled=value;
+}
+function modeUI(){
+ el('repeat').hidden=el('warning').hidden=!creating;
+ el('confirmation').required=creating;
+ el('password').autocomplete=creating?'new-password':'current-password';
+ el('heading').textContent=creating?'Create a private profile':'Sign in to SAATHI';
+ el('enter').textContent=creating?'Create profile':'Sign in';
+ el('switchMode').textContent=creating?'Back to sign in':'Create profile';
+ el('authStatus').textContent='';
+ el('confirmation').value=el('password').value='';
+}
+function changeView(account,list,guest=false){
+ active=account;contacts=list;creating=false;modeUI();
+ el('auth').reset();el('contactForm').reset();el('storage').textContent='';
+ el('signin').hidden=!!account||guest;el('signed').hidden=!el('signin').hidden;
+ el('identity').textContent=account?'Signed in · '+account.name:'Guest mode';
+ el('logout').textContent=account?'Sign out':'Sign in';
+ el('profileLink').textContent=account?'My profile':'Sign in';
+ el('contactNote').textContent=account?'Private contacts · Encrypted in this browser. Sign out when finished.':'Guest contacts · Visible to anyone using this browser. Sign in above for a separate private list.';
+ draw();
+}
+el('switchMode').onclick=()=>{creating=!creating;modeUI()};
+el('guest').onclick=()=>changeView(null,guestContacts(),true);
+el('logout').onclick=()=>changeView(null,guestContacts());
+el('profileLink').onclick=()=>{if(!active&&!busy&&el('signin').hidden)changeView(null,guestContacts())};
+el('auth').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const name=el('username').value.trim().normalize('NFC');
+ const password=el('password').value,status=el('authStatus');
+ if(name.length<3){status.textContent='Enter at least 3 characters for the username.';return}
+ if(creating&&password!==el('confirmation').value){status.textContent='Passwords do not match.';return}
+ lockInputs(true);status.textContent='Opening profile…';
+ try{
+  const id='saathi.private.v1.'+name.toLowerCase(),raw=localStorage.getItem(id);
+  if(creating&&raw!==null){status.textContent='This username already exists here. Choose another or sign in.';return}
+  const data=raw===null?null:JSON.parse(raw),salt=data?bytes(data.salt):random(16);
+  const profile={id,name,salt,raw,secret:await derive(password,salt)};
+  let list=[];
+  if(creating)await persist(profile,list);
+  else{
+   if(!data)throw Error();
+   list=JSON.parse(decoder.decode(await crypto.subtle.decrypt(params(profile,bytes(data.iv)),profile.secret,bytes(data.cipher))));
+  }
+  changeView(profile,list);
+ }catch{status.textContent=creating?'Could not save. Allow browser storage and try again.':'Could not sign in. Check the username, password and browser used to create this profile.'}
+ finally{lockInputs(false)}
+};
+async function save(list){
+ if(busy)return false;
+ lockInputs(true);
+ try{
+  if(active)await persist(active,list);
+  else localStorage.setItem(key,JSON.stringify(list));
+  contacts=list;draw();el('storage').textContent='Contacts updated.';return true;
+ }catch{el('storage').textContent='Changes not saved. Check storage or reopen your profile.';return false}
+ finally{lockInputs(false)}
+}
 function draw(){
 const message=[el('reason').value,el('place').value.trim(),el('include').checked?fix:''].filter(Boolean).join('\n');
 el('caption').textContent=el('withtext').checked?message:'File only';
@@ -67,9 +198,9 @@ const row=document.createElement('div');row.className='row';
 const who=document.createElement('strong');who.textContent=name+" • "+phone;row.append(who);
 for(const [label,href] of [['SMS','sms:'+phone+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(message)],['Call','tel:'+phone]]){
 const a=document.createElement('a');a.textContent=label;a.href=href;a.setAttribute('aria-label',label+' '+name+' '+phone);row.append(a)}
-const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Remove '+name);del.onclick=()=>{if(confirm('Remove '+name+' '+phone+'?')){contacts.splice(i,1);save()}};row.append(del);el('people').append(row)
+const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Remove '+name);del.onclick=()=>{if(confirm('Remove '+name+' '+phone+'?')){save(contacts.filter((_,j)=>j!==i))}};row.append(del);el('people').append(row)
 });el('add').open=!contacts.length}
-document.querySelector('form').onsubmit=e=>{e.preventDefault();const phone=el('phone').value;if(contacts.some(c=>c.phone===phone))return alert('Number already saved');contacts.push({name:el('person').value.trim(),phone});e.target.reset();save()};
+el('contactForm').onsubmit=async e=>{e.preventDefault();const phone=el('phone').value;if(contacts.some(c=>c.phone===phone))return alert('Number already saved');if(await save([...contacts,{name:el('person').value.trim(),phone}]))e.target.reset()};
 el('reason').onchange=el('place').oninput=draw;
 const pref='saathi.autoLocation';
 let auto=false,point='',pending=false,timer;

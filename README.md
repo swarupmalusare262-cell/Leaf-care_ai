@@ -14,3 +14,6 @@ Directory sources
 
 ## Recording and foreground location
 Optional automatic GPS refresh on entry and return. Clear or disable from My location. Only the preference persists. The share checkbox controls captions and SMS. Google Maps receives the coordinates only when the nearby station link opens. Video and voice clips are held in the tab until discarded or unloaded. Sharing opens the OS chooser. Verify recipients independently. No direct police integration or delivery confirmation.
+
+## Browser profiles
+Sign in or create a local profile to keep a separate encrypted contact list. Each profile uses a random salt, PBKDF2-SHA256 with 600,000 iterations and AES-GCM with a fresh IV per write. Sign out before handing over the device. There is no cloud backup, sync or password reset. Guest contacts and the location preference remain shared in this browser. Sign-out switches contact lists and leaves active emergency tools and drafts available.

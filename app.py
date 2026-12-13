@@ -647,6 +647,11 @@ def create_app(test_config=None):
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
                 with Image.open(uploaded_file.stream) as image:
                     actual_format = image.format
+                    if getattr(image, "n_frames", 1) != 1:
+                        return jsonify(error="Please upload a single still image, not an animation."), 400
+                    width, height = image.size
+                    if width * height > MAX_IMAGE_PIXELS:
+                        return jsonify(error="Image dimensions are too large. Please resize the photo and try again."), 400
                     image.verify()
 
                 if actual_format != expected_format:

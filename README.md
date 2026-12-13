@@ -11,3 +11,6 @@ Contacts are stored locally in browser storage without additional encryption. GP
 Directory sources
 - https://simhasthamahakumbh.maharashtra.gov.in/emergency-contacts
 - https://www.womenchild.maharashtra.gov.in/en/support-helpline
+
+## Recording and foreground location
+Optional automatic GPS refresh on entry and return. Clear or disable from My location. Only the preference persists. The share checkbox controls captions and SMS. Google Maps receives the coordinates only when the nearby station link opens. Video and voice clips are held in the tab until discarded or unloaded. Sharing opens the OS chooser. Verify recipients independently. No direct police integration or delivery confirmation.

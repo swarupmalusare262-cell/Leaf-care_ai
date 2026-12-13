@@ -5,18 +5,42 @@
 <title>Saathi • Get help</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f1f5f2;color:#123c39;font:16px/1.45 system-ui,sans-serif;max-width:770px;padding:16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-weight:800;letter-spacing:3px;margin:4px 0 18px}small,p{font-size:14px;letter-spacing:0;font-weight:450;margin:6px 0 12px}a,button,select,input,textarea{display:block;font:inherit;border:1px solid #cfddd8;border-radius:14px;padding:12px;color:inherit;background:white;min-width:0}button,a{cursor:pointer;text-decoration:none;font-weight:700;text-align:center}a:hover,button:hover{box-shadow:0 0 0 2px #237568}a:active,button:active{transform:scale(.98)}.urgent{display:flex;align-items:center;justify-content:space-between;background:#b7213e;color:white;border:0;padding:18px 22px;border-radius:22px;text-align:left;font-size:27px}.urgent small{display:block;margin:2px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.grid a{padding:12px 2px;font-size:clamp(13px,3.5vw,16px)}b{display:block;font-size:22px;color:#006855}section,details{background:white;border-radius:20px;padding:16px;margin:14px 0}h2{font-size:21px;margin:0 0 8px}summary{cursor:pointer;font-weight:bold}select,textarea,input{width:100%;margin:6px 0 10px}button{background:#e2f5eb;border:0}textarea{min-height:110px}#people .row{border-top:1px solid #ddd;padding:10px 0}strong{overflow-wrap:anywhere;flex:1}#people a{padding:10px}#people a:first-of-type,.dark{background:#006158;color:white}dialog{border:none;border-radius:24px;color:inherit;width:min(92%,480px)}dialog::backdrop{background:#062725bf}dialog p{font-size:24px;font-weight:700}label{font-weight:600}form{margin-top:12px}svg{vertical-align:middle}footer{font-size:13px;padding-bottom:22px}
-</style>
+[hidden]{display:none!important}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}#station,#sendclip,#stop{margin:10px 0;width:100%}#stop{background:#b7213e;color:white;font-size:20px}video{width:100%;background:#122;border-radius:12px}#caption,#recipients{white-space:pre-line;overflow-wrap:anywhere}#capture .row>*{flex:1;padding:12px 7px}#gps button{padding:12px 9px}#gps,#capture{margin:10px 0}#status{font-weight:600}#gps small,#capture small{display:block;margin-bottom:0}</style>
 <header><span><img alt="" width="32" height="32" style="vertical-align:middle;border-radius:10px" src="/icon-192.png"> SAATHI</span><small>Maharashtra · India</small></header>
 <a class="urgent" href="tel:112"><span>Call 112<small>Police, ambulance or fire rescue</small></span><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 1Q5 19 3 6q-1-3 1-3Z"/></svg></a>
 <div class="grid"><a href="tel:100">Police<b>100</b></a><a href="tel:108">Ambulance<b>108</b></a><a href="tel:101">Fire brigade<b>101</b></a><a href="tel:1098">Child help<b>1098</b></a><a href="tel:181">Women<b>181</b></a><a href="tel:1077">Disaster<b>1077</b></a></div>
 <p>Real phone links. Complete the call on your phone. If a link fails, dial the number manually.</p>
-<button style="width:100%" onclick="document.querySelector('dialog').showModal()">I can’t speak · Show a help card</button>
+<div class="row" style="margin-bottom:8px"><a class="dark" style="flex:1" href="#capture">Record &amp; share</a><a style="flex:1" href="#trusted">Text someone</a></div><button style="width:100%" onclick="document.querySelector('dialog').showModal()">I can’t speak · Show a help card</button>
 <dialog><p>Please call 112 for me. I need help and cannot speak.</p><p lang="mr">कृपया माझ्यासाठी 112 वर फोन करा. मला मदत हवी आहे. मला बोलता येत नाही.</p><p lang="hi">कृपया मेरे लिए 112 पर कॉल करें। मुझे मदद चाहिए। मैं बोल नहीं पा रहा/रही हूँ।</p><button onclick="this.parentNode.close()">Close card</button></dialog>
-<section><h2>Reach someone I trust</h2>
+<section id="gps">
+<h2>My location</h2>
+<p>Find me when I open SAATHI or return to it. Only the setting is saved. Choose separately whether to share.</p>
+<div class="row"><button id="auto" class="dark">Enable on entry</button><button id="loc">Find me once</button><button id="clear">Clear</button></div>
+<p id="status" role="status">Location off. You can still call or text.</p>
+<label><input type="checkbox" id="include" disabled autocomplete="off"> Add location to SMS and clip text</label>
+<a id="station" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=police+station+near+me">Find nearby police stations ↗</a>
+<small id="mapnote">Opens Google Maps. Verify the contact with police before sharing.</small>
+</section>
+<section id="capture">
+<h2>Record &amp; share</h2>
+<p>Only record if safe. Keep this screen open. Clips stop after 30 seconds or when you leave the screen.</p>
+<div id="start" class="row"><button class="dark" id="video">● Selfie video</button><button class="dark" id="audio">● Voice only</button><button id="choose">Use a file</button></div>
+<input hidden type="file" id="file" accept="video/*,audio/*">
+<button hidden id="stop">Stop recording</button>
+<p id="recnote" role="status">Clips stay in this tab until you share or save. Closing or refreshing can erase them.</p>
+<video hidden id="player" playsinline muted></video>
+<div hidden id="ready">
+<label><input type="checkbox" id="withtext" checked> Include SMS preview as a caption</label>
+<p id="caption"></p>
+<button id="sendclip" class="dark">Share clip…</button>
+<div class="row"><a id="saveclip">Save file</a><button id="discard">Discard clip</button></div>
+<p id="recipients"></p>
+</div>
+<small>Choose a trusted person or a verified police contact in your sharing app. Check the file and caption before sending. SMS below sends text only. No automatic police upload.</small>
+</section>
+<section id="trusted"><h2>Reach someone I trust</h2>
 <label for="reason">What’s happening?</label><select id="reason"><option>I feel unsafe. Please text me now.</option><option>I am lost. Please help me get somewhere safe.</option><option>I need medical help. Please call 112.</option><option>There is a fire. Please call 112.</option><option>I cannot speak. Please text only. Do not call me.</option><option>Someone here needs urgent help. Please call 112.</option></select>
 <label for="place">Nearby landmark or address (optional)</label><input id="place" autocomplete="off" placeholder="e.g. Main gate, platform 2">
-<div class="row"><button id="loc">Add my location</button><button id="clear" hidden style="display:none">Remove GPS</button></div>
-<p id="status" role="status">Optional one-time snapshot. No background tracking.</p>
 <label for="draft">SMS preview</label><textarea readonly id="draft"></textarea>
 <p>Choose SMS, check the recipient and press Send in Messages. Delivery is unconfirmed. You can also select and copy the text above.</p>
 <div id="people"></div>
@@ -34,7 +58,9 @@ let contacts=[],fix='',requestId=0,expires=0;
 try{contacts=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x.name==='string'&&typeof x.phone==='string'&&valid(x.phone))}catch{el('storage').textContent='Contacts unavailable. Check your browser settings.'}
 function save(){try{localStorage.setItem(key,JSON.stringify(contacts))}catch{el('storage').textContent='Browser storage unavailable. Changes only apply to this page.'}draw()}
 function draw(){
-const message=[el('reason').value,el('place').value.trim(),fix].filter(Boolean).join('\n');
+const message=[el('reason').value,el('place').value.trim(),el('include').checked?fix:''].filter(Boolean).join('\n');
+el('caption').textContent=el('withtext').checked?message:'File only';
+el('recipients').textContent=contacts.length?'Choose the recipient yourself. Your saved contacts are '+contacts.map(x=>x.name+' '+x.phone).join(', '):'Select a recipient in your messaging app.';
 el('draft').value=message;el('people').replaceChildren();
 contacts.forEach(({name,phone},i)=>{
 const row=document.createElement('div');row.className='row';
@@ -45,24 +71,140 @@ const del=document.createElement('button');del.textContent='×';del.setAttribute
 });el('add').open=!contacts.length}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();const phone=el('phone').value;if(contacts.some(c=>c.phone===phone))return alert('Number already saved');contacts.push({name:el('person').value.trim(),phone});e.target.reset();save()};
 el('reason').onchange=el('place').oninput=draw;
-function reset(note){requestId++;fix='';expires=0;el('status').textContent=note;el('clear').style.display='none';draw()}
-el('clear').onclick=()=>reset('Location removed.');
-el('loc').onclick=()=>{
-reset('Finding location… You can still text without it.');const id=requestId;
-el('clear').hidden=false;el('clear').style.display='block';
-const fail=()=>{if(id===requestId)reset('Location unavailable. Type a landmark or send without it.')};
-if(!navigator.geolocation)return fail();
-navigator.geolocation.getCurrentPosition(({coords:c,timestamp})=>{
-if(id!==requestId)return;expires=Date.now()+300000;fix='Location at '+new Date(timestamp).toLocaleString()+' (±'+Math.ceil(c.accuracy)+' m) https://maps.google.com/?q='+c.latitude+','+c.longitude;el('status').textContent='Snapshot added. Check it before sending.';draw();setTimeout(()=>{if(id===requestId)reset('Snapshot expired. Update if needed.')},300000)},fail,{timeout:8000,enableHighAccuracy:true,maximumAge:0})};
-draw()
-</script>
-<script>
-function expire(){if(expires && Date.now()>=expires)reset('Snapshot expired. Update if needed.')}
-document.addEventListener('visibilitychange',expire);
-window.addEventListener('pageshow',expire);
+const pref='saathi.autoLocation';
+let auto=false,point='',pending=false,timer;
+try{auto=localStorage.getItem(pref)==='yes'}catch{}
+const include=el('include'),station=el('station'),base=station.href;
+include.checked=false;
+function mode(){
+ el('auto').textContent=auto?'Turn off auto':'Enable on entry';
+ el('auto').setAttribute('aria-pressed',String(auto));
+ el('loc').textContent=auto||point?'Refresh':'Find me once';
+}
+function clearGPS(note,uncheck=true){
+ ++requestId;clearTimeout(timer);pending=false;expires=0;fix=point='';
+ if(uncheck)include.checked=false;
+ include.disabled=true;station.href=base;
+ el('mapnote').textContent='Opens Google Maps. Verify the contact with police before sharing.';
+ el('status').textContent=note;mode();draw();
+}
+function expire(){
+ if(expires&&Date.now()>=expires)clearGPS('Location expired. Refresh for a new position.');
+}
+function locate(){
+ clearGPS('Finding you… Calls and texts still work.',false);
+ const id=requestId;pending=true;
+ function fail(err){
+  if(id!==requestId)return;
+  clearGPS(err?.code===1?'Permission denied. Allow location in site settings and retry.':'Location unavailable. Retry or type a landmark below.');
+ }
+ timer=setTimeout(fail,15000);
+ try{
+ navigator.geolocation.getCurrentPosition(({coords:c,timestamp})=>{
+  if(id!==requestId)return;
+  if(document.hidden)return clearGPS('Refresh location when ready.');
+  clearTimeout(timer);pending=false;
+  expires=timestamp+300000;
+  if(!Number.isFinite(expires)||expires<=Date.now())return fail();
+  point=c.latitude.toFixed(6)+','+c.longitude.toFixed(6);
+  const info='Location at '+new Date(timestamp).toLocaleTimeString()+' (±'+Math.ceil(c.accuracy)+' m)';
+  el('status').textContent=info+' · '+point;
+  fix=info+' https://maps.google.com/?q='+point;
+  include.disabled=false;
+  station.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('police stations near '+point);
+  el('mapnote').textContent='Opening Maps sends these coordinates to Google. Verify the station before sharing a file.';
+  timer=setTimeout(expire,expires-Date.now()+10);mode();draw();
+ },fail,{timeout:12000,maximumAge:0,enableHighAccuracy:true});
+ }catch{fail()}
+}
+el('auto').onclick=()=>{
+ auto=!auto;
+ try{localStorage.setItem(pref,auto?'yes':'no')}catch{el('storage').textContent='Could not save your location preference. Check site settings.'}
+ if(auto)locate();else clearGPS('Automatic location off. Position cleared.');
+};
+el('loc').onclick=locate;
+el('clear').onclick=()=>clearGPS(auto?'Cleared. Auto is still enabled for next entry.':'Location cleared.');
+include.onchange=()=>{expire();draw()};
 document.addEventListener('click',e=>{
- if(expires && Date.now()>=expires && e.target.closest('a[href^="sms:"]')){e.preventDefault();expire();alert('Location expired. Please review the draft and tap SMS again.')}
+ if(expires&&Date.now()>=expires&&e.target.closest('a[href^="sms:"],#station,#sendclip')){
+ e.preventDefault();e.stopPropagation();expire();
+ }
 },true);
+let recorder,stream,clock,clip,url,attempt=0;
+const player=el('player'),stopButton=el('stop'),note=el('recnote');
+function release(){
+ clearInterval(clock);stream?.getTracks().forEach(t=>t.stop());stream=null;
+ player.srcObject=null;player.hidden=true;stopButton.hidden=true;
+}
+function preview(file){
+ clip=file;url=URL.createObjectURL(file);
+ player.muted=false;player.controls=true;player.src=url;player.hidden=false;
+ player.style.maxHeight=file.type.startsWith('audio/')?'75px':'260px';
+ el('saveclip').href=url;el('saveclip').download=file.name;
+ el('start').hidden=true;el('ready').hidden=false;
+ note.textContent='Clip ready · '+(file.size/1048576).toFixed(2)+' MB. Nothing sent.';
+ draw();
+}
+function fallback(){
+ release();el('start').hidden=false;
+ note.textContent='Cannot record here. Check permissions, try voice only or use a file from your phone.';
+}
+function finish(){
+ if(recorder?.state==='recording'){
+  recorder.stop();stopButton.disabled=true;clearInterval(clock);note.textContent='Preparing clip…';
+ }else if(!recorder&&!stopButton.hidden){++attempt;release();el('start').hidden=false;note.textContent='Cancelled.'}
+}
+async function record(video){
+ const id=++attempt;el('start').hidden=true;stopButton.hidden=false;stopButton.disabled=false;
+ stopButton.textContent='Cancel';note.textContent='Waiting for device permission…';
+ try{
+  if(!window.MediaRecorder)return fallback();
+  const source=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false});
+  if(id!==attempt||document.hidden){source.getTracks().forEach(t=>t.stop());if(id===attempt)finish();return}
+  stream=source;
+  const chunks=[],r=new MediaRecorder(stream,{audioBitsPerSecond:64000,...(video?{videoBitsPerSecond:950000}:{})});
+  recorder=r;
+  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{
+   recorder=null;release();
+   if(!chunks.length)return fallback();
+   const type=(chunks[0].type||r.mimeType).split(';')[0];
+   const ext=type.includes('mp4')?(video?'mp4':'m4a'):type.includes('ogg')?'ogg':'webm';
+   preview(new File(chunks,['SAATHI-'+Date.now()+'.'+ext],{type}));
+  };
+  r.start(1000);
+  if(video){player.style.maxHeight='260px';player.controls=false;player.hidden=false;player.muted=true;player.srcObject=source;player.play().catch(()=>{})}
+  const start=Date.now();stopButton.textContent='■ Stop recording';note.textContent='Recording…';
+  clock=setInterval(()=>{const left=30-Math.floor((Date.now()-start)/1000);if(left<=0)finish();else stopButton.textContent='■ Stop recording · '+left+'s'},250);
+ }catch{if(id===attempt){recorder=null;fallback()}}
+}
+el('video').onclick=()=>record(true);el('audio').onclick=()=>record(false);stopButton.onclick=finish;
+el('choose').onclick=()=>el('file').click();
+el('file').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';
+ if(f&&/^(video|audio)\//.test(f.type)&&f.size)preview(f);
+ else note.textContent='Choose a video or audio file.';
+};
+el('withtext').onchange=draw;
+el('discard').onclick=()=>{
+ player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+ URL.revokeObjectURL(url);clip=url=null;el('saveclip').removeAttribute('href');
+ el('ready').hidden=true;el('start').hidden=false;note.textContent='Cleared from this tab. Saved or shared copies remain.';
+};
+el('sendclip').onclick=async()=>{
+ const data={files:[clip]};
+ if(el('withtext').checked)data.text=el('draft').value;
+ try{
+  if(!navigator.share||!navigator.canShare?.(data))throw Error();
+  await navigator.share(data);note.textContent='Sharing menu closed. Check delivery in the app you selected.';
+ }catch(e){note.textContent=e.name==='AbortError'?'Sharing cancelled.':'File sharing unavailable. Save the file and attach it in your messaging app.'}
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){finish();player.pause()}
+ else{expire();if(auto&&!pending)locate()}
+});
+window.addEventListener('pageshow',e=>{expire();if(e.persisted&&auto&&!pending)locate()});
+mode();draw();if(auto&&!document.hidden)locate();
 window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault();const b=el('install');b.style.display='block';
  b.onclick=async()=>{b.style.display='none';await e.prompt()};

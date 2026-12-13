@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<title>Saathi • Get help</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5f2;color:#123c39;font:16px/1.45 system-ui,sans-serif;max-width:770px;padding:16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-weight:800;letter-spacing:3px;margin:4px 0 18px}small,p{font-size:14px;letter-spacing:0;font-weight:450;margin:6px 0 12px}a,button,select,input,textarea{display:block;font:inherit;border:1px solid #cfddd8;border-radius:14px;padding:12px;color:inherit;background:white;min-width:0}button,a{cursor:pointer;text-decoration:none;font-weight:700;text-align:center}a:hover,button:hover{box-shadow:0 0 0 2px #237568}a:active,button:active{transform:scale(.98)}.urgent{display:flex;align-items:center;justify-content:space-between;background:#b7213e;color:white;border:0;padding:18px 22px;border-radius:22px;text-align:left;font-size:27px}.urgent small{display:block;margin:2px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.grid a{padding:12px 2px;font-size:clamp(13px,3.5vw,16px)}b{display:block;font-size:22px;color:#006855}section,details{background:white;border-radius:20px;padding:16px;margin:14px 0}h2{font-size:21px;margin:0 0 8px}summary{cursor:pointer;font-weight:bold}select,textarea,input{width:100%;margin:6px 0 10px}button{background:#e2f5eb;border:0}textarea{min-height:110px}#people .row{border-top:1px solid #ddd;padding:10px 0}strong{overflow-wrap:anywhere;flex:1}#people a{padding:10px}#people a:first-of-type,.dark{background:#006158;color:white}dialog{border:none;border-radius:24px;color:inherit;width:min(92%,480px)}dialog::backdrop{background:#062725bf}dialog p{font-size:24px;font-weight:700}label{font-weight:600}form{margin-top:12px}svg{vertical-align:middle}footer{font-size:13px;padding-bottom:22px}
+</style>
+<header><span><img alt="" width="32" height="32" style="vertical-align:middle;border-radius:10px" src="/icon-192.png"> SAATHI</span><small>Maharashtra · India</small></header>
+<a class="urgent" href="tel:112"><span>Call 112<small>Police, ambulance or fire rescue</small></span><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 1Q5 19 3 6q-1-3 1-3Z"/></svg></a>
+<div class="grid"><a href="tel:100">Police<b>100</b></a><a href="tel:108">Ambulance<b>108</b></a><a href="tel:101">Fire brigade<b>101</b></a><a href="tel:1098">Child help<b>1098</b></a><a href="tel:181">Women<b>181</b></a><a href="tel:1077">Disaster<b>1077</b></a></div>
+<p>Real phone links. Complete the call on your phone. If a link fails, dial the number manually.</p>
+<button style="width:100%" onclick="document.querySelector('dialog').showModal()">I can’t speak · Show a help card</button>
+<dialog><p>Please call 112 for me. I need help and cannot speak.</p><p lang="mr">कृपया माझ्यासाठी 112 वर फोन करा. मला मदत हवी आहे. मला बोलता येत नाही.</p><p lang="hi">कृपया मेरे लिए 112 पर कॉल करें। मुझे मदद चाहिए। मैं बोल नहीं पा रहा/रही हूँ।</p><button onclick="this.parentNode.close()">Close card</button></dialog>
+<section><h2>Reach someone I trust</h2>
+<label for="reason">What’s happening?</label><select id="reason"><option>I feel unsafe. Please text me now.</option><option>I am lost. Please help me get somewhere safe.</option><option>I need medical help. Please call 112.</option><option>There is a fire. Please call 112.</option><option>I cannot speak. Please text only. Do not call me.</option><option>Someone here needs urgent help. Please call 112.</option></select>
+<label for="place">Nearby landmark or address (optional)</label><input id="place" autocomplete="off" placeholder="e.g. Main gate, platform 2">
+<div class="row"><button id="loc">Add my location</button><button id="clear" hidden style="display:none">Remove GPS</button></div>
+<p id="status" role="status">Optional one-time snapshot. No background tracking.</p>
+<label for="draft">SMS preview</label><textarea readonly id="draft"></textarea>
+<p>Choose SMS, check the recipient and press Send in Messages. Delivery is unconfirmed. You can also select and copy the text above.</p>
+<div id="people"></div>
+<details id="add"><summary>+ Add a trusted person</summary><form><label>Name<input id="person" required maxlength="35" pattern=".*\S.*"></label><label>Mobile number<input id="phone" type="tel" required pattern="[+]?[0-9]{7,15}" placeholder="+91 followed by number"></label><p>Save only people you trust. Contacts stay in this browser, visible to anyone using this profile.</p><button class="dark">Save contact</button></form></details>
+<p id="storage" role="status"></p></section>
+<details><summary>Install SAATHI on this phone</summary>
+<p>Android Chrome · Open the browser menu, then Add to Home screen → Install.</p>
+<p>iPhone Safari · Tap Share → Add to Home Screen → Add.</p>
+<p id="offline">Connect to the internet for first setup. Keep emergency numbers handy separately.</p>
+<button id="install" style="display:none">Install app</button></details>
+<footer>Prototype · No automatic alerts or dispatch. Calls and texts require compatible phone service. Messages may remain on your phone. GPS may require HTTPS and permission. Only show the card to someone you feel safe approaching.</footer>
+<script>
+const el=id=>document.getElementById(id),key='saathi.contacts.v2',valid=n=>/^\+?[0-9]{7,15}$/.test(n);
+let contacts=[],fix='',requestId=0,expires=0;
+try{contacts=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x.name==='string'&&typeof x.phone==='string'&&valid(x.phone))}catch{el('storage').textContent='Contacts unavailable. Check your browser settings.'}
+function save(){try{localStorage.setItem(key,JSON.stringify(contacts))}catch{el('storage').textContent='Browser storage unavailable. Changes only apply to this page.'}draw()}
+function draw(){
+const message=[el('reason').value,el('place').value.trim(),fix].filter(Boolean).join('\n');
+el('draft').value=message;el('people').replaceChildren();
+contacts.forEach(({name,phone},i)=>{
+const row=document.createElement('div');row.className='row';
+const who=document.createElement('strong');who.textContent=name+" • "+phone;row.append(who);
+for(const [label,href] of [['SMS','sms:'+phone+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(message)],['Call','tel:'+phone]]){
+const a=document.createElement('a');a.textContent=label;a.href=href;a.setAttribute('aria-label',label+' '+name+' '+phone);row.append(a)}
+const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Remove '+name);del.onclick=()=>{if(confirm('Remove '+name+' '+phone+'?')){contacts.splice(i,1);save()}};row.append(del);el('people').append(row)
+});el('add').open=!contacts.length}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const phone=el('phone').value;if(contacts.some(c=>c.phone===phone))return alert('Number already saved');contacts.push({name:el('person').value.trim(),phone});e.target.reset();save()};
+el('reason').onchange=el('place').oninput=draw;
+function reset(note){requestId++;fix='';expires=0;el('status').textContent=note;el('clear').style.display='none';draw()}
+el('clear').onclick=()=>reset('Location removed.');
+el('loc').onclick=()=>{
+reset('Finding location… You can still text without it.');const id=requestId;
+el('clear').hidden=false;el('clear').style.display='block';
+const fail=()=>{if(id===requestId)reset('Location unavailable. Type a landmark or send without it.')};
+if(!navigator.geolocation)return fail();
+navigator.geolocation.getCurrentPosition(({coords:c,timestamp})=>{
+if(id!==requestId)return;expires=Date.now()+300000;fix='Location at '+new Date(timestamp).toLocaleString()+' (±'+Math.ceil(c.accuracy)+' m) https://maps.google.com/?q='+c.latitude+','+c.longitude;el('status').textContent='Snapshot added. Check it before sending.';draw();setTimeout(()=>{if(id===requestId)reset('Snapshot expired. Update if needed.')},300000)},fail,{timeout:8000,enableHighAccuracy:true,maximumAge:0})};
+draw()
+</script>
+<script>
+function expire(){if(expires && Date.now()>=expires)reset('Snapshot expired. Update if needed.')}
+document.addEventListener('visibilitychange',expire);
+window.addEventListener('pageshow',expire);
+document.addEventListener('click',e=>{
+ if(expires && Date.now()>=expires && e.target.closest('a[href^="sms:"]')){e.preventDefault();expire();alert('Location expired. Please review the draft and tap SMS again.')}
+},true);
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();const b=el('install');b.style.display='block';
+ b.onclick=async()=>{b.style.display='none';await e.prompt()};
+});
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+ el('offline').textContent='Offline page saved. Calls and SMS still require phone service. Check your contacts after installation.'
+ }).catch(()=>{el('offline').textContent='Offline setup unavailable. Keep emergency numbers handy.'})
+}
+</script></html>

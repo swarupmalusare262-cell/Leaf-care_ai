@@ -30,18 +30,44 @@ blockquote{margin:5px 0 0;font:italic 24px/1.28 Georgia,serif}
 <section id="account">
 <div id="signin">
 <h2 id="heading">Sign in to SAATHI</h2>
-<p>Access your private contacts on this browser. Emergency tools are always available.</p>
+<p>On another device, use Cloud sign-in or open a profile file below. Emergency tools are always available.</p>
+<p id="fileNote"></p><button id="cancelImport" hidden>Cancel import</button>
 <form id="auth" method="post">
 <label>Username<input id="username" autocomplete="username" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false"></label>
-<label>Password<input id="password" autocomplete="current-password" type="password" required minlength="10" maxlength="128"></label>
+<label id="recoveryLabel" hidden>Recovery code<input id="recovery" type="password" autocomplete="off" maxlength="64"></label>
+<p hidden id="resetNote">Use the code saved when you created or upgraded your profile. Reset applies only to this copy. Other devices and older files keep their old credentials.</p>
+<label><span id="passLabel">Password</span><input id="password" autocomplete="current-password" type="password" required minlength="10" maxlength="128"></label>
 <label hidden id="repeat">Confirm password<input id="confirmation" autocomplete="new-password" type="password" maxlength="128"></label>
-<p hidden id="warning">Use at least 10 characters and a unique password. Contacts are encrypted on this browser only. Your username is visible in browser storage. No password recovery or sync. Clearing site data deletes profiles.</p>
+<p hidden id="warning">Use at least 10 characters and a unique password. Contacts are encrypted on this browser only. Your username is visible in browser storage. Save the recovery code separately. No automatic sync. Clearing site data deletes profiles.</p>
 <button class="dark" id="enter">Sign in</button>
 </form>
+<button id="forgot" style="width:100%;margin-top:8px">Forgot password?</button>
+<details id="cloudLogin"><summary>Cloud sign-in · 30-day trial</summary>
+<p>Available through 11 January 2027. Use the private ID you saved on your other device, then enter your password or recovery code. Keep a file backup.</p>
+<label>Cloud ID<input id="cloudKey" autocomplete="off" type="password" maxlength="64"></label>
+<div class="row"><button id="cloudOpen" class="dark">Open cloud profile</button><button id="cloudDelete">Delete copy</button></div></details>
+<details id="transfer"><summary>Open a profile from another device</summary>
+<p>On the original device, sign in and download your profile file. Transfer it privately. Select it here and sign in or use your recovery code. Only open your own file.</p>
+<label>Encrypted profile file<input type="file" accept=".json,application/json" id="upload"></label></details>
 <p id="authStatus" role="alert"></p>
 <div class="row"><button id="switchMode">Create profile</button><button id="guest">Continue as guest</button></div>
 </div>
 <div hidden id="signed" class="row"><strong id="identity"></strong><button id="logout">Sign out</button></div>
+<div id="privateTools" hidden>
+<aside id="newCode" hidden style="background:#fff3cf;border-radius:14px;padding:14px;margin:12px 0">
+<strong>Save your recovery code now</strong>
+<p>Anyone with this code and the profile can reset its password. Keep the code separate from the profile file. It is shown only once.</p>
+<code id="code" style="display:block;overflow-wrap:anywhere;font-size:18px;margin-bottom:12px"></code>
+<button id="hideCode">I saved it · Hide code</button></aside>
+<p>Use your profile on another device. This file contains your visible username and encrypted contacts. Download again after edits or a reset. Each copy is independent.</p>
+<button class="dark" id="export">Download profile file</button>
+<details id="cloudPanel"><summary>Save a cloud copy · 30-day trial</summary>
+<p>Available through 11 January 2027. Download a backup first. Only an encrypted copy of your username and private contacts goes to Render. No location or recordings. Each upload creates a separate cloud ID. No automatic sync.</p>
+<button id="cloudSave" class="dark">Upload encrypted copy</button>
+<p role="status" id="cloudStatus"></p>
+<div id="cloudResult" hidden><code id="cloudID" style="overflow-wrap:anywhere;font-size:18px"></code>
+<p>On the other device choose Cloud sign-in. Use this ID and your password. To remove a cloud copy, sign out and choose Delete copy with its ID.</p>
+<button id="hideID">Hide ID</button></div></details></div>
 </section>
 <section id="notes">
 <h2>Safety reminders</h2>
@@ -116,34 +142,132 @@ function guestContacts(){
  catch{el('storage').textContent='Cannot load guest contacts.';return []}
 }
 contacts=guestContacts();
-async function derive(password,salt){
- const base=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+let resetting=false,imported=null;
+const prefix='saathi.private.v1.';
+async function passwordKey(password,salt){
+ const base=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+ return bytes(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,256));
 }
+const aes=material=>crypto.subtle.importKey('raw',material,'AES-GCM',false,['encrypt','decrypt']);
 function params(profile,iv){return {name:'AES-GCM',iv,additionalData:encoder.encode(profile.id)}}
+async function seal(profile,password,list){
+ profile.salt=random(16);
+ const material=await passwordKey(password,profile.salt);
+ const recovery=random(16),iv=random(12);
+ const wrapped=await crypto.subtle.encrypt(params(profile,iv),await aes(recovery),material);
+ profile.box={iv:[...iv],wrapped:[...bytes(wrapped)]};
+ profile.secret=await aes(material);
+ await persist(profile,list);
+ return [...recovery].map(n=>n.toString(16).padStart(2,'0')).join('').match(/.{4}/g).join('-');
+}
 async function persist(profile,list){
  const iv=random(12);
  const cipher=await crypto.subtle.encrypt(params(profile,iv),profile.secret,encoder.encode(JSON.stringify(list)));
- const data=JSON.stringify({salt:[...profile.salt],iv:[...iv],cipher:[...bytes(cipher)]});
+ const data=JSON.stringify({salt:[...profile.salt],iv:[...iv],cipher:[...bytes(cipher)],box:profile.box});
  if(localStorage.getItem(profile.id)!==profile.raw)throw Error('Changed in another tab');
  localStorage.setItem(profile.id,data);profile.raw=data;
 }
+function clearImport(){
+ imported=null;el('upload').value='';el('username').readOnly=false;el('fileNote').textContent='';
+ el('cancelImport').hidden=true;
+}
+el('cancelImport').onclick=()=>{clearImport();el('username').value='';modeUI()};
+el('upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f||busy)return;
+ clearImport();lockInputs(true);
+ try{
+  if(f.size>5000000)throw Error();
+  const obj=JSON.parse(await f.text());
+  loadCopy(obj);
+ }catch(e){el('authStatus').textContent=e.message==='duplicate'?'This profile already exists here. Use another browser.':'Choose an encrypted SAATHI profile file.';
+}
+ finally{lockInputs(false)}
+};
+el('export').onclick=()=>{
+ if(!active||busy)return;
+ const blob=new Blob([profileFile()],{type:'application/json'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='SAATHI-'+Date.now()+'.json';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+el('hideCode').onclick=()=>{el('code').textContent='';el('newCode').hidden=true};
+el('forgot').onclick=()=>{creating=false;resetting=!resetting;modeUI()};
+const apiURL='https://saathi-trial-api-hedb.onrender.com/vault';
+function hex(arr){return [...arr].map(n=>n.toString(16).padStart(2,'0')).join('')}
+async function hashText(s){return hex(bytes(await crypto.subtle.digest('SHA-256',encoder.encode(s))))}
+function profileFile(){return JSON.stringify({format:'saathi-1',name:active.name,data:active.raw})}
+function loadCopy(obj){
+ if(obj.format!=='saathi-1'||typeof obj.name!=='string'||obj.name.length<3||obj.name.length>40||typeof obj.data!=='string'||!JSON.parse(obj.data).box)throw Error();
+ if(localStorage.getItem(prefix+obj.name.toLowerCase())!==null)throw Error('duplicate');
+ imported=obj;creating=false;resetting=false;modeUI();el('username').value=obj.name;el('username').readOnly=true;
+ el('fileNote').textContent='Enter the password used when this copy was saved. Signing in stores a separate profile here.';
+ el('cancelImport').hidden=false;el('cloudLogin').open=false;el('account').scrollIntoView();
+}
+async function cloud(op){
+ if(busy)return;
+ const saveCloud=op==='save';
+ const status=el(saveCloud?'cloudStatus':'authStatus');
+ const token=saveCloud?hex(random(16)):el('cloudKey').value.toLowerCase().replace(/[\s-]/g,'');
+ if(!/^[0-9a-f]{32}$/.test(token)){status.textContent='Enter your complete cloud ID.';return}
+ if(op==='remove'&&!confirm('Delete this cloud copy? Downloaded and local copies will remain.'))return;
+ lockInputs(true);
+ status.textContent='Contacting Render… The free service can take a minute to wake up.';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+ try{
+  const key=await aes(bytes(token.match(/../g).map(x=>parseInt(x,16))));
+  const body={lookup:await hashText('find-'+token),op};
+  const proof=await hashText('remove-'+token);
+  if(saveCloud){
+   body.proof=await hashText(proof);
+   const iv=random(12);
+   const encrypted=bytes(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(profileFile())));
+   const all=new Uint8Array(12+encrypted.length);all.set(iv);all.set(encrypted,12);
+   body.payload=btoa(Array.from(all,b=>String.fromCharCode(b)).join(''));
+   if(body.payload.length>480000)throw Error('large');
+  }else if(op==='remove')body.proof=proof;
+  const response=await fetch(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!response.ok)throw Error(String(response.status));
+  const result=await response.json();
+  if(saveCloud&&result.saved){
+   el('cloudID').textContent=token.match(/.{4}/g).join('-');el('cloudResult').hidden=false;
+   el('cloudSave').hidden=true;status.textContent='Saved. Keep this private ID for sign-in or deletion. Anyone with it can delete this copy.';
+  }else if(op==='load'){
+   const payload=Uint8Array.from(atob(result.payload),c=>c.charCodeAt(0));
+   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12));
+   loadCopy(JSON.parse(decoder.decode(clear)));el('cloudKey').value='';
+  }else if(result.removed){status.textContent='Cloud copy deleted.';el('cloudKey').value='';clearImport()}
+  else throw Error();
+ }catch(e){
+  status.textContent=({'404':'No copy found. Check the ID.','429':'Please wait a minute before retrying.','410':'Trial ended. Use a downloaded file.',duplicate:'That profile name already exists here. Use another browser to avoid overwriting it.',large:'Too large for the trial. Use a file instead.'})[e.message]||'Cloud request failed. Retry or use the encrypted file.';
+ }finally{clearTimeout(timeout);lockInputs(false)}
+}
+el('cloudSave').onclick=()=>cloud('save');
+el('cloudOpen').onclick=()=>cloud('load');
+el('cloudDelete').onclick=()=>cloud('remove');
+el('hideID').onclick=()=>{el('cloudResult').hidden=true;el('cloudSave').hidden=false;el('cloudID').textContent=el('cloudStatus').textContent=''};
+
 function lockInputs(value){
  busy=value;
- for(const id of ['enter','switchMode','guest','logout','savePerson'])el(id).disabled=value;
+ for(const id of ['enter','switchMode','guest','logout','savePerson','forgot','cancelImport','upload','cloudSave','cloudOpen','cloudDelete'])el(id).disabled=value;
 }
 function modeUI(){
- el('repeat').hidden=el('warning').hidden=!creating;
- el('confirmation').required=creating;
- el('password').autocomplete=creating?'new-password':'current-password';
+ el('warning').hidden=!creating;el('repeat').hidden=!(creating||resetting);
+ el('recoveryLabel').hidden=el('resetNote').hidden=!resetting;
+ el('recovery').required=resetting;el('recovery').value='';
+ el('forgot').textContent=resetting?'Back to sign in':'Forgot password?';
+ el('forgot').hidden=creating;el('switchMode').hidden=resetting||!!imported;
+ el('cloudLogin').hidden=el('transfer').hidden=creating||!!imported;el('transfer').open=false;
+ el('passLabel').textContent=resetting?'New password':'Password';
+ el('confirmation').required=creating||resetting;
+ el('password').autocomplete=creating||resetting?'new-password':'current-password';
  el('heading').textContent=creating?'Create a private profile':'Sign in to SAATHI';
  el('enter').textContent=creating?'Create profile':'Sign in';
  el('switchMode').textContent=creating?'Back to sign in':'Create profile';
- el('authStatus').textContent='';
+ if(resetting)el('heading').textContent=el('enter').textContent='Reset password';el('authStatus').textContent='';
  el('confirmation').value=el('password').value='';
 }
 function changeView(account,list,guest=false){
- active=account;contacts=list;creating=false;modeUI();
+ active=account;contacts=list;creating=false;resetting=false;clearImport();modeUI();
+ el('hideID').onclick();el('cloudPanel').open=el('cloudLogin').open=false;el('cloudKey').value='';el('privateTools').hidden=!account;el('hideCode').onclick();
  el('auth').reset();el('contactForm').reset();el('storage').textContent='';
  el('signin').hidden=!!account||guest;el('signed').hidden=!el('signin').hidden;
  el('identity').textContent=account?'Signed in · '+account.name:'Guest mode';
@@ -158,24 +282,33 @@ el('logout').onclick=()=>changeView(null,guestContacts());
 el('profileLink').onclick=()=>{if(!active&&!busy&&el('signin').hidden)changeView(null,guestContacts())};
 el('auth').onsubmit=async e=>{
  e.preventDefault();if(busy)return;
- const name=el('username').value.trim().normalize('NFC');
- const password=el('password').value,status=el('authStatus');
+ const name=el('username').value.trim().normalize('NFC'),password=el('password').value,status=el('authStatus');
  if(name.length<3){status.textContent='Enter at least 3 characters for the username.';return}
- if(creating&&password!==el('confirmation').value){status.textContent='Passwords do not match.';return}
+ if((resetting||creating)&&password!==el('confirmation').value){status.textContent='Passwords do not match.';return}
+ const code=el('recovery').value.replace(/[\s-]/g,'');
+ if(resetting&&!/^[a-f0-9]{32}$/i.test(code)){status.textContent='Enter the full recovery code.';return}
  lockInputs(true);status.textContent='Opening profile…';
  try{
-  const id='saathi.private.v1.'+name.toLowerCase(),raw=localStorage.getItem(id);
-  if(creating&&raw!==null){status.textContent='This username already exists here. Choose another or sign in.';return}
-  const data=raw===null?null:JSON.parse(raw),salt=data?bytes(data.salt):random(16);
-  const profile={id,name,salt,raw,secret:await derive(password,salt)};
-  let list=[];
-  if(creating)await persist(profile,list);
-  else{
+  const id=prefix+name.toLowerCase(),raw=localStorage.getItem(id);
+  if((creating||imported)&&raw!==null){status.textContent='This username already exists here. Sign in instead.';return}
+  const profile={id,name,raw};let list=[],fresh='';
+  if(!creating){
+   const data=JSON.parse(imported?imported.data:raw);
    if(!data)throw Error();
+   profile.salt=bytes(data.salt);profile.box=data.box;
+   if(resetting){
+    if(!data.box){status.textContent='This older profile has no recovery code. Sign in with the original password to enable recovery.';return}
+    const recovery=await aes(bytes(code.match(/../g).map(x=>parseInt(x,16))));
+    profile.secret=await aes(await crypto.subtle.decrypt(params(profile,bytes(data.box.iv)),recovery,bytes(data.box.wrapped)));
+   }else profile.secret=await aes(await passwordKey(password,profile.salt));
    list=JSON.parse(decoder.decode(await crypto.subtle.decrypt(params(profile,bytes(data.iv)),profile.secret,bytes(data.cipher))));
+   if(!Array.isArray(list)||!list.every(x=>typeof x.name==='string'&&typeof x.phone==='string'&&valid(x.phone)))throw Error();
   }
+  if(creating||resetting||!profile.box)fresh=await seal(profile,password,list);
+  else if(imported)await persist(profile,list);
   changeView(profile,list);
- }catch{status.textContent=creating?'Could not save. Allow browser storage and try again.':'Could not sign in. Check the username, password and browser used to create this profile.'}
+  if(fresh){el('newCode').hidden=false;el('code').textContent=fresh}
+ }catch{status.textContent=creating?'Cannot save this profile. Check browser storage.':resetting?'Recovery failed. Check the username, code and profile copy.':'Cannot open profile. Check the username, password and browser or select a saved file.'}
  finally{lockInputs(false)}
 };
 async function save(list){

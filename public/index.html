@@ -30,10 +30,10 @@ blockquote{margin:5px 0 0;font:italic 24px/1.28 Georgia,serif}
 <section id="account">
 <div id="signin">
 <h2 id="heading">Sign in to SAATHI</h2>
-<p>On another device, use Cloud sign-in or open a profile file below. Emergency tools are always available.</p>
+<div class="row" style="margin-bottom:12px"><button id="emailTab" class="dark">Email login</button><button id="localTab">Offline profile</button></div><p id="loginInfo">On another device, use Cloud sign-in or open a profile file below. Emergency tools are always available.</p>
 <p id="fileNote"></p><button id="cancelImport" hidden>Cancel import</button>
 <form id="auth" method="post">
-<label>Username<input id="username" autocomplete="username" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false"></label>
+<label><span id="nameLabel">Email address</span><input type="email" id="username" autocomplete="username" required minlength="3" maxlength="254" autocapitalize="none" spellcheck="false"></label>
 <label id="recoveryLabel" hidden>Recovery code<input id="recovery" type="password" autocomplete="off" maxlength="64"></label>
 <p hidden id="resetNote">Use the code saved when you created or upgraded your profile. Reset applies only to this copy. Other devices and older files keep their old credentials.</p>
 <label><span id="passLabel">Password</span><input id="password" autocomplete="current-password" type="password" required minlength="10" maxlength="128"></label>
@@ -59,7 +59,7 @@ blockquote{margin:5px 0 0;font:italic 24px/1.28 Georgia,serif}
 <p>Anyone with this code and the profile can reset its password. Keep the code separate from the profile file. It is shown only once.</p>
 <code id="code" style="display:block;overflow-wrap:anywhere;font-size:18px;margin-bottom:12px"></code>
 <button id="hideCode">I saved it · Hide code</button></aside>
-<p>Use your profile on another device. This file contains your visible username and encrypted contacts. Download again after edits or a reset. Each copy is independent.</p>
+<p id="emailNote" role="status"></p><button id="deleteEmail" hidden>Delete email account</button><p id="fileHelp">Use your profile on another device. This file contains your visible username and encrypted contacts. Download again after edits or a reset. Each copy is independent.</p>
 <button class="dark" id="export">Download profile file</button>
 <details id="cloudPanel"><summary>Save a cloud copy · 30-day trial</summary>
 <p>Available through 11 January 2027. Download a backup first. Only an encrypted copy of your username and private contacts goes to Render. No location or recordings. Each upload creates a separate cloud ID. No automatic sync.</p>
@@ -157,6 +157,7 @@ async function seal(profile,password,list){
  const wrapped=await crypto.subtle.encrypt(params(profile,iv),await aes(recovery),material);
  profile.box={iv:[...iv],wrapped:[...bytes(wrapped)]};
  profile.secret=await aes(material);
+ if(profile.uid)profile.nextRecovery=await hashText('recovery/'+profile.uid+'/'+hex(recovery));
  await persist(profile,list);
  return [...recovery].map(n=>n.toString(16).padStart(2,'0')).join('').match(/.{4}/g).join('-');
 }
@@ -164,6 +165,7 @@ async function persist(profile,list){
  const iv=random(12);
  const cipher=await crypto.subtle.encrypt(params(profile,iv),profile.secret,encoder.encode(JSON.stringify(list)));
  const data=JSON.stringify({salt:[...profile.salt],iv:[...iv],cipher:[...bytes(cipher)],box:profile.box});
+ if(profile.uid)return storeAccount(profile,data);
  if(localStorage.getItem(profile.id)!==profile.raw)throw Error('Changed in another tab');
  localStorage.setItem(profile.id,data);profile.raw=data;
 }
@@ -196,7 +198,7 @@ function hex(arr){return [...arr].map(n=>n.toString(16).padStart(2,'0')).join(''
 async function hashText(s){return hex(bytes(await crypto.subtle.digest('SHA-256',encoder.encode(s))))}
 function profileFile(){return JSON.stringify({format:'saathi-1',name:active.name,data:active.raw})}
 function loadCopy(obj){
- if(obj.format!=='saathi-1'||typeof obj.name!=='string'||obj.name.length<3||obj.name.length>40||typeof obj.data!=='string'||!JSON.parse(obj.data).box)throw Error();
+ if(obj.format!=='saathi-1'||typeof obj.name!=='string'||obj.name.length<3||obj.name.length>254||typeof obj.data!=='string'||!JSON.parse(obj.data).box)throw Error();
  if(localStorage.getItem(prefix+obj.name.toLowerCase())!==null)throw Error('duplicate');
  imported=obj;creating=false;resetting=false;modeUI();el('username').value=obj.name;el('username').readOnly=true;
  el('fileNote').textContent='Enter the password used when this copy was saved. Signing in stores a separate profile here.';
@@ -245,9 +247,52 @@ el('cloudOpen').onclick=()=>cloud('load');
 el('cloudDelete').onclick=()=>cloud('remove');
 el('hideID').onclick=()=>{el('cloudResult').hidden=true;el('cloudSave').hidden=false;el('cloudID').textContent=el('cloudStatus').textContent=''};
 
+let online=true;
+function emailMode(enabled){
+ if(busy)return;
+ online=enabled;creating=resetting=false;clearImport();el('auth').reset();
+ el('username').type=online?'email':'text';
+ el('username').maxLength=254;
+ el('nameLabel').textContent=online?'Email address':'Username';
+ el('username').placeholder=online?'you@example.com':'Your offline username';
+ el('emailTab').classList.toggle('dark',online);
+ el('localTab').classList.toggle('dark',!online);
+ el('loginInfo').textContent=online?'Use a separate SAATHI account on any device. Email is a login ID only. Recovery uses your saved code. Free trial through 11 January 2027.':'Use a saved username, encrypted file or cloud ID. Emergency tools are always available.';
+ el('warning').textContent=online?'Use a unique password of at least 10 characters. Your encrypted contacts and a hash of your email are stored on Render for the trial. Save your recovery code and download a backup.':'Use at least 10 characters. Save your recovery code separately. Clearing site data deletes local profiles.';
+ el('resetNote').textContent=online?'Enter your saved recovery code. This resets the online account. Downloaded files keep the old password.':'Use the saved recovery code. Reset applies only to this copy.';
+ modeUI();
+}
+el('emailTab').onclick=()=>emailMode(true);
+el('localTab').onclick=()=>emailMode(false);
+async function accountCall(profile,op,extra={}){
+ const res=await fetch(apiURL.replace('/vault','/account'),{
+  method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
+  headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(80000),
+  body:JSON.stringify({op,uid:profile.uid,proof:profile.proof,revision:profile.revision,...extra})
+ });
+ if(!res.ok)throw Error(String(res.status));
+ const result=await res.json();profile.revision=result.revision;return result;
+}
+async function storeAccount(profile,data){
+ const extra={payload:data};
+ if(profile.nextRecovery)extra.nextRecovery=profile.nextRecovery;
+ if(profile.nextProof)extra.nextProof=profile.nextProof;
+ await accountCall(profile,profile.action||'save',extra);
+ if(profile.nextProof)profile.proof=profile.nextProof;
+ delete profile.action;delete profile.nextProof;delete profile.nextRecovery;
+ profile.raw=data;
+}
+el('deleteEmail').onclick=async()=>{
+ if(busy||!active?.uid||!confirm('Permanently delete this email account and its online contacts? Backups and offline profiles will remain.'))return;
+ lockInputs(true);
+ try{await accountCall(active,'delete');changeView(null,guestContacts());el('authStatus').textContent='Email account deleted.'}
+ catch{el('emailNote').textContent='Deletion not confirmed. Sign in again and retry.'}
+ finally{lockInputs(false)}
+};
+
 function lockInputs(value){
  busy=value;
- for(const id of ['enter','switchMode','guest','logout','savePerson','forgot','cancelImport','upload','cloudSave','cloudOpen','cloudDelete'])el(id).disabled=value;
+ for(const id of ['emailTab','localTab','deleteEmail','enter','switchMode','guest','logout','savePerson','forgot','cancelImport','upload','cloudSave','cloudOpen','cloudDelete'])el(id).disabled=value;
 }
 function modeUI(){
  el('warning').hidden=!creating;el('repeat').hidden=!(creating||resetting);
@@ -255,25 +300,33 @@ function modeUI(){
  el('recovery').required=resetting;el('recovery').value='';
  el('forgot').textContent=resetting?'Back to sign in':'Forgot password?';
  el('forgot').hidden=creating;el('switchMode').hidden=resetting||!!imported;
- el('cloudLogin').hidden=el('transfer').hidden=creating||!!imported;el('transfer').open=false;
+ el('cloudLogin').hidden=el('transfer').hidden=online||creating||!!imported;el('transfer').open=false;
  el('passLabel').textContent=resetting?'New password':'Password';
  el('confirmation').required=creating||resetting;
  el('password').autocomplete=creating||resetting?'new-password':'current-password';
  el('heading').textContent=creating?'Create a private profile':'Sign in to SAATHI';
  el('enter').textContent=creating?'Create profile':'Sign in';
  el('switchMode').textContent=creating?'Back to sign in':'Create profile';
+ if(online){
+  el('heading').textContent=creating?'Create your SAATHI account':'Sign in to SAATHI';
+  el('enter').textContent=creating?'Create account':'Sign in';
+  el('switchMode').textContent=creating?'Back to sign in':'Create account';
+ }
  if(resetting)el('heading').textContent=el('enter').textContent='Reset password';el('authStatus').textContent='';
  el('confirmation').value=el('password').value='';
 }
 function changeView(account,list,guest=false){
  active=account;contacts=list;creating=false;resetting=false;clearImport();modeUI();
  el('hideID').onclick();el('cloudPanel').open=el('cloudLogin').open=false;el('cloudKey').value='';el('privateTools').hidden=!account;el('hideCode').onclick();
+ el('deleteEmail').hidden=!account?.uid;el('cloudPanel').hidden=!!account?.uid;
+ el('emailNote').textContent=account?.uid?'Online account · Contacts save when edited. Sign in again on other devices to refresh. Download before 12 January 2027.':'';
+ el('fileHelp').textContent=account?.uid?'Backup files include your visible email and encrypted contacts. Restore as an offline profile.':'Files include your visible username and encrypted contacts. Each copy is independent.';
  el('auth').reset();el('contactForm').reset();el('storage').textContent='';
  el('signin').hidden=!!account||guest;el('signed').hidden=!el('signin').hidden;
  el('identity').textContent=account?'Signed in · '+account.name:'Guest mode';
  el('logout').textContent=account?'Sign out':'Sign in';
  el('profileLink').textContent=account?'My profile':'Sign in';
- el('contactNote').textContent=account?'Private contacts · Encrypted in this browser. Sign out when finished.':'Guest contacts · Visible to anyone using this browser. Sign in above for a separate private list.';
+ el('contactNote').textContent=account?.uid?'Private contacts · Saved encrypted to your online account.':account?'Private contacts · Encrypted in this browser. Sign out when finished.':'Guest contacts · Visible to anyone using this browser. Sign in above for a separate private list.';
  draw();
 }
 el('switchMode').onclick=()=>{creating=!creating;modeUI()};
@@ -282,18 +335,30 @@ el('logout').onclick=()=>changeView(null,guestContacts());
 el('profileLink').onclick=()=>{if(!active&&!busy&&el('signin').hidden)changeView(null,guestContacts())};
 el('auth').onsubmit=async e=>{
  e.preventDefault();if(busy)return;
- const name=el('username').value.trim().normalize('NFC'),password=el('password').value,status=el('authStatus');
+ let name=el('username').value.trim().normalize('NFC');if(online)name=name.toLowerCase();const password=el('password').value,status=el('authStatus');
+ if(online&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(name)){status.textContent='Enter a valid email address.';return}
  if(name.length<3){status.textContent='Enter at least 3 characters for the username.';return}
  if((resetting||creating)&&password!==el('confirmation').value){status.textContent='Passwords do not match.';return}
  const code=el('recovery').value.replace(/[\s-]/g,'');
  if(resetting&&!/^[a-f0-9]{32}$/i.test(code)){status.textContent='Enter the full recovery code.';return}
  lockInputs(true);status.textContent='Opening profile…';
  try{
-  const id=prefix+name.toLowerCase(),raw=localStorage.getItem(id);
+  const id=prefix+name.toLowerCase(),raw=online?null:localStorage.getItem(id);
   if((creating||imported)&&raw!==null){status.textContent='This username already exists here. Sign in instead.';return}
   const profile={id,name,raw};let list=[],fresh='';
+  if(online){
+   status.textContent='Connecting to SAATHI… The trial server may take a minute to wake up.';
+   profile.uid=await hashText('email/v1/'+name);
+   const proof=hex(await passwordKey(password,encoder.encode('saathi/login/v1/'+profile.uid)));
+   profile.proof=resetting?await hashText('recovery/'+profile.uid+'/'+code.toLowerCase()):proof;
+   if(creating)profile.action='register';
+   else{
+    profile.raw=(await accountCall(profile,resetting?'recover':'login')).payload;
+    if(resetting){profile.nextProof=proof;profile.action='reset'}
+   }
+  }
   if(!creating){
-   const data=JSON.parse(imported?imported.data:raw);
+   const data=JSON.parse(imported?imported.data:profile.raw);
    if(!data)throw Error();
    profile.salt=bytes(data.salt);profile.box=data.box;
    if(resetting){
@@ -308,7 +373,7 @@ el('auth').onsubmit=async e=>{
   else if(imported)await persist(profile,list);
   changeView(profile,list);
   if(fresh){el('newCode').hidden=false;el('code').textContent=fresh}
- }catch{status.textContent=creating?'Cannot save this profile. Check browser storage.':resetting?'Recovery failed. Check the username, code and profile copy.':'Cannot open profile. Check the username, password and browser or select a saved file.'}
+ }catch(err){status.textContent=online?({'401':resetting?'Email or recovery code is incorrect.':'Email or password is incorrect.','409':'Account already exists or changed. Sign in again.','429':'Too many requests. Wait a minute and retry.','410':'Trial ended. Restore your downloaded file in Offline profile.'})[err.message]||'Could not open this account. Check your connection and retry.':creating?'Cannot save this profile. Check browser storage.':resetting?'Recovery failed. Check the username, code and profile copy.':'Cannot open profile. Check the username, password and browser or select a saved file.'}
  finally{lockInputs(false)}
 };
 async function save(list){
@@ -317,8 +382,8 @@ async function save(list){
  try{
   if(active)await persist(active,list);
   else localStorage.setItem(key,JSON.stringify(list));
-  contacts=list;draw();el('storage').textContent='Contacts updated.';return true;
- }catch{el('storage').textContent='Changes not saved. Check storage or reopen your profile.';return false}
+  contacts=list;draw();el('storage').textContent=active?.uid?'Contacts saved online.':'Contacts updated.';return true;
+ }catch{el('storage').textContent=active?.uid?'Save unconfirmed. Sign in again to check the latest contacts.':'Changes not saved. Check storage or reopen your profile.';return false}
  finally{lockInputs(false)}
 }
 function draw(){
@@ -468,7 +533,7 @@ document.addEventListener('visibilitychange',()=>{
  else{expire();if(auto&&!pending)locate()}
 });
 window.addEventListener('pageshow',e=>{expire();if(e.persisted&&auto&&!pending)locate()});
-mode();draw();if(auto&&!document.hidden)locate();
+emailMode(true);mode();draw();if(auto&&!document.hidden)locate();
 window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault();const b=el('install');b.style.display='block';
  b.onclick=async()=>{b.style.display='none';await e.prompt()};

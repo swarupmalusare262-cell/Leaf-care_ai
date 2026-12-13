@@ -84,3 +84,89 @@ def vault():
         if not db.execute('INSERT INTO snapshots VALUES (%s,%s,%s) ON CONFLICT DO NOTHING',(lookup,proof,payload)).rowcount:
             abort(409)
         return {'saved':True}
+
+# Trial accounts use separate browser-derived login and contact encryption keys.
+from werkzeug.security import generate_password_hash, check_password_hash
+import hmac
+
+with connect() as db:
+    db.execute("""CREATE TABLE IF NOT EXISTS email_accounts (
+        email_id text PRIMARY KEY, verifier text NOT NULL, recovery text NOT NULL,
+        encrypted text NOT NULL, revision integer NOT NULL DEFAULT 1)""")
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+@app.post('/account')
+def account():
+    if request.headers.get('Origin') != origin or not request.is_json:
+        abort(403)
+    if datetime.now(timezone.utc) >= expiry:
+        abort(410)
+    data=request.get_json()
+    if not isinstance(data,dict):
+        abort(400)
+    op=data.get('op')
+    if op not in ('register','login','recover','reset','save','delete'):
+        abort(400)
+    def field(name):
+        value=data.get(name)
+        if not isinstance(value,str) or not re.fullmatch('[0-9a-f]{64}',value):
+            abort(400)
+        return value
+    uid=field('uid')
+    proof=field('proof')
+    now=time.monotonic()
+    with lock:
+        ip=request.headers.get('X-Forwarded-For','').split(',')[-1].strip() or request.remote_addr
+        if len(rates)>4096:
+            for k in list(rates):
+                if not rates[k] or rates[k][-1]<now-60:
+                    del rates[k]
+            if len(rates)>4096:
+                abort(429)
+        for k,limit in [(('account-ip',ip),40),(('account-id',uid),20),(('action',ip,op),6 if op=='register' else 30)]:
+            q=rates[k]
+            while q and q[0]<now-60:
+                q.popleft()
+            if len(q)>=limit:
+                abort(429)
+            q.append(now)
+    if op in ('register','save','reset'):
+        payload=data.get('payload')
+        if not isinstance(payload,str) or not 100<=len(payload)<=450000:
+            abort(400)
+    with connect() as db:
+        if op=='register':
+            if db.execute('SELECT pg_database_size(current_database())').fetchone()[0]>500000000:
+                abort(507)
+            row=db.execute("""INSERT INTO email_accounts(email_id,verifier,recovery,encrypted)
+                VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING revision""",
+                (uid,generate_password_hash(proof),digest(field('nextRecovery')),payload)).fetchone()
+            if not row:
+                abort(409)
+            return {'revision':row[0]}
+        row=db.execute('SELECT verifier,recovery,encrypted,revision FROM email_accounts WHERE email_id=%s',(uid,)).fetchone()
+        if not row:
+            abort(401)
+        verifier,recovery,encrypted,rev=row
+        if op in ('recover','reset'):
+            if not hmac.compare_digest(recovery,digest(proof)):
+                abort(401)
+        elif not check_password_hash(verifier,proof):
+            abort(401)
+        if op in ('login','recover'):
+            return {'revision':rev,'payload':encrypted}
+        if data.get('revision')!=rev:
+            abort(409)
+        if op=='delete':
+            if not db.execute('DELETE FROM email_accounts WHERE email_id=%s AND revision=%s AND verifier=%s',(uid,rev,verifier)).rowcount:
+                abort(409)
+            return {'removed':True}
+        if op=='reset':
+            verifier=generate_password_hash(field('nextProof'))
+            recovery=digest(field('nextRecovery'))
+        if not db.execute("""UPDATE email_accounts SET verifier=%s,recovery=%s,encrypted=%s,revision=revision+1
+            WHERE email_id=%s AND revision=%s AND recovery=%s""",(verifier,recovery,payload,uid,rev,row[1])).rowcount:
+            abort(409)
+        return {'revision':rev+1}

@@ -659,6 +659,23 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(payload["is_sick"], "")
         self.assertEqual(payload["top_predictions"], [])
 
+    def test_busy_scanner_returns_retry_hint_without_saving(self):
+        self.register()
+        image = BytesIO()
+        Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+        with patch("app._prediction_lock") as lock, patch("app.get_model_client") as remote:
+            lock.acquire.return_value = False
+            response = self.client.post("/api/analyze", data={
+                "image": (image, "leaf.png"), "crop": "Tomato",
+            }, content_type="multipart/form-data")
+            lock.acquire.assert_called_once_with(timeout=2)
+            lock.release.assert_not_called()
+            remote.assert_not_called()
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.headers["Retry-After"], "5")
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.count(), 0)
+
     def test_database_persists_between_app_instances(self):
         self.register()
         with self.app.app_context():

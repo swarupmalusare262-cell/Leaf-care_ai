@@ -639,6 +639,26 @@ class LeafCareAppTests(unittest.TestCase):
             self.assertEqual(scan.disease_name, "Tomato___Leaf_Mold")
             self.assertTrue(scan.treatment_advice)
 
+    def test_uncertain_scan_does_not_expose_conflicting_disease(self):
+        self.register()
+        image = BytesIO()
+        Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+        with patch("app.get_model_client") as remote:
+            remote.return_value.predict.return_value = (
+                "Tomato___Leaf_Mold", True, "Leaf mold", 0.2,
+                {"Tomato___Leaf_Mold": 0.2},
+            )
+            response = self.client.post("/api/analyze", data={
+                "image": (image, "leaf.png"), "crop": "Tomato",
+            }, content_type="multipart/form-data")
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertEqual(payload["disease"], "Inconclusive")
+        self.assertEqual(payload["health_status"], "Uncertain")
+        self.assertEqual(payload["sickness"], "")
+        self.assertEqual(payload["is_sick"], "")
+        self.assertEqual(payload["top_predictions"], [])
+
     def test_database_persists_between_app_instances(self):
         self.register()
         with self.app.app_context():

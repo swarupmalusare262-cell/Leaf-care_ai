@@ -779,8 +779,8 @@ def create_app(test_config=None):
             return jsonify(
                 crop=crop,
                 disease=disease,
-                is_sick=str(is_sick or ""),
-                sickness=str(sickness or ""),
+                is_sick="" if health_status == "Uncertain" else str(is_sick if is_sick is not None else ""),
+                sickness="" if health_status == "Uncertain" else str(sickness or ""),
                 health_status=health_status,
                 model_coverage="unverified" if model_unverified else "legacy_limited",
                 top_predictions=[] if health_status == "Uncertain" else format_top_predictions(raw_top_predictions, disease),

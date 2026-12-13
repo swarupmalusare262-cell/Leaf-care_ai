@@ -180,6 +180,23 @@ class LeafCareAppTests(unittest.TestCase):
             {"label": "tomato___early_blight"},
         ], "Tomato___Leaf_Mold"), [{"label": "Tomato___Early_Blight"}])
 
+    def test_animated_image_rejected_before_inference(self):
+        self.register()
+        image = BytesIO()
+        Image.new("RGB", (120, 120), "green").save(
+            image, format="PNG", save_all=True,
+            append_images=[Image.new("RGB", (120, 120), "red")],
+            duration=100, loop=0,
+        )
+        with patch("app.get_model_client") as remote:
+            response = self.client.post("/api/analyze", data={
+                "image": (BytesIO(image.getvalue()), "leaf.png", "image/png"),
+                "crop": "Tomato",
+            }, content_type="multipart/form-data")
+            remote.assert_not_called()
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("still image", response.get_json()["error"])
+
     def test_prediction_reliability_gates(self):
         label = "Tomato___Early_Blight"
         self.assertFalse(prediction_is_uncertain(label, {label: 0.85, "Other": 0.15}, "Needs attention"))

@@ -10,6 +10,7 @@ from PIL import Image
 from sqlalchemy.engine import URL
 
 from app import create_app, database_uri_from_environment, database_engine_options, prediction_crop_mismatch, localized_guidance, prediction_is_uncertain
+from app import get_health_status, format_top_predictions
 from extensions import db
 from models import CropProfile, ScanHistory, User
 from crop_catalog import CROP_CODES, load_indian_crops, indian_field_guidance, legacy_model_label_matches
@@ -158,6 +159,26 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertFalse(prediction_crop_mismatch("Tomato", "Tomato___Leaf_Mold"))
         self.assertFalse(prediction_crop_mismatch("Other", "Aloe - Leaf Spot"))
         self.assertFalse(prediction_crop_mismatch("Tomato", "Leaf Spot"))
+
+    def test_health_status_does_not_match_negative_words_as_healthy(self):
+        self.assertEqual(get_health_status(None, "unhealthy", ""), "Needs attention")
+        self.assertEqual(get_health_status(None, "abnormal", ""), "Needs attention")
+        self.assertEqual(get_health_status(0, "", ""), "Healthy")
+        self.assertEqual(get_health_status(None, "healthy", ""), "Healthy")
+
+    def test_conflicting_duplicate_scores_are_uncertain(self):
+        label = "Tomato___Leaf_Mold"
+        self.assertTrue(prediction_is_uncertain(label, [
+            {"label": label, "confidence": 0.1},
+            {"label": label.upper(), "confidence": 0.95},
+        ], "Needs attention"))
+
+    def test_alternative_predictions_are_unique(self):
+        self.assertEqual(format_top_predictions([
+            {"label": "Tomato___Leaf_Mold"},
+            {"label": "Tomato___Early_Blight"},
+            {"label": "tomato___early_blight"},
+        ], "Tomato___Leaf_Mold"), [{"label": "Tomato___Early_Blight"}])
 
     def test_prediction_reliability_gates(self):
         label = "Tomato___Early_Blight"

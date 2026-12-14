@@ -262,6 +262,9 @@ $('analyzeBtn').onclick = async () => {
         : `The request failed (HTTP ${response.status}). Please try again.`);
     }
     if (!response.ok) {
+      if(data.code==='crop_identification_uncertain') {
+        $('crop').focus();
+      }
       throw new Error(data.error || `Analysis failed (HTTP ${response.status}). Please try again.`);
     }
     if (!data || !data.disease || !data.scan) {
@@ -334,9 +337,22 @@ function renderFertilizerGuide(crop, status) {
   $('fertilizerCaution').textContent=t.caution;
 }
 
+function renderDetectedPlant(data) {
+  const language=window.leafcareLanguage?.()||'en';
+  const labels={
+    en:['Identified plant','AI estimate — verify the plant before treatment.','Manually selected plant','Selected by you.'],
+    hi:['पहचाना गया पौधा','AI का अनुमान — उपचार से पहले पौधे की पुष्टि करें।','स्वयं चुना गया पौधा','आपने चुना है।'],
+    mr:['ओळखलेले पीक','AI चा अंदाज — उपचारापूर्वी पिकाची खात्री करा.','स्वतः निवडलेले पीक','तुम्ही निवडले आहे.']
+  }[language];
+  const automatic=data.crop_identification==='automatic';
+  $('detectedPlantLabel').textContent=labels[automatic?0:2];
+  $('detectedPlantName').textContent=window.leafcareCropName?.(data.crop,language)||data.crop;
+  $('detectedPlantNote').textContent=labels[automatic?1:3];
+}
 function displayResult(data) {
   stopScanReading();
   spokenScan = data;
+  renderDetectedPlant(data);
   $('resultDisease').textContent = window.leafcareDiseaseName?.(data.disease) || data.disease;
   const status = data.health_status || 'Uncertain';
   const statusBadge = $('healthStatus');
@@ -816,6 +832,7 @@ document.addEventListener('click',event=>{
 document.addEventListener('leafcare:languagechange', () => {
   if (typeof spokenScan !== 'undefined' && spokenScan && !$('resultContent').hidden) {
     const language = window.leafcareLanguage?.() || 'en';
+    renderDetectedPlant(spokenScan);
     $('resultDisease').textContent = window.leafcareDiseaseName?.(spokenScan.disease,language) || spokenScan.disease;
     document.querySelectorAll('#topPredictions .top-prediction-row span').forEach((node,i)=>{
       const prediction=spokenScan.top_predictions?.[i];

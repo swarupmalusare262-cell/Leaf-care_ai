@@ -6,7 +6,7 @@
   const query=document.getElementById('cropSearch');
   const matches=document.getElementById('cropMatches');
   const byId=id=>document.getElementById(id);
-  const options=Array.from(select.options);
+  const options=Array.from(select.options).filter(option=>option.value!=='Auto');
   const profiles=new Map(options.map(option=>[option.value,{
     code:option.value,
     en:option.dataset.en||option.value,
@@ -27,8 +27,19 @@
   const name=p=>p[lang()]||p.en;
   function updateSelected(){
     const p=profiles.get(select.value);
-    if(!p)return;
     const copy=t();
+    if(!p){
+      const autoText={
+        en:['Automatic plant identification','Upload a clear leaf photo. The model will try to identify a supported crop; select a crop manually if it cannot.','Identification is limited to matching model classes, not every crop in the library.'],
+        hi:['पौधे की स्वतः पहचान','पत्ती की साफ़ फोटो अपलोड करें। मॉडल समर्थित फसल पहचानने की कोशिश करेगा। पहचान न होने पर फसल स्वयं चुनें।','पहचान मॉडल की सीमित श्रेणियों तक है, पूरी फसल सूची तक नहीं।'],
+        mr:['पिकाची आपोआप ओळख','पानाचा स्पष्ट फोटो अपलोड करा. मॉडेल समर्थित पीक ओळखण्याचा प्रयत्न करेल. ओळख न पटल्यास पीक स्वतः निवडा.','ओळख मॉडेलच्या मर्यादित वर्गांपुरती आहे, संपूर्ण पीक सूचीसाठी नाही.']
+      }[lang()];
+      byId('cropReferenceHeading').textContent=autoText[0];
+      byId('cropReferenceInfo').textContent=autoText[1];
+      byId('cropModelNotice').textContent=autoText[2];
+      byId('cropReference').dataset.coverage='limited';
+      return;
+    }
     byId('cropReferenceHeading').textContent=copy.heading+' · '+name(p);
     byId('cropReferenceInfo').textContent=copy.seasons+': '+p.seasons.join(', ')+'. '+copy.issues+': '+p.issues.join(', ')+'. '+copy.caution+' '+copy.source;
     byId('cropModelNotice').textContent=p.eligible?copy.limited:copy.coverage;
@@ -59,6 +70,8 @@
   }
   function localize(){
     const copy=t();
+    const autoOption=select.querySelector('option[value="Auto"]');
+    if(autoOption)autoOption.textContent=({en:'Auto-detect plant (recommended)',hi:'पौधे की स्वतः पहचान (सुझावित)',mr:'पीक आपोआप ओळखा (शिफारस)'})[lang()];
     for(const opt of options){const p=profiles.get(opt.value);opt.textContent=name(p)+(p.en!==name(p)?' · '+p.en:'');}
     byId('fieldSeasonLabel').textContent=copy.season;
     byId('fieldConditionsLabel').textContent=copy.condition;

@@ -256,6 +256,44 @@ def prediction_crop_mismatch(crop, predicted_class):
     return detected is not None and detected != expected
 
 
+def identify_crop_from_prediction(label, scores):
+    """Infer a supported crop from explicit classifier labels, not catalog entries."""
+    def matching_crop(name):
+        matches = [c for c in LEGACY_MODEL_CROPS if legacy_model_label_matches(c, name)]
+        return matches[0] if len(matches) == 1 else None
+
+    winner = str(label or "").strip().casefold()
+    candidate = matching_crop(winner)
+    if not candidate:
+        return None
+    if isinstance(scores, dict):
+        rows = scores.get("confidences")
+        if rows is None:
+            rows = [{"label": k, "confidence": v} for k, v in scores.items()]
+    else:
+        rows = scores
+    parsed = {}
+    if isinstance(rows, (list, tuple)):
+        for row in rows:
+            if isinstance(row, dict):
+                name, score = row.get("label"), row.get("confidence")
+            elif isinstance(row, (list, tuple)) and len(row) >= 2:
+                name, score = row[:2]
+            else:
+                continue
+            if not isinstance(name, str) or type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 1:
+                continue
+            key = name.strip().casefold()
+            if key in parsed and parsed[key] != score:
+                return None
+            parsed[key] = score
+    score = parsed.get(winner)
+    rival = max((v for k, v in parsed.items() if matching_crop(k) != candidate), default=0)
+    if score is None or score < 0.60 or score < max(parsed.values(), default=0) or score - rival < 0.15:
+        return None
+    return candidate
+
+
 def prediction_is_uncertain(label, scores, status):
     """Conservative screening gates, not calibrated probabilities."""
     if isinstance(scores, dict):
@@ -627,8 +665,9 @@ def create_app(test_config=None):
         if expected_format is None:
             return jsonify(error="Unsupported file type. Please upload a JPG, JPEG, PNG, or WEBP image."), 400
 
-        crop = (request.form.get("crop") or "Other").strip()
-        if crop not in ALLOWED_CROPS:
+        crop = (request.form.get("crop") or "Auto").strip()
+        auto_crop = crop == "Auto"
+        if not auto_crop and crop not in ALLOWED_CROPS:
             return jsonify(error="Choose one of the available Indian crop types."), 400
         season = request.form.get("season", "Unspecified")
         field_conditions = request.form.get("field_conditions", "Unspecified")
@@ -674,7 +713,7 @@ def create_app(test_config=None):
 
             # No class-validated classifier exists for these catalog additions.
             # Avoid wasting remote model inference and fabricating diagnoses.
-            if crop not in LEGACY_MODEL_CROPS:
+            if not auto_crop and crop not in LEGACY_MODEL_CROPS:
                 requested_language = request.form.get("language", "en")
                 advice = (
                     uncertain_guidance(requested_language) + " " +
@@ -703,6 +742,7 @@ def create_app(test_config=None):
                     is_sick="",
                     sickness="",
                     health_status="Uncertain",
+                    crop_identification="manual",
                     model_coverage="unverified",
                     top_predictions=[],
                     advice=advice,
@@ -735,6 +775,17 @@ def create_app(test_config=None):
             if not disease:
                 app.logger.error("Hosted plant model returned an empty predicted_class")
                 return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
+
+            if auto_crop:
+                crop = identify_crop_from_prediction(disease, raw_top_predictions)
+                if not crop:
+                    requested_language = request.form.get("language", "en")
+                    message = {
+                        "en": "I could not identify the plant reliably. Try a clear close-up of an affected leaf, or select the crop manually.",
+                        "hi": "पौधे की भरोसेमंद पहचान नहीं हो पाई। प्रभावित पत्ती की साफ़ नज़दीकी फोटो लें या फसल स्वयं चुनें।",
+                        "mr": "पिकाची विश्वासार्ह ओळख पटली नाही. बाधित पानाचा जवळून स्पष्ट फोटो घ्या किंवा पीक स्वतः निवडा.",
+                    }.get(requested_language, "I could not identify the plant reliably. Try a clear close-up of an affected leaf, or select the crop manually.")
+                    return jsonify(error=message, code="crop_identification_uncertain"), 422
 
             crop_mismatch = prediction_crop_mismatch(crop, disease)
             # The existing hosted model is for indoor plants, not a trained
@@ -799,6 +850,7 @@ def create_app(test_config=None):
                 is_sick="" if health_status == "Uncertain" else str(is_sick if is_sick is not None else ""),
                 sickness="" if health_status == "Uncertain" else str(sickness or ""),
                 health_status=health_status,
+                crop_identification="automatic" if auto_crop else "manual",
                 model_coverage="unverified" if model_unverified else "legacy_limited",
                 top_predictions=[] if health_status == "Uncertain" else [
                     item for item in format_top_predictions(raw_top_predictions, disease)

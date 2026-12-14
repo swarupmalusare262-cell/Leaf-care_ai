@@ -714,13 +714,38 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 0)
 
+    def test_automatic_crop_identification_and_scan(self):
+        self.register()
+        from app import identify_crop_from_prediction
+        self.assertEqual(identify_crop_from_prediction("Tomato___Leaf_Mold", {"Tomato___Leaf_Mold": .85, "Potato___Early_Blight": .10}), "Tomato")
+        self.assertIsNone(identify_crop_from_prediction("Tomato___Leaf_Mold", {"Tomato___Leaf_Mold": .65, "Potato___Early_Blight": .60}))
+        self.assertIsNone(identify_crop_from_prediction("Aloe - Leaf Spot", {"Aloe - Leaf Spot": .95}))
+        self.assertIsNone(identify_crop_from_prediction("Tomato___Leaf_Mold", {}))
+        def image_data():
+            image = BytesIO()
+            Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+            return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"), "crop": "Auto"}
+        with patch("app.get_model_client") as remote:
+            remote.return_value.predict.return_value = ("Tomato___Leaf_Mold", True, "Leaf mold", .85, {"Tomato___Leaf_Mold": .85, "Potato___Early_Blight": .10})
+            response = self.client.post("/api/analyze", data=image_data(), content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 200, response.get_json())
+            self.assertEqual(response.get_json()["crop"], "Tomato")
+            self.assertEqual(response.get_json()["crop_identification"], "automatic")
+            remote.return_value.predict.return_value = ("Aloe - Leaf Spot", True, "Leaf spot", .95, {"Aloe - Leaf Spot": .95})
+            response = self.client.post("/api/analyze", data=image_data(), content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.get_json()["code"], "crop_identification_uncertain")
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.count(), 1)
+            self.assertEqual(ScanHistory.query.one().plant_name, "Tomato")
+
     def test_plant_scan_labels_and_localizations(self):
         self.register()
         page = self.client.get("/dashboard")
         self.assertEqual(page.status_code, 200)
         for text in (b"Plant Scan", b"Upload plant image", b"Analyze plant",
                      b"Waiting for your plant image", b"Analyzing your plant",
-                     b"plant-scan-1", b"affected leaf for the current image model"):
+                     b"plant-scan-1", b"identify the plant automatically"):
             self.assertIn(text, page.data)
         for old in (b"Leaf disease scanner", b"Scan a leaf", b"Analyze leaf", b"Upload leaf image"):
             self.assertNotIn(old, page.data)

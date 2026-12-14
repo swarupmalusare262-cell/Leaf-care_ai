@@ -96,13 +96,14 @@
     <div class="page-heading"><div class="eyebrow">PLANT HEALTH ANALYSIS</div><h1>Plant Scan</h1><p>Upload or capture a clear plant photo for AI disease screening.</p></div>
     <div class="scanner-layout">
       <div class="panel upload-panel">
-        <div class="panel-title"><div><h3>Upload plant image</h3><p>Choose a crop and add a clear close-up of the affected leaf for the current image model.</p></div><span class="step">STEP 01</span></div>
-        <label class="field-label" for="crop">Select crop type</label>
+        <div class="panel-title"><div><h3>Upload plant image</h3><p>Upload a clear close-up of an affected leaf. AI will try to identify the plant automatically.</p></div><span class="step">STEP 01</span></div>
+        <label class="field-label" for="crop">Crop identification (optional manual selection)</label>
         <label class="field-label" for="cropSearch">Search Indian crops · भारतीय पिके</label>
         <input type="search" id="cropSearch" autocomplete="off" placeholder="e.g. Cotton, cotton, कापूस, कपास" aria-describedby="cropSearchHelp">
         <small id="cropSearchHelp" class="crop-help">Select from the database below or search by English, Hindi or Marathi name.</small>
         <div id="cropMatches" class="crop-matches" aria-live="polite"></div>
         <select id="crop">
+          <option value="Auto" selected>Auto-detect plant (recommended)</option>
           {% for plant in crop_profiles %}
           <option value="{{ plant.code }}" data-en="{{ plant.name_en }}" data-hi="{{ plant.name_hi }}" data-mr="{{ plant.name_mr }}" data-category="{{ plant.category }}" data-seasons="{{ plant.seasons|join(', ') }}" data-issues="{{ plant.common_issues|join('; ') }}" data-model-eligible="{{ 'true' if plant.legacy_model_eligible else 'false' }}">{{ plant.name_en }}</option>
           {% endfor %}
@@ -150,6 +151,7 @@
         <div id="analysisError" class="analysis-error" hidden role="alert"></div>
         <div id="resultContent" hidden>
           <div class="result-tag">HOSTED AI SCREENING RESULT</div>
+          <div class="crop-reference" id="detectedPlantCard"><b id="detectedPlantLabel">Identified plant</b><p id="detectedPlantName"></p><small id="detectedPlantNote"></small></div>
           <span id="healthStatus" class="health-status"></span>
           <h2 id="resultDisease">—</h2>
           <div class="advice-box"><b>Suggested next steps</b><p id="adviceText"></p></div>
@@ -386,10 +388,10 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js', v='plant-scan-1') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-1') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
-<script src="{{ url_for('static', filename='crop-library.js', v='india-49') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1') }}"></script>
+<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-1') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-1') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>

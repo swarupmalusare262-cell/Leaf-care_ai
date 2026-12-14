@@ -1336,3 +1336,18 @@ html:not([data-theme="dark"]) .cinematic-auth .owner-privacy-notice{color:#49675
 html:not([data-theme="dark"]) .cinematic-auth .owner-privacy-notice a{color:#08644e!important}
 html .farm-workspace .camera-actions .quiet{background:#173944!important;color:#fff!important}
 html .farm-workspace .hero .farm-welcome-sign{color:#f0ffff!important}
+
+/* Final theme polish for nested controls. */
+html .farm-workspace .soil-sensor-box :is(.soil-sensor-reading strong,.soil-sensor-help summary,.soil-sensor-help a,.soil-sensor-help code){color:var(--lc-accent)!important}
+html .farm-workspace .soil-sensor-box :is(.soil-sensor-heading small,.soil-sensor-reading>span:nth-child(2),.soil-sensor-help){color:var(--lc-muted)!important}
+html .farm-workspace .soil-sensor-box .soil-sensor-live-label{background:var(--lc-active)!important;color:var(--lc-accent)!important;border-color:var(--lc-line)!important}
+html .farm-workspace .soil-sensor-box .soil-sensor-calibration{background:var(--lc-warn-bg)!important;color:var(--lc-warn)!important;border-color:var(--lc-warn)!important}
+html .farm-workspace .main-feedback-form :is(label,legend){color:var(--lc-text)!important}
+html .farm-workspace .main-feedback-form :is(small,p){color:var(--lc-muted)!important}
+html .farm-workspace :is(.history-advice span,.history-label,.recent-scan-row small,.scan-history-head,.fertilizer-heading small,.analysis-loading p,.result-voice-controls p){color:var(--lc-muted)!important}
+html .farm-workspace :is(.analysis-loading b,.account-panel dd,.soil-sensor-heading h4){color:var(--lc-text)!important}
+html .farm-workspace .history-status.healthy{background:var(--lc-active)!important;color:var(--lc-accent)!important}
+html .farm-workspace .history-status.attention{background:var(--lc-warn-bg)!important;color:var(--lc-warn)!important}
+html .farm-workspace :is(.primary,.hero-button,#analyzeBtn,#readScan,#homeMic){color:#fff!important}
+html .farm-workspace :is(button,input,select,textarea):disabled{cursor:not-allowed}
+@media(max-width:760px){html .farm-workspace .topbar{padding:10px!important;flex-wrap:wrap}html .farm-workspace .top-right{max-width:100%;justify-content:flex-start}html .farm-workspace .mobile-app-nav{grid-template-columns:repeat(4,minmax(0,1fr))}html .farm-workspace .mobile-app-nav button{min-height:42px}html .farm-workspace .main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}}

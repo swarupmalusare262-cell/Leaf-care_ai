@@ -108,7 +108,7 @@ function showPage(id) {
     if (current) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
   });
-  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Disease scanner' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : id === 'soil' ? ({en:'Soil pH checker',hi:'मिट्टी pH जाँच',mr:'मातीचा pH तपासक'}[window.leafcareLanguage?.()||'en']) : id === 'robot' ? 'Robot Control Centre' : id === 'feedback' ? ({en:'Feedback',hi:'प्रतिक्रिया',mr:'अभिप्राय'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
+  $('crumbName').textContent = id === 'dashboard' ? 'Overview' : id === 'scanner' ? 'Plant Scan' : id === 'weather' ? ({en:'Farm weather',hi:'खेती का मौसम',mr:'शेतीचे हवामान'}[window.leafcareLanguage?.()||'en']) : id === 'soil' ? ({en:'Soil pH checker',hi:'मिट्टी pH जाँच',mr:'मातीचा pH तपासक'}[window.leafcareLanguage?.()||'en']) : id === 'robot' ? 'Robot Control Centre' : id === 'feedback' ? ({en:'Feedback',hi:'प्रतिक्रिया',mr:'अभिप्राय'}[window.leafcareLanguage?.()||'en']) : 'Scan history';
   window.scrollTo(0, 0);
   if (id === 'history') renderHistory();
 }
@@ -222,7 +222,7 @@ $('captureBtn').onclick = () => {
       toast('Could not capture the photo. Please try again.');
       return;
     }
-    setFile(new File([blob], 'camera-leaf.jpg', { type: 'image/jpeg' }));
+    setFile(new File([blob], 'camera-plant.jpg', { type: 'image/jpeg' }));
     closeCamera();
   }, 'image/jpeg', 0.92);
 };
@@ -234,7 +234,7 @@ $('analyzeBtn').onclick = async () => {
   isAnalyzing = true;
   const button = $('analyzeBtn');
   button.disabled = true;
-  button.innerHTML = '<span class="button-spinner"></span> Analyzing…';
+  button.innerHTML = '<span class="button-spinner"></span> Analyzing plant…';
   $('resultEmpty').hidden = true;
   $('resultContent').hidden = true;
   $('analysisError').hidden = true;
@@ -279,7 +279,7 @@ $('analyzeBtn').onclick = async () => {
     isAnalyzing = false;
     $('analysisLoading').hidden = true;
     button.disabled = !selectedFile;
-    button.innerHTML = 'Analyze leaf <span>→</span>';
+    button.innerHTML = 'Analyze plant <span>→</span>';
   }
 };
 
@@ -475,9 +475,9 @@ $('voiceNav').onclick = () => {
   const lang = window.leafcareLanguage?.() || 'en';
   const locale = {en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[lang] || 'en-IN';
   const t = ({
-    en:['Farm voice assistant','Ask anything about plants, crops, gardening or farming. Microphone audio may be processed by your browser provider. Questions and conversation may be sent to the AI provider. Include your latest scan only if you choose.','Listen','Ask','Stop','Close','Latest scan','Treatment','Fertilizer','No scan yet. Scan a leaf first.','Ask me any plant or farming question by voice or text.','Microphone unavailable. Type your question instead.','Listening…','Type your question','Ready','Saved treatment advice may be in the language used during the scan.'],
-    hi:['कृषि आवाज़ सहायक','पौधों, फसलों, बागवानी या खेती के बारे में कोई भी सवाल पूछें। माइक्रोफोन की आवाज़ ब्राउज़र सेवा द्वारा संसाधित हो सकती है। सवाल और बातचीत AI सेवा को भेजे जा सकते हैं। पिछली जाँच केवल आपकी अनुमति से भेजी जाएगी।','सुनें','पूछें','रोकें','बंद करें','पिछली जाँच','उपचार','खाद','पहले पत्ती की जाँच करें।','पौधों या खेती के बारे में अपना सवाल बोलें या लिखें।','माइक्रोफोन उपलब्ध नहीं है। सवाल लिखें।','सुन रहा हूँ…','सवाल लिखें','तैयार','सहेजी गई उपचार सलाह जाँच के समय की भाषा में हो सकती है।'],
-    mr:['शेती आवाज सहाय्यक','वनस्पती, पिके, बागकाम किंवा शेतीबद्दल कोणताही प्रश्न विचारा. मायक्रोफोनचा आवाज ब्राउझर सेवेद्वारे प्रक्रिया केला जाऊ शकतो. प्रश्न आणि संवाद AI सेवेला पाठवला जाऊ शकतो. तुमच्या परवानगीनेच शेवटची तपासणी पाठवली जाईल.','ऐका','विचारा','थांबवा','बंद करा','शेवटची तपासणी','उपचार','खत','आधी पानाची तपासणी करा.','वनस्पती किंवा शेतीबद्दल तुमचा प्रश्न बोला किंवा लिहा.','मायक्रोफोन उपलब्ध नाही. प्रश्न लिहा.','ऐकत आहे…','प्रश्न लिहा','तयार','जतन केलेला उपचार सल्ला तपासणीच्या वेळच्या भाषेत असू शकतो.']
+    en:['Farm voice assistant','Ask anything about plants, crops, gardening or farming. Microphone audio may be processed by your browser provider. Questions and conversation may be sent to the AI provider. Include your latest scan only if you choose.','Listen','Ask','Stop','Close','Latest scan','Treatment','Fertilizer','No scan yet. Run a plant scan first.','Ask me any plant or farming question by voice or text.','Microphone unavailable. Type your question instead.','Listening…','Type your question','Ready','Saved treatment advice may be in the language used during the scan.'],
+    hi:['कृषि आवाज़ सहायक','पौधों, फसलों, बागवानी या खेती के बारे में कोई भी सवाल पूछें। माइक्रोफोन की आवाज़ ब्राउज़र सेवा द्वारा संसाधित हो सकती है। सवाल और बातचीत AI सेवा को भेजे जा सकते हैं। पिछली जाँच केवल आपकी अनुमति से भेजी जाएगी।','सुनें','पूछें','रोकें','बंद करें','पिछली जाँच','उपचार','खाद','पहले पौधे की जाँच करें।','पौधों या खेती के बारे में अपना सवाल बोलें या लिखें।','माइक्रोफोन उपलब्ध नहीं है। सवाल लिखें।','सुन रहा हूँ…','सवाल लिखें','तैयार','सहेजी गई उपचार सलाह जाँच के समय की भाषा में हो सकती है।'],
+    mr:['शेती आवाज सहाय्यक','वनस्पती, पिके, बागकाम किंवा शेतीबद्दल कोणताही प्रश्न विचारा. मायक्रोफोनचा आवाज ब्राउझर सेवेद्वारे प्रक्रिया केला जाऊ शकतो. प्रश्न आणि संवाद AI सेवेला पाठवला जाऊ शकतो. तुमच्या परवानगीनेच शेवटची तपासणी पाठवली जाईल.','ऐका','विचारा','थांबवा','बंद करा','शेवटची तपासणी','उपचार','खत','आधी पिकाची तपासणी करा.','वनस्पती किंवा शेतीबद्दल तुमचा प्रश्न बोला किंवा लिहा.','मायक्रोफोन उपलब्ध नाही. प्रश्न लिहा.','ऐकत आहे…','प्रश्न लिहा','तयार','जतन केलेला उपचार सल्ला तपासणीच्या वेळच्या भाषेत असू शकतो.']
   })[lang] || [];
   if(document.getElementById('farmVoiceDialog')) return;
   const d=document.createElement('dialog'); d.id='farmVoiceDialog';

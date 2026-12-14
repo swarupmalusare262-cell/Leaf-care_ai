@@ -24,7 +24,7 @@
   <div class="brand"><div class="brand-icon">✿</div><div>LeafCare<span>AI</span><small>SMART FARMING · INDIA</small></div></div>
   <div class="nav-label">YOUR FARM</div>
   <button class="nav active" data-target="dashboard"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11H3zM9 21v-7h6v7"/></svg></span><span class="nav-text">Overview</span></button>
-  <button class="nav" data-target="scanner"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C7 3 3 9 6 17c8 4 15-1 14-13ZM4 21 16 9"/></svg></span><span class="nav-text">Disease scanner</span></button>
+  <button class="nav" data-target="scanner"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C7 3 3 9 6 17c8 4 15-1 14-13ZM4 21 16 9"/></svg></span><span class="nav-text">Plant Scan</span></button>
   <button class="nav" data-target="history"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="nav-text">Scan history</span></button>
   <button class="nav" data-target="weather"><span class="nav-icon" aria-hidden="true">☀</span><span class="nav-text" data-weather-text="title">Farm weather</span></button>
   <button class="nav" data-target="soil"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-text" data-soil-text="title">Soil pH checker</span></button>
@@ -60,10 +60,10 @@
   <section id="dashboard" class="page active-page">
     <div class="welcome">
       <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
-      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('robot')">⚙ Farm robot</button><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-water-shortcut" id="homeWaterShortcut" aria-label="Water pH Monitor"><span aria-hidden="true">💧</span> <span data-water-text="home">Water pH Monitor</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Scan a leaf</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
+      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('robot')">⚙ Farm robot</button><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-water-shortcut" id="homeWaterShortcut" aria-label="Water pH Monitor"><span aria-hidden="true">💧</span> <span data-water-text="home">Water pH Monitor</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Plant Scan</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero">
-      <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Upload a photo of a plant leaf and receive an AI-powered screening result with practical next steps.</p><button class="hero-button" onclick="showPage('scanner')">Start a new scan <span>→</span></button></div>
+      <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Scan your plant for signs of disease and get practical AI-powered care guidance. Use a clear close-up of an affected leaf for best results.</p><button class="hero-button" onclick="showPage('scanner')">Start a plant scan <span>→</span></button></div>
       <div class="hero-art farm-landscape" aria-hidden="true"><div class="farm-hud" aria-hidden="true"><div class="farm-hud-grid"></div><svg class="farm-hud-leaf" viewBox="0 0 180 225" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="farmLeafGradient" x1="32" y1="25" x2="157" y2="201" gradientUnits="userSpaceOnUse"><stop stop-color="#b4ed88"/><stop offset=".44" stop-color="#31ab7b"/><stop offset="1" stop-color="#075b4b"/></linearGradient></defs><path d="M76 191C14 167 5 74 158 17c15 79-22 163-82 174Z" fill="url(#farmLeafGradient)" stroke="#aef8c3" stroke-width="2"/><path d="M54 212C81 145 117 83 153 29M79 158l-40-54m61 16 36-15m-20-21 21-16M62 185l-17-21" stroke="#d3ffd4" stroke-opacity=".73" stroke-width="3" stroke-linecap="round"/></svg><span class="farm-scan-line"></span><div class="farm-hud-label">LEAFCARE // SCANNING</div></div><div class="farm-signal"><span></span><span></span><span></span><span></span><span></span></div></div>
     </div>
     <div class="farmer-quote" aria-label="A fun thought for farmers">
@@ -87,16 +87,16 @@
       <button type="button" class="secondary" id="openCropLibrary">Explore Indian crops →</button>
     </div>
     <div class="bottom-grid">
-      <div class="panel"><div class="panel-title"><div><h3>Recent activity</h3><p>Your latest saved leaf checks.</p></div><button class="text-button" onclick="showPage('history')">View all →</button></div><div id="recentList" class="empty-state"><div class="empty-icon">▧</div><b>No scans yet</b><p>Your recent scan activity will show up here.</p></div></div>
+      <div class="panel"><div class="panel-title"><div><h3>Recent activity</h3><p>Your latest saved plant scans.</p></div><button class="text-button" onclick="showPage('history')">View all →</button></div><div id="recentList" class="empty-state"><div class="empty-icon">▧</div><b>No scans yet</b><p>Your recent scan activity will show up here.</p></div></div>
       <div class="tip-panel"><div class="tip-symbol">✦</div><span class="eyebrow">FIELD TIP</span><h3>A clearer photo,<br>a better result.</h3><p>Photograph one leaf in natural light. Keep the leaf in focus and avoid busy backgrounds.</p><button onclick="showPage('scanner')">Try the scanner →</button></div>
     </div>
   </section>
 
   <section id="scanner" class="page">
-    <div class="page-heading"><div class="eyebrow">PLANT HEALTH ANALYSIS</div><h1>Leaf disease scanner</h1><p>Upload or capture a clear leaf photo for hosted AI screening.</p></div>
+    <div class="page-heading"><div class="eyebrow">PLANT HEALTH ANALYSIS</div><h1>Plant Scan</h1><p>Upload or capture a clear plant photo for AI disease screening.</p></div>
     <div class="scanner-layout">
       <div class="panel upload-panel">
-        <div class="panel-title"><div><h3>Upload leaf image</h3><p>Choose a crop and add a photo of the affected leaf.</p></div><span class="step">STEP 01</span></div>
+        <div class="panel-title"><div><h3>Upload plant image</h3><p>Choose a crop and add a clear close-up of the affected leaf for the current image model.</p></div><span class="step">STEP 01</span></div>
         <label class="field-label" for="crop">Select crop type</label>
         <label class="field-label" for="cropSearch">Search Indian crops · भारतीय पिके</label>
         <input type="search" id="cropSearch" autocomplete="off" placeholder="e.g. Cotton, cotton, कापूस, कपास" aria-describedby="cropSearchHelp">
@@ -135,18 +135,18 @@
         </div>
         <div class="dropzone" id="dropzone">
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
-          <div id="uploadPrompt"><div class="upload-symbol"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="14" r="4"/></svg></div><b>Drop your leaf image here</b><p>or <button class="inline-link" id="browseBtn">browse files</button> from your device</p><small>JPG, PNG or WEBP · Max 8 MB</small></div>
-          <img id="preview" alt="Selected leaf preview" hidden>
+          <div id="uploadPrompt"><div class="upload-symbol"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="14" r="4"/></svg></div><b>Drop your plant image here</b><p>or <button class="inline-link" id="browseBtn">browse files</button> from your device</p><small>JPG, PNG or WEBP · Max 8 MB</small></div>
+          <img id="preview" alt="Selected plant image preview" hidden>
           <div id="fileName" class="file-name"></div>
         </div>
-        <div class="action-row"><button class="secondary" id="cameraBtn">▣ Open camera</button><button class="primary" id="analyzeBtn" disabled>Analyze leaf <span>→</span></button></div>
+        <div class="action-row"><button class="secondary" id="cameraBtn">▣ Open camera</button><button class="primary" id="analyzeBtn" disabled>Analyze plant <span>→</span></button></div>
         <div class="camera-box" id="cameraBox" hidden><video id="video" autoplay playsinline></video><div class="camera-actions"><button class="secondary" id="captureBtn">Capture photo</button><button class="quiet" id="closeCamera">Close</button></div></div>
         <p class="privacy-note">♧ Your image is temporarily processed by the hosted AI service and is not stored with your scan history.</p>
       </div>
       <div class="panel result-panel">
         <div class="panel-title result-title"><h3>Analysis result</h3></div>
-        <div id="resultEmpty" class="result-empty"><div class="scan-illustration"><div class="scan-ring"><svg viewBox="0 0 64 64" width="48" height="48" fill="none" aria-hidden="true"><path d="M53 8C19 7 8 24 19 45 41 55 56 32 53 8Z" fill="#66894d" stroke="#395c35" stroke-width="2"/><path d="M12 56 46 16M25 41 18 27M34 31 47 29" stroke="#dce6c9" stroke-width="2"/></svg></div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><b>Waiting for your leaf</b><p>Upload a photo and select <b>Analyze leaf</b> to see the AI result.</p></div>
-        <div id="analysisLoading" class="analysis-loading" hidden role="status" aria-live="polite"><span class="loading-spinner"></span><b>Analyzing your leaf</b><p>Connecting to the hosted AI model. This may take a little while if it is waking up.</p></div>
+        <div id="resultEmpty" class="result-empty"><div class="scan-illustration"><div class="scan-ring"><svg viewBox="0 0 64 64" width="48" height="48" fill="none" aria-hidden="true"><path d="M53 8C19 7 8 24 19 45 41 55 56 32 53 8Z" fill="#66894d" stroke="#395c35" stroke-width="2"/><path d="M12 56 46 16M25 41 18 27M34 31 47 29" stroke="#dce6c9" stroke-width="2"/></svg></div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><b>Waiting for your plant image</b><p>Upload a plant image and select Analyze plant to see the AI result.</p></div>
+        <div id="analysisLoading" class="analysis-loading" hidden role="status" aria-live="polite"><span class="loading-spinner"></span><b>Analyzing your plant</b><p>Connecting to the hosted AI model. This may take a little while if it is waking up.</p></div>
         <div id="analysisError" class="analysis-error" hidden role="alert"></div>
         <div id="resultContent" hidden>
           <div class="result-tag">HOSTED AI SCREENING RESULT</div>
@@ -376,7 +376,7 @@
 </main>
 <nav class="mobile-app-nav" aria-label="App navigation">
   <button type="button" class="active" data-mobile-target="dashboard" aria-current="page" aria-label="Home"><span aria-hidden="true">⌂</span><small data-app-nav-label="home">Home</small></button>
-  <button type="button" data-mobile-target="scanner" aria-label="Scan"><span aria-hidden="true">◈</span><small data-app-nav-label="scanner">Scan</small></button>
+  <button type="button" data-mobile-target="scanner" aria-label="Plant Scan"><span aria-hidden="true">◈</span><small data-app-nav-label="scanner">Plant Scan</small></button>
   <button type="button" data-mobile-target="weather" aria-label="Weather"><span aria-hidden="true">☀</span><small data-app-nav-label="weather">Weather</small></button>
   <button type="button" data-mobile-target="soil" aria-label="Soil pH"><span aria-hidden="true">◉</span><small data-app-nav-label="soil">Soil pH</small></button>
   <button type="button" data-mobile-target="history" aria-label="History"><span aria-hidden="true">▤</span><small data-app-nav-label="history">History</small></button>
@@ -386,16 +386,16 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='plant-scan-1') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
 <script src="{{ url_for('static', filename='crop-library.js', v='india-49') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='water-ph.js', v='water-56') }}"></script>
 <script src="{{ url_for('static', filename='feedback-main.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='robot.js', v='robot-58') }}"></script>
-<script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54') }}"></script>
+<script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54-plant-scan-1') }}"></script>
 </body>
 </html>

@@ -714,6 +714,24 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 0)
 
+    def test_plant_scan_labels_and_localizations(self):
+        self.register()
+        page = self.client.get("/dashboard")
+        self.assertEqual(page.status_code, 200)
+        for text in (b"Plant Scan", b"Upload plant image", b"Analyze plant",
+                     b"Waiting for your plant image", b"Analyzing your plant",
+                     b"plant-scan-1", b"affected leaf for the current image model"):
+            self.assertIn(text, page.data)
+        for old in (b"Leaf disease scanner", b"Scan a leaf", b"Analyze leaf", b"Upload leaf image"):
+            self.assertNotIn(old, page.data)
+        root = Path(__file__).resolve().parents[1]
+        translations = (root / "static" / "language.js").read_text(encoding="utf-8")
+        self.assertIn('"Plant Scan":"पौधे की जाँच"', translations)
+        self.assertIn('"Plant Scan":"पीक तपासणी"', translations)
+        app_js = (root / "static" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("Analyze plant <span>", app_js)
+        self.assertNotIn("Analyze leaf", app_js)
+
     def test_theme_controls_on_auth_and_dashboard(self):
         login = self.client.get("/login")
         self.assertIn(b'id="authThemeToggle"', login.data)

@@ -676,6 +676,27 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 0)
 
+    def test_theme_controls_on_auth_and_dashboard(self):
+        login = self.client.get("/login")
+        self.assertIn(b'id="authThemeToggle"', login.data)
+        self.assertIn(b'leafcare-theme', login.data)
+        self.assertIn(b'prefers-color-scheme', login.data)
+        self.assertIn(b'theme-20261214', login.data)
+        register = self.client.get("/register")
+        self.assertIn(b'id="authThemeToggle"', register.data)
+        self.register()
+        dashboard = self.client.get("/dashboard")
+        self.assertIn(b'id="themeToggle"', dashboard.data)
+        self.assertIn(b'prefers-color-scheme', dashboard.data)
+        self.assertIn(b'theme-20261214', dashboard.data)
+
+    def test_theme_stylesheet_has_both_palettes(self):
+        css = (Path(__file__).resolve().parents[1] / "static" / "style.css").read_text(encoding="utf-8")
+        self.assertIn('--lc-bg:#f1f7f5', css)
+        self.assertIn('--lc-bg:#071923', css)
+        self.assertIn('color-scheme:light', css)
+        self.assertIn('color-scheme:dark', css)
+
     def test_database_persists_between_app_instances(self):
         self.register()
         with self.app.app_context():

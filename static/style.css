@@ -1236,3 +1236,103 @@ html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(
 
 #farmVoiceDialog .assistant-permission{min-height:40px;font-size:13px;max-width:100%;white-space:normal}
 #farmVoiceDialog .assistant-permission[hidden],#farmVoiceDialog .assistant-voice-note[hidden]{display:none!important}
+
+
+/* Final theme layer: shared semantic colors override legacy cinematic panels.
+   Keep the illustrated hero intentionally dark in both modes. */
+html:not([data-theme="dark"]){color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+html:not([data-theme="dark"]) .farm-workspace{
+ --lc-bg:#f1f7f5;--lc-card:#ffffff;--lc-subtle:#e8f3ef;--lc-input:#f8fbfa;
+ --lc-text:#18392f;--lc-muted:#49675e;--lc-line:#b8d0c7;--lc-accent:#08644e;
+ --lc-active:#d4eee4;--lc-warn:#805013;--lc-warn-bg:#fff2d8;--lc-error:#9a3030;--lc-error-bg:#ffebea;--lc-shadow:#18392f12;
+ --bg:var(--lc-bg);--white:var(--lc-card);--surface:var(--lc-subtle);--card:var(--lc-card);--ink:var(--lc-text);--muted:var(--lc-muted);--line:var(--lc-line);--green:var(--lc-accent);--deep:var(--lc-text);
+}
+html[data-theme="dark"] .farm-workspace{
+ --lc-bg:#071923;--lc-card:#102b36;--lc-subtle:#173944;--lc-input:#0a222d;
+ --lc-text:#edfafa;--lc-muted:#b3d0d2;--lc-line:#42727b;--lc-accent:#8cebd5;
+ --lc-active:#24505a;--lc-warn:#ffdc9b;--lc-warn-bg:#493820;--lc-error:#ffd0cd;--lc-error-bg:#482a30;--lc-shadow:#00000035;
+ --bg:var(--lc-bg);--white:var(--lc-card);--surface:var(--lc-subtle);--card:var(--lc-card);--ink:var(--lc-text);--muted:var(--lc-muted);--line:var(--lc-line);--green:var(--lc-accent);--deep:var(--lc-text);
+}
+html[data-theme] body.farm-workspace,html:not([data-theme]) body.farm-workspace{background:var(--lc-bg)!important;color:var(--lc-text)}
+html:not([data-theme="dark"]) .farm-workspace:before{background:linear-gradient(130deg,#f5faf7,#e6f2ed)!important;opacity:1!important}
+html[data-theme="dark"] .farm-workspace:before{background:linear-gradient(130deg,#071923,#102d36)!important;opacity:1!important}
+html .farm-workspace :is(.sidebar,.topbar,.welcome,.page-heading,.panel,.stat-card,.tip-panel,.farmer-quote,.account-panel,.fertilizer-card,.water-ph-panel,.water-ph-result-panel,.soil-ph-panel,.soil-ph-result-panel,.robot-centre .panel,.pwa-install-dialog){
+ background:var(--lc-card)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important;box-shadow:0 5px 20px var(--lc-shadow)!important;
+}
+html .farm-workspace :is(.dropzone,.result-empty,.scan-illustration,.advice-box,.nutrient-grid>div,.weather-tile,.weather-tip,.help-card,.top-prediction-row,.ph-monitor-tabs,.water-usb-box,.water-ph-reading,.water-ph-stats>div,.water-ph-recent>span,#robotScanResult,.robot-empty,.step,.avatar,.top-avatar,.date-chip,.stat-icon){
+ background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important;
+}
+html .farm-workspace :is(.brand,.welcome h1,.page-heading h1,.section-head h3,.panel h2,.panel h3,.panel h4,.stat-card strong,.farmer-quote strong,.crumb b,.profile,.water-ph-intro h2,.water-live-reading strong,.water-ph-reading strong,.water-ph-reading b,.water-ph-reference b,.water-ph-session-head h4,.water-ph-stats strong,.robot-metrics strong,.robot-history th,.robot-history table,.pwa-install-dialog h2){color:var(--lc-text)!important;text-shadow:none!important}
+html .farm-workspace :is(.brand small,.nav-label,.welcome p,.page-heading p,.panel p,.section-head p,.stat-card small,.stat-label,.crumb,.top-right,.profile small,.help-card p,.tip-panel p,.farmer-quote p,.farmer-quote small,.empty-state,.empty-state b,.dropzone p,.dropzone small,.file-name,.privacy-note,.result-empty p,.water-ph-intro p,.water-ph-form label,.water-usb-title p,.water-live-reading small,.water-ph-reading span,.water-ph-reference span,.water-ph-scale-labels,.soil-ph-scale-labels,.soil-ph-form label,.water-ph-empty,.water-ph-sources,.water-ph-session>p,.water-ph-stats small,.robot-centre p,.robot-centre small,.robot-interlocks dt,.robot-screening label,.pwa-install-dialog p,.account-panel dt){color:var(--lc-muted)!important}
+html .farm-workspace :is(.brand span,.eyebrow,.welcome .eyebrow,.farmer-quote .eyebrow,.text-button,.inline-link,.tip-panel button,.advice-box b,.water-ph-setup summary,.water-ph-setup a,.water-ph-sources a,.robot-docs a,.robot-history-heading a,.water-live-reading>span,.water-usb-title h4,.nutrient-grid b,.nutrient-grid span){color:var(--lc-accent)!important}
+html .farm-workspace .sidebar button.nav,html .farm-workspace button:not(.primary):not(.hero-button):not(.nav):not(#homeMic):not(#analyzeBtn):not(#readScan),html .farm-workspace summary.account-trigger{
+ background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important;box-shadow:none!important;
+}
+html .farm-workspace .sidebar button.nav:is(:hover,.active),html .farm-workspace button.ph-mode-tab.active{background:var(--lc-active)!important;color:var(--lc-accent)!important;border-color:var(--lc-accent)!important;box-shadow:none!important}
+html .farm-workspace button#themeToggle{background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important}
+html .farm-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea),html .farm-workspace select option,html .farm-workspace #farmVoiceDialog form input{
+ background:var(--lc-input)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important;
+}
+html .farm-workspace :is(input,textarea)::placeholder{color:var(--lc-muted)!important;opacity:1}
+html .farm-workspace :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--lc-accent)!important;outline-offset:3px}
+html .farm-workspace #farmVoiceDialog{background:var(--lc-card)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important;box-shadow:0 18px 60px #0005!important}
+html .farm-workspace #farmVoiceDialog :is([aria-live],.assistant-assistant,.assistant-user){background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important}
+html .farm-workspace #farmVoiceDialog :is(.assistant-quick strong,.assistant-source,.assistant-setting,.assistant-transcript p,.assistant-voice-note){color:var(--lc-muted)!important}
+html .farm-workspace :is(.health-status.attention,.result-tag,.fertilizer-caution,.water-ph-caution){background:var(--lc-warn-bg)!important;color:var(--lc-warn)!important;border-color:var(--lc-warn)!important}
+html .farm-workspace :is(.health-status.healthy){background:var(--lc-active)!important;color:var(--lc-accent)!important}
+html .farm-workspace :is(.health-status.uncertain,.history-status){background:var(--lc-subtle)!important;color:var(--lc-text)!important}
+html .farm-workspace :is(.analysis-error,.water-ph-error,.soil-ph-error,button#clearHistory,button.account-logout){background:var(--lc-error-bg)!important;color:var(--lc-error)!important;border-color:var(--lc-error)!important}
+html .farm-workspace #robotStatus{color:var(--lc-warn)!important}
+html .farm-workspace #robotStatus[data-online=true]{color:var(--lc-accent)!important}
+html .farm-workspace #waterUsbStatus{color:var(--lc-muted)!important}
+html .farm-workspace #waterUsbStatus[data-status=reading]{color:var(--lc-accent)!important}
+html .farm-workspace #waterUsbStatus:is([data-status=stale],[data-status=invalid]){color:var(--lc-warn)!important}
+html .farm-workspace #waterUsbStatus[data-status=connectionError]{color:var(--lc-error)!important}
+html .farm-workspace :is(.water-calibration-note,.water-ph-setup,#waterPhAdvice,#waterResultSource){color:var(--lc-muted)!important}
+html .farm-workspace :is(.hero,.hero h2,.hero-copy p,.hero .pill,.farm-welcome-sign){color:#f0ffff!important}
+html .farm-workspace .hero h2 em{color:#ffd58c!important}
+html .farm-workspace .welcome:after{display:none}
+html .farm-workspace .mobile-app-nav{background:var(--lc-card)!important;border-color:var(--lc-line)!important;box-shadow:0 -5px 20px var(--lc-shadow)!important}
+html .farm-workspace .mobile-app-nav button{background:transparent!important;color:var(--lc-muted)!important;border-color:transparent!important;box-shadow:none!important}
+html .farm-workspace .mobile-app-nav button.active{background:var(--lc-active)!important;color:var(--lc-accent)!important;border-color:var(--lc-line)!important}
+html .farm-workspace :is(.primary,.hero-button):disabled{opacity:.5!important;cursor:not-allowed;transform:none!important}
+html .farm-workspace [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){html .farm-workspace :is(.stat-card,.panel,.welcome,.hero,button){animation:none!important;transition:none!important}}
+
+/* Remaining nested tools and login use the same palette. */
+html .farm-workspace :is(.soil-ph-reading,.soil-ph-reference,.soil-ph-caution,.soil-sensor-box,.water-ph-reference,.robot-screening,#robotKeyBox,.language-control){background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important}
+html .farm-workspace :is(.soil-ph-reading strong,.soil-ph-reference b,.soil-ph-sources a,.home-soil-shortcut>span:first-child){color:var(--lc-accent)!important}
+html .farm-workspace :is(.soil-ph-reading span,.soil-ph-reference span,.soil-ph-sources,#soilAdvice,.soil-ph-caution){color:var(--lc-muted)!important}
+html .farm-workspace .soil-ph-result-panel [data-status="low"] .soil-ph-reading strong{color:var(--lc-warn)!important}
+html .farm-workspace .soil-ph-result-panel [data-status="high"] .soil-ph-reading strong{color:var(--lc-accent)!important}
+html .farm-workspace .sidebar button.nav:focus-visible{outline-color:var(--lc-accent)!important}
+html:not([data-theme="dark"]) .cinematic-auth{background:#f1f7f5!important;color:#18392f}
+html:not([data-theme="dark"]) .cinematic-auth:before{background:linear-gradient(135deg,#eff8f3,#deede7)}
+html:not([data-theme="dark"]) .cinematic-auth .auth-form-side{background:#f1f7f5!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-card{background:#fff!important;color:#18392f!important;border-color:#b8d0c7!important;box-shadow:0 12px 40px #18392f18!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-card:before{display:none}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-card-heading h2,.auth-field>label,.remember-row){color:#18392f!important}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-card-heading p,.auth-switch,.auth-back){color:#49675e!important}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-card-heading .eyebrow,.auth-switch a,.auth-mobile-brand){color:#08644e!important}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-input,.auth-language-trigger,.password-toggle,.auth-language-options,.auth-theme-toggle){background:#f8fbfa!important;color:#18392f!important;border-color:#b8d0c7!important;box-shadow:none!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-input::placeholder{color:#49675e!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-language-options button{color:#18392f!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-language-options button:hover{background:#d4eee4!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-alert.error{background:#ffebea!important;color:#9a3030!important}
+html:not([data-theme="dark"]) .cinematic-auth .field-error{color:#9a3030!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-alert.success{background:#d4eee4!important;color:#08644e!important}
+.cinematic-auth .auth-theme-toggle{background:#173944;color:#edfafa;border:1px solid #42727b;padding:8px 12px;margin:0 0 12px auto;display:flex;min-height:40px;align-items:center;gap:8px}
+.cinematic-auth .auth-theme-toggle:focus-visible{outline:2px solid #16806a;outline-offset:3px}
+
+html .farm-workspace :is(.feedback-main-panel,.feedback-main-history){background:var(--lc-card)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important}
+html .farm-workspace :is(.feedback-main-entry,.feedback-main-state){background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important}
+html .farm-workspace :is(.feedback-main-entry-head b,.feedback-main-empty b,.feedback-main-panel h3,.feedback-main-history h3){color:var(--lc-text)!important}
+html .farm-workspace :is(.feedback-main-entry small,.feedback-main-entry p,.feedback-main-empty,.feedback-main-more){color:var(--lc-muted)!important}
+html .farm-workspace .feedback-main-more a{color:var(--lc-accent)!important}
+html .farm-workspace .feedback-main-state.state-new{background:var(--lc-warn-bg)!important;color:var(--lc-warn)!important}
+html .farm-workspace .feedback-main-state.state-resolved{background:var(--lc-active)!important;color:var(--lc-accent)!important}
+html:not([data-theme="dark"]) .cinematic-auth .owner-privacy-notice{color:#49675e!important}
+html:not([data-theme="dark"]) .cinematic-auth .owner-privacy-notice a{color:#08644e!important}
+html .farm-workspace .camera-actions .quiet{background:#173944!important;color:#fff!important}
+html .farm-workspace .hero .farm-welcome-sign{color:#f0ffff!important}

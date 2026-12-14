@@ -520,7 +520,7 @@ class LeafCareAppTests(unittest.TestCase):
             page.data.index(b'auth-owner-login-tab'),
             page.data.index(b'auth-language-menu'),
         )
-        self.assertIn(b'owner-login-tab-55', page.data)
+        self.assertIn(b'/static/style.css?v=', page.data)
         owner_page = self.client.get("/owner/login")
         self.assertIn(owner_page.status_code, (200, 503))
         # Public account registration does not gain an owner role.
@@ -681,14 +681,14 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn(b'id="authThemeToggle"', login.data)
         self.assertIn(b'leafcare-theme', login.data)
         self.assertIn(b'prefers-color-scheme', login.data)
-        self.assertIn(b'theme-20261214', login.data)
+        self.assertIn(b'theme-20261214-r2', login.data)
         register = self.client.get("/register")
         self.assertIn(b'id="authThemeToggle"', register.data)
         self.register()
         dashboard = self.client.get("/dashboard")
         self.assertIn(b'id="themeToggle"', dashboard.data)
         self.assertIn(b'prefers-color-scheme', dashboard.data)
-        self.assertIn(b'theme-20261214', dashboard.data)
+        self.assertIn(b'theme-20261214-r2', dashboard.data)
 
     def test_theme_stylesheet_has_both_palettes(self):
         css = (Path(__file__).resolve().parents[1] / "static" / "style.css").read_text(encoding="utf-8")

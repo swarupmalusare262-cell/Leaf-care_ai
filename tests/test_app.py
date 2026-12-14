@@ -154,7 +154,8 @@ class LeafCareAppTests(unittest.TestCase):
 
     def test_crop_mismatch_is_flagged_but_unknown_labels_are_not_guessed(self):
         self.assertTrue(prediction_crop_mismatch("Tomato", "Potato___Early_Blight"))
-        self.assertFalse(prediction_crop_mismatch("Chilli", "Pepper___Leaf_Spot"))
+        self.assertTrue(prediction_crop_mismatch("Chilli", "Pepper___Leaf_Spot"))
+        self.assertFalse(prediction_crop_mismatch("Bell Pepper", "Pepper___Leaf_Spot"))
         self.assertTrue(prediction_crop_mismatch("Tomato", "Aloe - Leaf Spot"))
         self.assertFalse(prediction_crop_mismatch("Tomato", "Tomato___Leaf_Mold"))
         self.assertFalse(prediction_crop_mismatch("Other", "Aloe - Leaf Spot"))
@@ -719,7 +720,7 @@ class LeafCareAppTests(unittest.TestCase):
         from app import identify_crop_from_prediction
         self.assertEqual(identify_crop_from_prediction("Tomato___Leaf_Mold", {"Tomato___Leaf_Mold": .85, "Potato___Early_Blight": .10}), "Tomato")
         self.assertIsNone(identify_crop_from_prediction("Tomato___Leaf_Mold", {"Tomato___Leaf_Mold": .65, "Potato___Early_Blight": .60}))
-        self.assertIsNone(identify_crop_from_prediction("Aloe - Leaf Spot", {"Aloe - Leaf Spot": .95}))
+        self.assertEqual(identify_crop_from_prediction("Aloe - Leaf Spot", {"Aloe - Leaf Spot": .95}), "Aloe")
         self.assertIsNone(identify_crop_from_prediction("Tomato___Leaf_Mold", {}))
         def image_data():
             image = BytesIO()
@@ -731,7 +732,7 @@ class LeafCareAppTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200, response.get_json())
             self.assertEqual(response.get_json()["crop"], "Tomato")
             self.assertEqual(response.get_json()["crop_identification"], "automatic")
-            remote.return_value.predict.return_value = ("Aloe - Leaf Spot", True, "Leaf spot", .95, {"Aloe - Leaf Spot": .95})
+            remote.return_value.predict.return_value = ("Aloe - Leaf Spot", True, "Leaf spot", .25, {"Aloe - Leaf Spot": .25})
             response = self.client.post("/api/analyze", data=image_data(), content_type="multipart/form-data")
             self.assertEqual(response.status_code, 200)
             self.assertTrue(response.get_json()["identification_pending"])
@@ -795,6 +796,40 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 1)
 
+    def test_published_model_crop_coverage_and_healthy_only_classes(self):
+        from crop_catalog import LEGACY_MODEL_CROPS, model_crop_from_label
+        from app import identify_crop_from_prediction
+        self.assertEqual(len(LEGACY_MODEL_CROPS), 19)
+        self.assertNotIn("Rice", LEGACY_MODEL_CROPS)
+        self.assertNotIn("Chilli", LEGACY_MODEL_CROPS)
+        for crop, label in [("Maize", "Corn (Maize) - Common Rust"),
+                            ("Grapes", "grape_black_rot"),
+                            ("Apple", "Apple - Scab"),
+                            ("Bell Pepper", "pepper_bell_bacterial_spot"),
+                            ("Orange", "Orange - Huanglongbing (Citrus Greening)"),
+                            ("Money Plant", "money_plant_healthy"),
+                            ("Aloe", "Aloe - Leaf Spot")]:
+            self.assertEqual(model_crop_from_label(label), crop)
+            self.assertEqual(identify_crop_from_prediction(label, {label: .9}), crop)
+        self.assertFalse(legacy_model_label_matches("Citrus", "Orange - Healthy"))
+        self.register()
+        def form():
+            image = BytesIO()
+            Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+            return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"), "crop": "Auto"}
+        with patch("app.get_model_client") as remote:
+            label = "Maize - Common Rust"
+            remote.return_value.predict.return_value = (label, True, "Common Rust", .9, {label: .9})
+            result = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.get_json()["crop"], "Maize")
+            self.assertEqual(result.get_json()["health_status"], "Needs attention")
+            label = "Soybean - Healthy"
+            remote.return_value.predict.return_value = (label, False, "", .9, {label: .9})
+            result = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(result.get_json()["crop"], "Soybean")
+            self.assertEqual(result.get_json()["health_status"], "Uncertain")
+
     def test_vision_permission_failure_does_not_silently_save_legacy_diagnosis(self):
         from plant_identification import VisionUnavailable, vision_error_reason
         self.assertEqual(vision_error_reason(403, "model_permission_blocked_org"), "vision_org_blocked")
@@ -832,7 +867,7 @@ class LeafCareAppTests(unittest.TestCase):
         from plant_identification import normalize_candidates, legacy_candidates
         self.assertEqual(normalize_candidates(["Mango", "Mango", "not a crop", "Tomato", "Rice", "Potato"]), ["Mango", "Tomato", "Rice"])
         self.assertEqual(legacy_candidates("Apple___Leaf_Spot", {"Apple___Leaf_Spot": .4, "Tomato___Leaf_Mold": .3}), ["Apple", "Tomato"])
-        self.assertEqual(legacy_candidates("Aloe - Leaf Spot", {}), [])
+        self.assertEqual(legacy_candidates("Aloe - Leaf Spot", {}), ["Aloe"])
 
     def test_plant_scan_labels_and_localizations(self):
         self.register()

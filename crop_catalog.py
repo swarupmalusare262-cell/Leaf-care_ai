@@ -77,17 +77,93 @@ def seed_crop_profiles(session):
         LOGGER.info("Crop catalog seed raced another worker; using existing rows.")
 
 
-def legacy_model_label_matches(crop, predicted_class):
-    """Require an explicit matching crop label from the older indoor model."""
-    synonyms = {
-        "Tomato": ("tomato",),
-        "Potato": ("potato",),
-        "Chilli": ("chilli", "chili", "pepper"),
-        "Rice": ("rice",),
-    }
-    labels = synonyms.get(crop, ())
+# Published Plantulus class prefixes (54 classes across 19 plant types).
+# Bell pepper is not hot chilli; orange is not every citrus species.
+MODEL_CROP_PREFIXES = {
+    "Tomato": [
+        "tomato"
+    ],
+    "Potato": [
+        "potato"
+    ],
+    "Apple": [
+        "apple"
+    ],
+    "Maize": [
+        "corn maize",
+        "corn",
+        "maize"
+    ],
+    "Grapes": [
+        "grape",
+        "grapes"
+    ],
+    "Soybean": [
+        "soybean"
+    ],
+    "Aloe": [
+        "aloe vera",
+        "aloe"
+    ],
+    "Blueberry": [
+        "blueberry"
+    ],
+    "Cactus": [
+        "cactus"
+    ],
+    "Cherry": [
+        "cherry"
+    ],
+    "Money Plant": [
+        "money plant"
+    ],
+    "Orange": [
+        "orange"
+    ],
+    "Peach": [
+        "peach"
+    ],
+    "Bell Pepper": [
+        "bell pepper",
+        "pepper bell",
+        "pepper"
+    ],
+    "Raspberry": [
+        "raspberry"
+    ],
+    "Snake Plant": [
+        "snake plant"
+    ],
+    "Spider Plant": [
+        "spider plant"
+    ],
+    "Squash": [
+        "squash"
+    ],
+    "Strawberry": [
+        "strawberry"
+    ]
+}
+HEALTHY_ONLY_MODEL_CROPS = frozenset({"Blueberry", "Raspberry", "Soybean"})
+
+if frozenset(MODEL_CROP_PREFIXES) != LEGACY_MODEL_CROPS:
+    raise ValueError("Crop catalog model coverage and published label mapping disagree.")
+
+
+def model_crop_from_label(predicted_class):
     normalized = re.sub(r"[^a-z]+", " ", str(predicted_class or "").lower()).strip()
-    return any(normalized == word or normalized.startswith(word + " ") for word in labels)
+    prefixes = sorted(
+        ((prefix, crop) for crop, names in MODEL_CROP_PREFIXES.items() for prefix in names),
+        key=lambda row: len(row[0]), reverse=True,
+    )
+    for prefix, crop in prefixes:
+        if normalized.startswith(prefix + " "):
+            return crop
+    return None
+
+
+def legacy_model_label_matches(crop, predicted_class):
+    return crop in LEGACY_MODEL_CROPS and model_crop_from_label(predicted_class) == crop
 
 
 CONTEXT_TEXT = {

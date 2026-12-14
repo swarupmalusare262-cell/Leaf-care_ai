@@ -30,7 +30,7 @@ from models import CropProfile, Feedback, ScanHistory, User
 from crop_catalog import (
     CROP_CODES, CROP_DEFINITIONS, LEGACY_MODEL_CROPS, SEASONS,
     FIELD_CONDITIONS, seed_crop_profiles, legacy_model_label_matches,
-    indian_field_guidance,
+    indian_field_guidance, model_crop_from_label, HEALTHY_ONLY_MODEL_CROPS,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -227,33 +227,9 @@ def get_health_status(is_sick, sickness, predicted_class):
 
 
 def prediction_crop_mismatch(crop, predicted_class):
-    """Detect an explicit crop-prefix conflict instead of presenting it as a diagnosis."""
-    expected = {
-        "tomato": "tomato",
-        "potato": "potato",
-        "chilli": "chilli",
-        "rice": "rice",
-    }.get(str(crop or "").strip().casefold())
-    if not expected:
-        return False
-
-    label = re.sub(r"[^a-z]+", " ", str(predicted_class or "").casefold()).strip()
-    known_crop_prefixes = {
-        "tomato": ("tomato",),
-        "potato": ("potato",),
-        "chilli": ("chilli", "chili", "pepper"),
-        "rice": ("rice",),
-        "other": ("aloe", "apple", "grape", "maize", "corn", "mango", "banana", "rose", "orange", "cucumber", "soybean", "wheat", "cotton", "strawberry"),
-    }
-    detected = next(
-        (
-            crop_name
-            for crop_name, prefixes in known_crop_prefixes.items()
-            if any(label == prefix or label.startswith(prefix + " ") for prefix in prefixes)
-        ),
-        None,
-    )
-    return detected is not None and detected != expected
+    """Flag a known model label that belongs to a different plant."""
+    detected = model_crop_from_label(predicted_class)
+    return crop != "Other" and detected is not None and detected != crop
 
 
 def identify_crop_from_prediction(label, scores):
@@ -845,7 +821,7 @@ def create_app(test_config=None):
 
             crop_mismatch = prediction_crop_mismatch(crop, disease)
             # The existing hosted model is for indoor plants, not a trained
-            # 47-crop Indian field classifier. Adding database rows cannot
+            # field-validated Indian crop classifier. Adding database rows cannot
             # expand its class coverage. Never label unsupported crops healthy
             # or diseased from a class that is absent or belongs to another crop.
             model_unverified = (
@@ -857,7 +833,7 @@ def create_app(test_config=None):
                 if crop_mismatch or model_unverified
                 else get_health_status(is_sick, sickness, disease)
             )
-            if prediction_is_uncertain(disease, raw_top_predictions, health_status):
+            if prediction_is_uncertain(disease, raw_top_predictions, health_status) or crop in HEALTHY_ONLY_MODEL_CROPS:
                 health_status = "Uncertain"
             if review is not None:
                 signs = review["symptoms"]

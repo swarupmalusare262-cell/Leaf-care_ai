@@ -28,8 +28,8 @@ def normalize_candidates(values):
 
 def legacy_candidates(label, scores):
     """Possible catalog matches only; never confirmed by this function."""
-    aliases = {"pepper": "Chilli", "chili": "Chilli", "corn": "Maize",
-               "grape": "Grapes", "orange": "Citrus", "eggplant": "Brinjal"}
+    aliases = {"pepper": "Bell Pepper", "pepper bell": "Bell Pepper", "chili": "Chilli", "corn": "Maize",
+               "grape": "Grapes", "eggplant": "Brinjal"}
     prefixes = {re.sub(r"[^a-z]+", " ", item["code"].lower()).strip(): item["code"]
                 for item in CROP_DEFINITIONS if item["code"] in CODES}
     prefixes.update(aliases)

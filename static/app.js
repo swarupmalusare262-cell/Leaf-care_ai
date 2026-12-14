@@ -263,6 +263,9 @@ function renderIdentificationReview(data) {
   $('identificationBest').textContent=candidates.length?visual.match+': '+(window.leafcareCropName?.(candidates[0],language)||candidates[0]):'';
   renderVisualSigns(data,'identificationSigns');
   $('identificationManual').textContent=copy.manual;
+  const limited=$('limitedScan');
+  limited.hidden=!serviceIssue;
+  limited.textContent=({en:'Use limited single-model screening',hi:'सीमित एक-मॉडल जाँच करें',mr:'मर्यादित एक-मॉडेल तपासणी करा'})[language];
   const list=$('identificationCandidates');list.replaceChildren();
   for(const code of candidates){
     if(!Array.from($('crop').options).some(o=>o.value===code))continue;
@@ -274,6 +277,11 @@ function renderIdentificationReview(data) {
   $('identificationReview').hidden=false;
 }
 $('identificationManual').onclick=()=>{$('crop').scrollIntoView({block:'center'});$('crop').focus();};
+$('limitedScan').onclick=()=>{
+  if(isAnalyzing||!selectedFile)return;
+  $('visionFallback').checked=false;
+  $('analyzeBtn').click();
+};
 
 $('analyzeBtn').onclick = async () => {
   if (!selectedFile || isAnalyzing) return;
@@ -400,7 +408,7 @@ function renderDetectedPlant(data) {
   $('detectedPlantLabel').textContent=labels[automatic?0:2];
   $('detectedPlantName').textContent=window.leafcareCropName?.(data.crop,language)||data.crop;
   const verification={
-    en:data.cross_checked?'Two models agreed on plant identity; disease remains a screening estimate.':'Independent visual cross-check not completed.',
+    en:data.cross_checked?'Two models agreed on plant identity; disease remains a screening estimate.':'Single-model estimate only. The model can misidentify unrelated plants or photos.',
     hi:data.cross_checked?'दो मॉडल पौधे की पहचान पर सहमत हैं; रोग का परिणाम अभी अनुमान है।':'स्वतंत्र दृश्य जाँच पूरी नहीं हुई।',
     mr:data.cross_checked?'दोन मॉडेल पिकाच्या ओळखीबाबत सहमत आहेत; रोगाचा निकाल अजून अंदाज आहे.':'स्वतंत्र दृश्य पडताळणी पूर्ण झाली नाही.'
   }[language];

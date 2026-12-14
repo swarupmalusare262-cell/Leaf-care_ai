@@ -169,7 +169,7 @@ guidelines](https://www.fao.org/4/T0234e/T0234E01.htm).
 
 ## Indian crop database and Indian field guidance
 
-The application seeds a **47-entry Indian crop reference catalog** into the
+The application seeds a **Indian crop and garden plant reference catalog** into the
 SQL \`crop_profiles\` table on startup. This catalog adds Indian crops to the
 scanner: tomato, potato, chilli, rice, cotton, soybean, sugarcane, onion, garlic,
 brinjal, okra, groundnut, wheat, chickpea (harbhara), pigeon pea (tur),
@@ -191,7 +191,7 @@ do not overwrite farmers' scan history.
   for crops with an existing reference. Other crops display **no verified
   crop-specific pH range** rather than receiving a fabricated range.
 - **Important**: The hosted Hugging Face image model remains an
-  **indoor-plant classifier**. Adding 47 database records does not train its
+  **indoor-plant classifier**. Adding catalog records does not train its
   neural network. Unverified crops produce an **Inconclusive** reference note
   instead of a misleading disease label. Selected legacy crops also have
   conservative reliability checks.
@@ -452,3 +452,7 @@ With the scanner's vision option enabled, Groq Qwen examines photo suitability, 
 ### Vision permission troubleshooting
 
 A live HTTP 403 from Groq is an access failure, not a bad plant photo. In Groq console check organization and project model permissions for `qwen/qwen3.8-27b`, and accept model terms if required. The optional `GROQ_VISION_API_KEY` Render secret can be set to a key for an authorized project without changing the voice assistant's `GROQ_API_KEY`. Never put keys in the repo. If independent review is requested but unavailable, the scanner returns provisional suggestions and the service error category without saving a diagnosis. Farmers can explicitly opt out for limited single-model screening.
+
+### Published model coverage correction
+
+The [Plantulus class metadata](https://huggingface.co/KumarjitC/plantulus-doctor/blob/main/class_info.json) lists 54 classes across 19 plant types. The catalog now distinguishes bell pepper from chilli and orange from generic citrus; rice is reference-only. Soybean, blueberry and raspberry have only healthy classes, so their health remains inconclusive. This corrects routing and does not validate field accuracy or repair Groq permissions. If cross-checking fails, the user may explicitly choose limited single-model screening. The model can force a class on unrelated photos.

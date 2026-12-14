@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-5') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-6') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
 </head>
 <body class="farm-workspace" data-voice-account="{{ current_user.id }}">
@@ -155,6 +155,7 @@
           <p id="identificationBest"></p><div id="identificationSigns" class="advice-box" hidden></div><div id="identificationCandidates" class="crop-matches"></div>
           <p id="identificationAdvice"></p>
           <button type="button" class="secondary" id="identificationManual">Choose crop manually</button>
+          <button type="button" class="secondary" id="limitedScan" hidden>Use limited single-model screening</button>
         </div>
         <div id="resultContent" hidden>
           <div class="result-tag">HOSTED AI SCREENING RESULT</div>
@@ -395,10 +396,10 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-5') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-6') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
-<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-5') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-5') }}"></script>
+<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-6') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-6') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>

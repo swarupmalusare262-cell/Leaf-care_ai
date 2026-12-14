@@ -478,6 +478,19 @@ def create_app(test_config=None):
             return jsonify(error=message), 400
         return render_template("error.html", message=message), 400
 
+    @app.after_request
+    def protect_private_responses(response):
+        # Account pages, scan history, robot controls and API responses
+        # must never be stored by shared browser/proxy caches.
+        if request.path.startswith(("/dashboard", "/api/", "/owner", "/feedback", "/robot", "/login", "/register", "/logout")):
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["Pragma"] = "no-cache"
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(self)")
+        return response
+
     @app.errorhandler(413)
     def too_large(_error):
         return jsonify(error="Image is too large. Please upload an image under 8 MB."), 413
@@ -777,7 +790,7 @@ def create_app(test_config=None):
 
             try:
                 if not _prediction_lock.acquire(timeout=2):
-                    if auto_crop:
+                    if auto_crop or allow_vision:
                         return incomplete_identification(review=review, reason=vision_failure or "classifier_unavailable")
                     return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
                 try:
@@ -792,7 +805,7 @@ def create_app(test_config=None):
                 )
             except Exception:
                 app.logger.exception("Hosted plant model request failed")
-                if auto_crop:
+                if auto_crop or allow_vision:
                     return incomplete_identification(review=review, reason=vision_failure or "classifier_unavailable")
                 return jsonify(
                     error=(
@@ -804,7 +817,7 @@ def create_app(test_config=None):
             disease = str(predicted_class or "").strip()
             if not disease:
                 app.logger.error("Hosted plant model returned an empty predicted_class")
-                if auto_crop:
+                if auto_crop or allow_vision:
                     return incomplete_identification(scores=raw_top_predictions, review=review, reason=vision_failure or "classifier_unavailable")
                 return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
 
@@ -837,7 +850,7 @@ def create_app(test_config=None):
                 health_status = "Uncertain"
             if review is not None:
                 signs = review["symptoms"]
-                if (health_status == "Healthy" and any(s != "no_obvious_symptoms" for s in signs)) or (health_status == "Needs attention" and signs == ["no_obvious_symptoms"]):
+                if (health_status == "Healthy" and signs != ["no_obvious_symptoms"]) or (health_status == "Needs attention" and (not signs or signs == ["no_obvious_symptoms"])):
                     return incomplete_identification(disease, raw_top_predictions, review=review, reason="symptom_disagreement")
                 if health_status == "Uncertain":
                     return incomplete_identification(disease, raw_top_predictions, review=review, reason="disease_uncertain")

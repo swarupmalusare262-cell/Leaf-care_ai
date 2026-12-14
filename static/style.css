@@ -1357,3 +1357,12 @@ html .farm-workspace :is(button,input,select,textarea):disabled{cursor:not-allow
 .identification-review .crop-matches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .identification-review p{margin:10px 0}
 #visionFallback{width:auto;vertical-align:middle;margin-right:6px}
+
+/* Scanner interaction and responsive layout polish. */
+#identificationReview .crop-match,#limitedScan,#identificationManual{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#identificationReview #identificationBest{font-weight:700;color:var(--lc-text)}
+#detectedPlantName{font-size:clamp(1.15rem,3vw,1.65rem);font-weight:700;overflow-wrap:anywhere}
+#detectedPlantNote{display:block;line-height:1.5}
+#analysisProgressNote{max-width:32ch;margin-inline:auto;line-height:1.5}
+#preview{max-width:100%;height:auto;object-fit:contain}
+@media(max-width:480px){#identificationReview{padding:14px}#identificationReview .crop-match,#limitedScan,#identificationManual{width:100%;margin:4px 0}#scanner .action-row{flex-wrap:wrap}#scanner .action-row>button{min-height:46px;flex:1 1 130px}}

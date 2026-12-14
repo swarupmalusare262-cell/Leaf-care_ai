@@ -89,6 +89,9 @@ let selectedFile = null;
 let stream = null;
 let previewUrl = null;
 let isAnalyzing = false;
+let limitedOnce = false;
+let cameraRequest = 0;
+let scanSequence = 0;
 let scans = JSON.parse($('initialScans').textContent || '[]');
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'webp']);
@@ -97,6 +100,7 @@ const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 function showPage(id) {
   const destination = $(id);
   if (!destination || !destination.classList.contains('page')) return;
+  if(id!=='scanner') closeCamera();
   document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
   destination.classList.add('active-page');
   document.querySelectorAll('.nav[data-target]').forEach(nav => {
@@ -120,7 +124,8 @@ document.querySelectorAll('.nav[data-target]').forEach(nav => {
 /* Form submissions return to /dashboard#feedback. Restore the embedded
    feedback tab so the user sees their updated message after a redirect. */
 function restoreDashboardTabFromHash() {
-  const tab = decodeURIComponent(window.location.hash.slice(1));
+  let tab;
+  try{tab=decodeURIComponent(window.location.hash.slice(1));}catch(_error){return;}
   if (tab === 'feedback' && $('feedback')) showPage('feedback');
 }
 window.addEventListener('hashchange', restoreDashboardTabFromHash);
@@ -133,7 +138,32 @@ $('browseBtn').addEventListener('click', event => {
   event.stopPropagation();
   if (!isAnalyzing) $('fileInput').click();
 });
-$('fileInput').addEventListener('change', event => setFile(event.target.files[0]));
+$('fileInput').addEventListener('change', event => {
+  setFile(event.target.files[0]);
+  event.target.value=''; // Allow choosing the same file again.
+});
+
+function resetScanResult(){
+  stopScanReading();
+  spokenScan=null;
+  pendingIdentification=null;
+  $('identificationReview').hidden=true;
+  $('resultContent').hidden=true;
+  $('analysisError').hidden=true;
+  $('resultEmpty').hidden=false;
+  $('analysisLoading').hidden=true;
+  limitedOnce=false;
+}
+function prepareNewScan(){
+  resetScanResult();
+  $('crop').value='Auto';
+  $('crop').dispatchEvent(new Event('change',{bubbles:true}));
+  $('cropSearch').value='';
+  $('cropSearch').dispatchEvent(new Event('input',{bubbles:true}));
+  // An explicit limited scan applies only to one request. A new image
+  // defaults to independent review; a user may opt out for that image.
+  $('visionFallback').checked=true;
+}
 
 function setFile(file) {
   if (!file || isAnalyzing) return;
@@ -154,8 +184,7 @@ function setFile(file) {
     return;
   }
 
-  pendingIdentification=null;
-  $('identificationReview').hidden=true;
+  prepareNewScan();
   selectedFile = file;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
@@ -168,8 +197,7 @@ function setFile(file) {
 }
 
 function clearSelectedFile() {
-  pendingIdentification=null;
-  $('identificationReview').hidden=true;
+  prepareNewScan();
   selectedFile = null;
   $('fileInput').value = '';
   $('preview').hidden = true;
@@ -195,32 +223,51 @@ $('dropzone').addEventListener('drop', event => {
 });
 
 $('cameraBtn').onclick = async () => {
+  if(isAnalyzing||$('cameraBtn').disabled)return;
+  closeCamera();
+  const requestId=++cameraRequest;
+  $('cameraBtn').disabled=true;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    $('video').srcObject = stream;
-    $('cameraBox').hidden = false;
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera unsupported');
+    const incoming=await navigator.mediaDevices.getUserMedia({ video: { facingMode: {ideal:'environment'} },audio:false });
+    if(requestId!==cameraRequest||!$('scanner').classList.contains('active-page')||document.hidden){
+      incoming.getTracks().forEach(track=>track.stop());
+      return;
+    }
+    stream=incoming;
+    $('video').srcObject=stream;
+    $('cameraBox').hidden=false;
   } catch (_error) {
-    toast('Camera unavailable. Allow camera permission or upload a photo.');
+    if(requestId===cameraRequest)toast('Camera unavailable. Allow camera permission or upload a photo.');
+  }finally{
+    if(requestId===cameraRequest)$('cameraBtn').disabled=isAnalyzing;
   }
 };
 $('closeCamera').onclick = closeCamera;
 
 function closeCamera() {
-  if (stream) stream.getTracks().forEach(track => track.stop());
-  stream = null;
-  $('cameraBox').hidden = true;
+  ++cameraRequest;
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+  $('video').srcObject=null;
+  $('cameraBox').hidden=true;
+  $('cameraBtn').disabled=isAnalyzing;
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCamera();});
+window.addEventListener('pagehide',closeCamera);
 
 $('captureBtn').onclick = () => {
+  if(isAnalyzing)return;
   const video = $('video');
   if (!video.videoWidth || !video.videoHeight) {
     toast('The camera is not ready yet. Please wait and try again.');
     return;
   }
   const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0);
+  const ratio=Math.min(1,1600/Math.max(video.videoWidth,video.videoHeight));
+  canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));
+  canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
   canvas.toBlob(blob => {
     if (!blob) {
       toast('Could not capture the photo. Please try again.');
@@ -279,7 +326,7 @@ function renderIdentificationReview(data) {
 $('identificationManual').onclick=()=>{$('crop').scrollIntoView({block:'center'});$('crop').focus();};
 $('limitedScan').onclick=()=>{
   if(isAnalyzing||!selectedFile)return;
-  $('visionFallback').checked=false;
+  limitedOnce=true;
   $('analyzeBtn').click();
 };
 
@@ -290,6 +337,8 @@ $('analyzeBtn').onclick = async () => {
   pendingIdentification=null;
   $('identificationReview').hidden=true;
   isAnalyzing = true;
+  closeCamera();
+  const requestId=++scanSequence;
   const button = $('analyzeBtn');
   button.disabled = true;
   button.innerHTML = '<span class="button-spinner"></span> Analyzing plant…';
@@ -301,17 +350,28 @@ $('analyzeBtn').onclick = async () => {
   const formData = new FormData();
   formData.append('image', selectedFile);
   formData.append('crop', $('crop').value);
-  formData.append('vision_fallback', String($('visionFallback').checked));
+  formData.append('vision_fallback', String($('visionFallback').checked&&!limitedOnce));
+  limitedOnce=false;
   formData.append('season', $('fieldSeason').value);
   formData.append('field_conditions', $('fieldConditions').value);
   formData.append('language', window.leafcareLanguage ? window.leafcareLanguage() : 'en');
 
+  const fields=['crop','cropSearch','fieldSeason','fieldConditions','visionFallback','cameraBtn','browseBtn','fileInput'];
+  fields.forEach(id=>$(id).disabled=true);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),90000);
+  const slowTimer=setTimeout(()=>{
+    $('analysisProgressNote').textContent=({en:'Still analyzing. The specialist model may be starting up.',hi:'जाँच जारी है। विशेषज्ञ मॉडल शुरू हो रहा हो सकता है।',mr:'तपासणी सुरू आहे. तज्ज्ञ मॉडेल सुरू होत असू शकते.'})[window.leafcareLanguage?.()||'en'];
+  },12000);
+  $('analysisProgressNote').textContent=({en:'Checking plant identity and visible symptoms…',hi:'पौधे की पहचान और लक्षणों की जाँच…',mr:'पिकाची ओळख आणि लक्षणे तपासत आहे…'})[window.leafcareLanguage?.()||'en'];
   try {
     const response = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'X-CSRFToken': csrfToken },
-      body: formData
+      body: formData,
+      signal:controller.signal
     });
+    if(requestId!==scanSequence)return;
     let data;
     try {
       data = await response.json();
@@ -335,10 +395,14 @@ $('analyzeBtn').onclick = async () => {
     updateDashboard();
     toast(data.model_coverage === 'unverified' ? 'Crop reference note saved. Photo diagnosis is not verified for this crop.' : 'AI screening complete. Your result has been saved.');
   } catch (error) {
-    $('analysisError').textContent = error.message || 'The hosted AI model could not complete the analysis. Please try again.';
+    $('analysisError').textContent = error.name==='AbortError'
+      ? ({en:'The scan took too long to return. Check scan history before retrying; the server may still finish.',hi:'जाँच में अधिक समय लगा। फिर कोशिश करने से पहले जाँच इतिहास देखें; सर्वर अभी पूरा कर सकता है।',mr:'तपासणीला जास्त वेळ लागला. पुन्हा प्रयत्न करण्यापूर्वी इतिहास तपासा; सर्व्हर अजून निकाल पूर्ण करू शकतो.'})[window.leafcareLanguage?.()||'en']
+      : (error.message || 'The hosted AI model could not complete the analysis. Please try again.');
     $('analysisError').hidden = false;
     toast($('analysisError').textContent);
   } finally {
+    clearTimeout(timeout);clearTimeout(slowTimer);
+    fields.forEach(id=>$(id).disabled=false);
     isAnalyzing = false;
     $('analysisLoading').hidden = true;
     button.disabled = !selectedFile;

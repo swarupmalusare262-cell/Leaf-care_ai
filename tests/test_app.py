@@ -855,6 +855,42 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 1)
 
+    def test_private_responses_are_not_cacheable(self):
+        self.register()
+        for path in ("/dashboard", "/api/crops"):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["Cache-Control"], "private, no-store")
+            self.assertEqual(response.headers["X-Frame-Options"], "DENY")
+            self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        self.assertNotEqual(self.client.get("/static/style.css").headers.get("Cache-Control"), "private, no-store")
+
+    def test_crosschecked_health_requires_visible_evidence_and_preserves_manual_review(self):
+        self.register()
+        def form():
+            image = BytesIO()
+            Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+            return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"),
+                    "crop": "Tomato", "vision_fallback": "true"}
+        with patch("app.get_model_client") as remote, patch("plant_identification.vision_review") as vision:
+            label = "Tomato - Healthy"
+            remote.return_value.predict.return_value = (label, False, "", .95, {label: .95})
+            vision.return_value = {"photo_state":"clear","candidates":["Tomato"],"symptoms":[]}
+            response = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.get_json()["review_reason"], "symptom_disagreement")
+            self.assertIsNone(response.get_json()["scan"])
+            vision.return_value = {"photo_state":"clear","candidates":["Tomato"],"symptoms":["no_obvious_symptoms"]}
+            response = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(response.get_json()["health_status"], "Healthy")
+            remote.side_effect = RuntimeError("offline")
+            response = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.get_json()["review_reason"], "classifier_unavailable")
+            self.assertIsNone(response.get_json()["scan"])
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.count(), 1)
+
     def test_vision_review_schema_rejects_invented_codes_and_bad_photo_guesses(self):
         from plant_identification import normalize_review
         self.assertIsNone(normalize_review({"photo_state":"invalid"}))

@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-6') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-7') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
 </head>
 <body class="farm-workspace" data-voice-account="{{ current_user.id }}">
@@ -148,7 +148,7 @@
       <div class="panel result-panel">
         <div class="panel-title result-title"><h3>Analysis result</h3></div>
         <div id="resultEmpty" class="result-empty"><div class="scan-illustration"><div class="scan-ring"><svg viewBox="0 0 64 64" width="48" height="48" fill="none" aria-hidden="true"><path d="M53 8C19 7 8 24 19 45 41 55 56 32 53 8Z" fill="#66894d" stroke="#395c35" stroke-width="2"/><path d="M12 56 46 16M25 41 18 27M34 31 47 29" stroke="#dce6c9" stroke-width="2"/></svg></div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><b>Waiting for your plant image</b><p>Upload a plant image and select Analyze plant to see the AI result.</p></div>
-        <div id="analysisLoading" class="analysis-loading" hidden role="status" aria-live="polite"><span class="loading-spinner"></span><b>Analyzing your plant</b><p>Connecting to the hosted AI model. This may take a little while if it is waking up.</p></div>
+        <div id="analysisLoading" class="analysis-loading" hidden role="status" aria-live="polite"><span class="loading-spinner"></span><b>Analyzing your plant</b><p id="analysisProgressNote">Checking plant identity and visible symptoms…</p></div>
         <div id="analysisError" class="analysis-error" hidden role="alert"></div>
         <div id="identificationReview" class="crop-reference identification-review" hidden aria-live="polite">
           <b id="identificationTitle"></b><p id="identificationSummary"></p>
@@ -396,10 +396,10 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-6') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-7') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
-<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-6') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-6') }}"></script>
+<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-7') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-7') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>

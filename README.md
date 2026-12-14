@@ -456,3 +456,7 @@ A live HTTP 403 from Groq is an access failure, not a bad plant photo. In Groq c
 ### Published model coverage correction
 
 The [Plantulus class metadata](https://huggingface.co/KumarjitC/plantulus-doctor/blob/main/class_info.json) lists 54 classes across 19 plant types. The catalog now distinguishes bell pepper from chilli and orange from generic citrus; rice is reference-only. Soybean, blueberry and raspberry have only healthy classes, so their health remains inconclusive. This corrects routing and does not validate field accuracy or repair Groq permissions. If cross-checking fails, the user may explicitly choose limited single-model screening. The model can force a class on unrelated photos.
+
+### Scanner interaction and privacy improvements
+
+New photos reset crop selection and stale results. Limited screening applies to a single request, and the camera stops on page changes. The interface reports slow requests and times out its wait after 90 seconds (server-side processing may still finish; check history before retrying). Private responses are marked no-store. An independent healthy screening result requires an explicit visual report of no obvious symptoms; disease screening requires visible signs. This is not clinical or field validation.

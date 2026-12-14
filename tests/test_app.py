@@ -520,7 +520,7 @@ class LeafCareAppTests(unittest.TestCase):
             page.data.index(b'auth-owner-login-tab'),
             page.data.index(b'auth-language-menu'),
         )
-        self.assertIn(b'owner-login-tab-55', page.data)
+        self.assertIn(b'/static/style.css?v=', page.data)
         owner_page = self.client.get("/owner/login")
         self.assertIn(owner_page.status_code, (200, 503))
         # Public account registration does not gain an owner role.

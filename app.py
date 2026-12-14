@@ -734,8 +734,21 @@ def create_app(test_config=None):
 
             # Check the photo independently BEFORE accepting a legacy prediction.
             # The opt-in applies to both automatic and manually selected crops.
-            from plant_identification import vision_review
-            review = vision_review(saved_path) if allow_vision else None
+            from plant_identification import vision_review, VisionUnavailable
+            review = None
+            vision_failure = None
+            if allow_vision:
+                try:
+                    review = vision_review(saved_path)
+                    if review is None:
+                        vision_failure = "vision_unavailable"
+                except VisionUnavailable as exc:
+                    vision_failure = exc.reason
+            # Do not silently downgrade an explicitly requested cross-check to a
+            # single-model diagnosis. Legacy labels can still be offered as
+            # provisional suggestions, but no diagnosis is saved.
+            if vision_failure and not auto_crop and crop not in LEGACY_MODEL_CROPS:
+                return incomplete_identification(reason=vision_failure)
             if review is not None:
                 if review["photo_state"] != "clear":
                     return incomplete_identification(review=review, reason="photo_quality")
@@ -789,7 +802,7 @@ def create_app(test_config=None):
             try:
                 if not _prediction_lock.acquire(timeout=2):
                     if auto_crop:
-                        return incomplete_identification(review=review, reason="classifier_unavailable")
+                        return incomplete_identification(review=review, reason=vision_failure or "classifier_unavailable")
                     return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
                 try:
                     raw_result = get_model_client().predict(
@@ -804,7 +817,7 @@ def create_app(test_config=None):
             except Exception:
                 app.logger.exception("Hosted plant model request failed")
                 if auto_crop:
-                    return incomplete_identification(review=review, reason="classifier_unavailable")
+                    return incomplete_identification(review=review, reason=vision_failure or "classifier_unavailable")
                 return jsonify(
                     error=(
                         "The hosted AI model is unavailable or still starting. "
@@ -816,8 +829,11 @@ def create_app(test_config=None):
             if not disease:
                 app.logger.error("Hosted plant model returned an empty predicted_class")
                 if auto_crop:
-                    return incomplete_identification(scores=raw_top_predictions, review=review, reason="classifier_unavailable")
+                    return incomplete_identification(scores=raw_top_predictions, review=review, reason=vision_failure or "classifier_unavailable")
                 return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
+
+            if vision_failure:
+                return incomplete_identification(disease, raw_top_predictions, reason=vision_failure)
 
             if auto_crop:
                 crop = identify_crop_from_prediction(disease, raw_top_predictions)

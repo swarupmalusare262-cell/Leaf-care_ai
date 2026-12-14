@@ -73,11 +73,33 @@ def normalize_review(value):
     return {"photo_state": state, "candidates": candidates, "symptoms": symptoms[:6]}
 
 
+class VisionUnavailable(Exception):
+    """Safe, bounded reason for an unavailable independent review."""
+
+    def __init__(self, reason):
+        self.reason = reason
+        super().__init__(reason)
+
+
+def vision_error_reason(status, code):
+    if status == 403:
+        return {
+            "model_permission_blocked_org": "vision_org_blocked",
+            "model_permission_blocked_project": "vision_project_blocked",
+            "model_terms_required": "vision_terms_required",
+        }.get(code, "vision_permission_denied")
+    if status == 401:
+        return "vision_auth_failed"
+    if status == 429:
+        return "vision_rate_limited"
+    return "vision_unavailable"
+
+
 def vision_review(image_path):
     """Get an independent, structured visual assessment, never a confirmed diagnosis."""
-    key = os.environ.get("GROQ_API_KEY", "").strip()
+    key = os.environ.get("GROQ_VISION_API_KEY", "").strip() or os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
-        return None
+        raise VisionUnavailable("vision_not_configured")
     try:
         image = Path(image_path).read_bytes()
         if not image or len(image) > 4 * 1024 * 1024:
@@ -117,13 +139,25 @@ def vision_review(image_path):
         decoded = json.loads(message)
         return normalize_review(decoded)
     except urllib.error.HTTPError as exc:
-        LOGGER.warning("Plant vision provider returned HTTP %s", exc.code)
-        return None
+        # Log only a fixed status/category. Never expose raw provider messages,
+        # request payloads, photos or secrets.
+        try:
+            code = json.loads(exc.read(8192)).get("error", {}).get("code")
+            if not isinstance(code, str):
+                code = None
+        except Exception:
+            code = None
+        reason = vision_error_reason(exc.code, code)
+        LOGGER.warning("Plant vision provider HTTP %s (%s)", exc.code, reason)
+        raise VisionUnavailable(reason) from None
     except Exception as exc:
         LOGGER.warning("Plant identification fallback unavailable (%s)", type(exc).__name__)
-        return None
+        raise VisionUnavailable("vision_unavailable") from None
 
 
 def vision_candidates(image_path):
-    review = vision_review(image_path)
+    try:
+        review = vision_review(image_path)
+    except VisionUnavailable:
+        return []
     return review["candidates"] if review else []

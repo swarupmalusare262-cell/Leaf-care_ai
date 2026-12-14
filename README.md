@@ -448,3 +448,7 @@ Connect an ESP32 + Raspberry Pi robot for calibrated pH and relative moisture te
 ### Independent visual cross-check
 
 With the scanner's vision option enabled, Groq Qwen examines photo suitability, crop candidates and visible symptoms before accepting a legacy model result. Conflicts, unclear images and unsupported classes produce an unsaved visual review, not a diagnosis. Scores are not calibrated field accuracy. Live provider access and expert-labeled photo evaluation are required before claiming reliability.
+
+### Vision permission troubleshooting
+
+A live HTTP 403 from Groq is an access failure, not a bad plant photo. In Groq console check organization and project model permissions for `qwen/qwen3.8-27b`, and accept model terms if required. The optional `GROQ_VISION_API_KEY` Render secret can be set to a key for an authorized project without changing the voice assistant's `GROQ_API_KEY`. Never put keys in the repo. If independent review is requested but unavailable, the scanner returns provisional suggestions and the service error category without saving a diagnosis. Farmers can explicitly opt out for limited single-model screening.

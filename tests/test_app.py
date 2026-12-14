@@ -795,6 +795,31 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 1)
 
+    def test_vision_permission_failure_does_not_silently_save_legacy_diagnosis(self):
+        from plant_identification import VisionUnavailable, vision_error_reason
+        self.assertEqual(vision_error_reason(403, "model_permission_blocked_org"), "vision_org_blocked")
+        self.assertEqual(vision_error_reason(403, "model_permission_blocked_project"), "vision_project_blocked")
+        self.assertEqual(vision_error_reason(403, "model_terms_required"), "vision_terms_required")
+        self.assertEqual(vision_error_reason(403, None), "vision_permission_denied")
+        self.register()
+        def form(crop, enabled):
+            image = BytesIO()
+            Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+            return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"),
+                    "crop": crop, "vision_fallback": "true" if enabled else "false"}
+        with patch("app.get_model_client") as remote, patch("plant_identification.vision_review", side_effect=VisionUnavailable("vision_project_blocked")):
+            remote.return_value.predict.return_value = ("Tomato___Leaf_Mold", True, "Leaf mold", .95, {"Tomato___Leaf_Mold": .95})
+            for crop in ("Auto", "Tomato", "Mango"):
+                response = self.client.post("/api/analyze", data=form(crop, True), content_type="multipart/form-data")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.get_json()["review_reason"], "vision_project_blocked")
+                self.assertIsNone(response.get_json()["scan"])
+            response = self.client.post("/api/analyze", data=form("Tomato", False), content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(response.get_json()["cross_checked"])
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.count(), 1)
+
     def test_vision_review_schema_rejects_invented_codes_and_bad_photo_guesses(self):
         from plant_identification import normalize_review
         self.assertIsNone(normalize_review({"photo_state":"invalid"}))

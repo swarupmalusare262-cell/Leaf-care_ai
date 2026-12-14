@@ -720,6 +720,7 @@ $('voiceNav').addEventListener('click',stopScanReading,true);
 const themeToggle=$('themeToggle');
 function syncTheme(){
  const dark=document.documentElement.dataset.theme==='dark';
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#071923':'#f1f7f5');
  themeToggle.setAttribute('aria-pressed',String(dark));
  themeToggle.setAttribute('aria-label',dark?'Light mode':'Dark mode');
  themeToggle.firstElementChild.textContent=dark?'☀':'☾';

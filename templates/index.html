@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-3') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
 </head>
 <body class="farm-workspace" data-voice-account="{{ current_user.id }}">
@@ -142,7 +142,7 @@
         </div>
         <div class="action-row"><button class="secondary" id="cameraBtn">▣ Open camera</button><button class="primary" id="analyzeBtn" disabled>Analyze plant <span>→</span></button></div>
         <div class="camera-box" id="cameraBox" hidden><video id="video" autoplay playsinline></video><div class="camera-actions"><button class="secondary" id="captureBtn">Capture photo</button><button class="quiet" id="closeCamera">Close</button></div></div>
-        <label class="field-label" for="visionFallback"><input type="checkbox" id="visionFallback" checked> <span>Use a second AI model when plant identity is unclear</span></label>
+        <label class="field-label" for="visionFallback"><input type="checkbox" id="visionFallback" checked> <span>Cross-check plant identity and visible symptoms with vision AI</span></label>
         <p class="privacy-note">Your image may be sent to the hosted plant model and Groq for identification if enabled. LeafCare does not save the image in scan history.</p>
       </div>
       <div class="panel result-panel">
@@ -152,7 +152,7 @@
         <div id="analysisError" class="analysis-error" hidden role="alert"></div>
         <div id="identificationReview" class="crop-reference identification-review" hidden aria-live="polite">
           <b id="identificationTitle"></b><p id="identificationSummary"></p>
-          <div id="identificationCandidates" class="crop-matches"></div>
+          <p id="identificationBest"></p><div id="identificationSigns" class="advice-box" hidden></div><div id="identificationCandidates" class="crop-matches"></div>
           <p id="identificationAdvice"></p>
           <button type="button" class="secondary" id="identificationManual">Choose crop manually</button>
         </div>
@@ -161,7 +161,7 @@
           <div class="crop-reference" id="detectedPlantCard"><b id="detectedPlantLabel">Identified plant</b><p id="detectedPlantName"></p><small id="detectedPlantNote"></small></div>
           <span id="healthStatus" class="health-status"></span>
           <h2 id="resultDisease">—</h2>
-          <div class="advice-box"><b>Suggested next steps</b><p id="adviceText"></p></div>
+          <div id="resultVisualSigns" class="advice-box" hidden></div><div class="advice-box"><b>Suggested next steps</b><p id="adviceText"></p></div>
           <section class="fertilizer-card" id="fertilizerCard" aria-live="polite">
             <div class="fertilizer-heading"><span>🌿</span><div><b id="fertilizerTitle">Fertilizer &amp; nutrient guide</b><small id="fertilizerSubtitle">General crop guidance — not a confirmed deficiency diagnosis</small></div></div>
             <p id="fertilizerRecommendation"></p>
@@ -395,10 +395,10 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-2') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-3') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
-<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-2') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-2') }}"></script>
+<script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-3') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-3') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>

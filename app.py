@@ -647,18 +647,18 @@ def create_app(test_config=None):
             return jsonify(error="Scan history could not be deleted. Please try again."), 500
         return jsonify(deleted=deleted_count)
 
-    def incomplete_identification(path, label="", scores=None, allow_vision=False):
-        from plant_identification import legacy_candidates, vision_candidates
-        candidates = vision_candidates(path) if allow_vision else []
-        source = "vision" if candidates else "legacy"
-        if not candidates:
-            candidates = legacy_candidates(label, scores)
-        # A suggested crop is not a confirmed diagnosis and is not saved.
+    def incomplete_identification(label="", scores=None, review=None, reason="uncertain"):
+        from plant_identification import legacy_candidates
+        candidates = review["candidates"] if review is not None else legacy_candidates(label, scores)
+        source = "vision" if review is not None else "legacy"
         return jsonify(
             identification_pending=True,
             crop_identification="suggested" if candidates else "unknown",
             candidate_source=source if candidates else "none",
             crop_candidates=candidates,
+            photo_state=review["photo_state"] if review else "unverified",
+            visual_symptoms=review["symptoms"] if review else [],
+            review_reason=reason,
             crop=None,
             disease="Inconclusive",
             health_status="Uncertain",
@@ -732,6 +732,22 @@ def create_app(test_config=None):
             normalized_image.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
             normalized_image.save(saved_path, format="JPEG", quality=92)
 
+            # Check the photo independently BEFORE accepting a legacy prediction.
+            # The opt-in applies to both automatic and manually selected crops.
+            from plant_identification import vision_review
+            review = vision_review(saved_path) if allow_vision else None
+            if review is not None:
+                if review["photo_state"] != "clear":
+                    return incomplete_identification(review=review, reason="photo_quality")
+                if not review["candidates"]:
+                    return incomplete_identification(review=review, reason="unknown_species")
+                if not auto_crop and crop != "Other" and crop not in review["candidates"]:
+                    return incomplete_identification(review=review, reason="model_disagreement")
+                if auto_crop and (len(review["candidates"]) != 1 or review["candidates"][0] not in LEGACY_MODEL_CROPS):
+                    return incomplete_identification(review=review, reason="broader_crop")
+                if not auto_crop and crop not in LEGACY_MODEL_CROPS:
+                    return incomplete_identification(review=review, reason="broader_crop")
+
             # No class-validated classifier exists for these catalog additions.
             # Avoid wasting remote model inference and fabricating diagnoses.
             if not auto_crop and crop not in LEGACY_MODEL_CROPS:
@@ -773,7 +789,7 @@ def create_app(test_config=None):
             try:
                 if not _prediction_lock.acquire(timeout=2):
                     if auto_crop:
-                        return incomplete_identification(saved_path, allow_vision=allow_vision)
+                        return incomplete_identification(review=review, reason="classifier_unavailable")
                     return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
                 try:
                     raw_result = get_model_client().predict(
@@ -788,7 +804,7 @@ def create_app(test_config=None):
             except Exception:
                 app.logger.exception("Hosted plant model request failed")
                 if auto_crop:
-                    return incomplete_identification(saved_path, allow_vision=allow_vision)
+                    return incomplete_identification(review=review, reason="classifier_unavailable")
                 return jsonify(
                     error=(
                         "The hosted AI model is unavailable or still starting. "
@@ -800,13 +816,16 @@ def create_app(test_config=None):
             if not disease:
                 app.logger.error("Hosted plant model returned an empty predicted_class")
                 if auto_crop:
-                    return incomplete_identification(saved_path, scores=raw_top_predictions, allow_vision=allow_vision)
+                    return incomplete_identification(scores=raw_top_predictions, review=review, reason="classifier_unavailable")
                 return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
 
             if auto_crop:
                 crop = identify_crop_from_prediction(disease, raw_top_predictions)
                 if not crop:
-                    return incomplete_identification(saved_path, disease, raw_top_predictions, allow_vision)
+                    return incomplete_identification(disease, raw_top_predictions, review=review)
+
+            if review is not None and (len(review["candidates"]) != 1 or crop != review["candidates"][0] or not legacy_model_label_matches(crop, disease)):
+                return incomplete_identification(disease, raw_top_predictions, review=review, reason="model_disagreement")
 
             crop_mismatch = prediction_crop_mismatch(crop, disease)
             # The existing hosted model is for indoor plants, not a trained
@@ -824,6 +843,12 @@ def create_app(test_config=None):
             )
             if prediction_is_uncertain(disease, raw_top_predictions, health_status):
                 health_status = "Uncertain"
+            if review is not None:
+                signs = review["symptoms"]
+                if (health_status == "Healthy" and any(s != "no_obvious_symptoms" for s in signs)) or (health_status == "Needs attention" and signs == ["no_obvious_symptoms"]):
+                    return incomplete_identification(disease, raw_top_predictions, review=review, reason="symptom_disagreement")
+                if health_status == "Uncertain":
+                    return incomplete_identification(disease, raw_top_predictions, review=review, reason="disease_uncertain")
             advice = (
                 crop_mismatch_guidance(crop, disease)
                 if crop_mismatch
@@ -872,6 +897,8 @@ def create_app(test_config=None):
                 sickness="" if health_status == "Uncertain" else str(sickness or ""),
                 health_status=health_status,
                 crop_identification="automatic" if auto_crop else "manual",
+                cross_checked=review is not None,
+                visual_symptoms=review["symptoms"] if review else [],
                 model_coverage="unverified" if model_unverified else "legacy_limited",
                 top_predictions=[] if health_status == "Uncertain" else [
                     item for item in format_top_predictions(raw_top_predictions, disease)

@@ -231,7 +231,18 @@ $('captureBtn').onclick = () => {
   }, 'image/jpeg', 0.92);
 };
 
+const visualReviewCopy={"en":{"clear":"Photo is suitable for visual screening.","unclear":"The photo lacks clear plant detail.","nonplant":"No plant was detected in this image.","multiple":"More than one plant type may be visible.","model_disagreement":"The models disagree on the plant identity.","symptom_disagreement":"The models disagree about visible symptoms.","disease_uncertain":"The plant may be identified, but the disease is uncertain.","broader_crop":"This crop is outside the specialist classifier's verified class coverage, or several crops look similar.","classifier_unavailable":"The specialist classifier did not return a usable result.","unknown_species":"The plant could not be matched to the crop library.","uncertain":"The evidence is insufficient for a disease diagnosis.","symptoms":"Visible signs (AI observations, not a diagnosis)","possible":"What to check next","match":"Most likely plant (unconfirmed)","yellowing":["Yellowing","Check watering, drainage and nutrient status; several causes are possible."],"spots":["Leaf spots","Check whether spots spread, and inspect both leaf surfaces for pests or infection."],"white_coating":["White coating","Inspect whether the coating is fungal growth, residue or insects."],"wilting":["Wilting","Check soil moisture, root condition and recent heat stress."],"dry_edges":["Dry edges","Check heat, water stress and salt buildup."],"holes":["Holes in leaves","Inspect the undersides of leaves for chewing pests."],"visible_pests":["Possible visible pests","Inspect insects closely and confirm their identity."],"distortion":["Distorted growth","Check new growth for pests and environmental stress."],"rot":["Possible rotting tissue","Check drainage and the affected tissue; seek expert advice."],"no_obvious_symptoms":["No obvious symptoms in the image","Inspect the whole plant; this does not establish that it is healthy."]},"hi":{"clear":"फोटो दृश्य जाँच के लिए उपयुक्त है।","unclear":"फोटो में पौधा स्पष्ट नहीं दिख रहा।","nonplant":"इस फोटो में पौधा नहीं दिखा।","multiple":"फोटो में कई प्रकार के पौधे हो सकते हैं।","model_disagreement":"दोनों मॉडल पौधे की पहचान पर सहमत नहीं हैं।","symptom_disagreement":"दिखने वाले लक्षणों पर मॉडल सहमत नहीं हैं।","disease_uncertain":"पौधे का अनुमान मिला है, लेकिन रोग अनिश्चित है।","broader_crop":"इस फसल या मिलते-जुलते पौधों के लिए रोग मॉडल की क्षमता सीमित है।","classifier_unavailable":"रोग मॉडल से उपयोगी नतीजा नहीं मिला।","unknown_species":"फसल सूची में भरोसेमंद मिलान नहीं मिला।","uncertain":"रोग की पुष्टि के लिए पर्याप्त प्रमाण नहीं हैं।","symptoms":"दिखने वाले लक्षण (AI अनुमान)","possible":"आगे क्या जाँचें","match":"संभावित पौधा (अपुष्ट)","yellowing":["पीलापन","पानी, जल निकासी और पोषण जाँचें।"],"spots":["पत्तियों पर धब्बे","धब्बों का फैलाव और पत्ती के दोनों ओर कीट या संक्रमण जाँचें।"],"white_coating":["सफेद परत","फफूंद, अवशेष या कीट की जाँच करें।"],"wilting":["मुरझाना","मिट्टी की नमी, जड़ें और गर्मी जाँचें।"],"dry_edges":["सूखे किनारे","गर्मी, पानी और लवणता जाँचें।"],"holes":["पत्तियों में छेद","पत्तियों के नीचे कीट देखें।"],"visible_pests":["संभावित कीट","कीट की पहचान की पुष्टि करें।"],"distortion":["विकृत वृद्धि","नई पत्तियों पर कीट और तनाव देखें।"],"rot":["संभावित सड़न","जल निकासी जाँचें और विशेषज्ञ से सलाह लें।"],"no_obvious_symptoms":["स्पष्ट लक्षण नहीं दिखे","पूरे पौधे की जाँच करें; इसे स्वस्थ होने की पुष्टि न मानें।"]},"mr":{"clear":"फोटो दृश्य तपासणीसाठी योग्य आहे.","unclear":"फोटोमध्ये पीक स्पष्ट दिसत नाही.","nonplant":"या फोटोमध्ये वनस्पती दिसली नाही.","multiple":"फोटोमध्ये अनेक प्रकारची पिके असू शकतात.","model_disagreement":"दोन्ही मॉडेल पिकाच्या ओळखीबाबत सहमत नाहीत.","symptom_disagreement":"दिसणाऱ्या लक्षणांबाबत मॉडेल सहमत नाहीत.","disease_uncertain":"पिकाचा अंदाज मिळाला, पण रोग अनिश्चित आहे.","broader_crop":"या पिकासाठी रोग मॉडेलची क्षमता मर्यादित आहे किंवा अनेक पिके सारखी दिसतात.","classifier_unavailable":"रोग मॉडेलकडून उपयुक्त निष्कर्ष मिळाला नाही.","unknown_species":"पीक सूचीमध्ये विश्वासार्ह जुळणी मिळाली नाही.","uncertain":"रोग निश्चित करण्यासाठी पुरेसा पुरावा नाही.","symptoms":"दिसणारी लक्षणे (AI अंदाज)","possible":"पुढे काय तपासावे","match":"संभाव्य पीक (अपुष्ट)","yellowing":["पिवळेपणा","पाणी, निचरा आणि पोषण तपासा."],"spots":["पानांवर ठिपके","ठिपक्यांचा प्रसार व पानाच्या दोन्ही बाजू तपासा."],"white_coating":["पांढरा थर","बुरशी, अवशेष किंवा कीड तपासा."],"wilting":["कोमेजणे","मातीतील ओलावा, मुळे आणि उष्णता तपासा."],"dry_edges":["कोरड्या कडा","उष्णता, पाणी आणि क्षार तपासा."],"holes":["पानांना छिद्रे","पानांच्या खालच्या बाजूला कीड शोधा."],"visible_pests":["संभाव्य कीड","किडीची ओळख निश्चित करा."],"distortion":["विकृत वाढ","नवीन वाढीवरील कीड व ताण तपासा."],"rot":["संभाव्य कुज","निचरा तपासा आणि तज्ज्ञांचा सल्ला घ्या."],"no_obvious_symptoms":["स्पष्ट लक्षणे दिसली नाहीत","संपूर्ण पीक तपासा; ही निरोगी असल्याची खात्री नाही."]}};
 let pendingIdentification=null;
+function renderVisualSigns(data, containerId) {
+  const language=window.leafcareLanguage?.()||'en';
+  const copy=visualReviewCopy[language]||visualReviewCopy.en;
+  const box=$(containerId);box.replaceChildren();
+  const rows=(Array.isArray(data.visual_symptoms)?data.visual_symptoms:[]).filter(key=>Array.isArray(copy[key]));
+  box.hidden=!rows.length;
+  if(!rows.length)return;
+  const heading=document.createElement('b');heading.textContent=copy.symptoms;box.append(heading);
+  for(const key of rows){const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=copy[key][0]+': ';p.append(strong,document.createTextNode(copy[key][1]));box.append(p);}
+}
 function renderIdentificationReview(data) {
   const language=window.leafcareLanguage?.()||'en';
   const copy=({
@@ -243,14 +254,18 @@ function renderIdentificationReview(data) {
   $('identificationTitle').textContent=copy.title;
   const candidates=Array.isArray(data.crop_candidates)?data.crop_candidates:[];
   $('identificationSummary').textContent=candidates.length?copy.suggest+' '+(data.candidate_source==='vision'?copy.vision:copy.legacy):copy.none;
-  $('identificationAdvice').textContent=copy.advice;
+  const visual=visualReviewCopy[language]||visualReviewCopy.en;
+  const notes=[visual[data.photo_state],visual[data.review_reason]].filter(Boolean);
+  $('identificationAdvice').textContent=[...notes,copy.advice].join(' ');
+  $('identificationBest').textContent=candidates.length?visual.match+': '+(window.leafcareCropName?.(candidates[0],language)||candidates[0]):'';
+  renderVisualSigns(data,'identificationSigns');
   $('identificationManual').textContent=copy.manual;
   const list=$('identificationCandidates');list.replaceChildren();
   for(const code of candidates){
     if(!Array.from($('crop').options).some(o=>o.value===code))continue;
     const button=document.createElement('button');button.type='button';button.className='crop-match';
     button.textContent=window.leafcareCropName?.(code,language)||code;
-    button.onclick=()=>{if(isAnalyzing||!selectedFile)return;$('crop').value=code;$('crop').dispatchEvent(new Event('change',{bubbles:true}));$('analyzeBtn').click();};
+    button.onclick=()=>{if(isAnalyzing||!selectedFile)return;$('crop').value=code;$('crop').dispatchEvent(new Event('change',{bubbles:true}));$('crop').scrollIntoView({block:'center'});$('crop').focus();};
     list.append(button);
   }
   $('identificationReview').hidden=false;
@@ -387,6 +402,7 @@ function displayResult(data) {
   stopScanReading();
   spokenScan = data;
   renderDetectedPlant(data);
+  renderVisualSigns(data,'resultVisualSigns');
   $('resultDisease').textContent = window.leafcareDiseaseName?.(data.disease) || data.disease;
   const status = data.health_status || 'Uncertain';
   const statusBadge = $('healthStatus');
@@ -868,6 +884,7 @@ document.addEventListener('leafcare:languagechange', () => {
   if (typeof spokenScan !== 'undefined' && spokenScan && !$('resultContent').hidden) {
     const language = window.leafcareLanguage?.() || 'en';
     renderDetectedPlant(spokenScan);
+    renderVisualSigns(spokenScan,'resultVisualSigns');
     $('resultDisease').textContent = window.leafcareDiseaseName?.(spokenScan.disease,language) || spokenScan.disease;
     document.querySelectorAll('#topPredictions .top-prediction-row span').forEach((node,i)=>{
       const prediction=spokenScan.top_predictions?.[i];

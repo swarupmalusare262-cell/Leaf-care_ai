@@ -748,13 +748,15 @@ class LeafCareAppTests(unittest.TestCase):
             Image.new("RGB", (120, 120), "green").save(image, format="PNG")
             return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"),
                     "crop": "Auto", "vision_fallback": "true" if allow else "false"}
-        with patch("app.get_model_client") as remote, patch("plant_identification.vision_candidates", return_value=["Mango"]) as vision:
+        with patch("app.get_model_client") as remote, patch("plant_identification.vision_review", return_value={"photo_state":"clear","candidates":["Mango"],"symptoms":["spots"]}) as vision:
             remote.return_value.predict.return_value = ("Aloe - Leaf Spot", True, "Leaf spot", .2, {"Aloe - Leaf Spot": .2})
             result = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
             self.assertEqual(result.status_code, 200)
             payload = result.get_json()
             self.assertEqual(payload["crop_candidates"], ["Mango"])
             self.assertEqual(payload["candidate_source"], "vision")
+            self.assertEqual(payload["visual_symptoms"], ["spots"])
+            remote.return_value.predict.assert_not_called()
             self.assertIsNone(payload["scan"])
             vision.assert_called_once()
             vision.reset_mock()
@@ -766,6 +768,40 @@ class LeafCareAppTests(unittest.TestCase):
             self.assertEqual(result.get_json()["crop_candidates"], ["Mango"])
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 0)
+
+    def test_vision_crosscheck_rejects_confident_wrong_crop_and_nonplant(self):
+        self.register()
+        def form():
+            image = BytesIO()
+            Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+            return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"),
+                    "crop": "Auto", "vision_fallback": "true"}
+        with patch("app.get_model_client") as remote, patch("plant_identification.vision_review") as vision:
+            remote.return_value.predict.return_value = ("Tomato___Leaf_Mold", True, "Leaf mold", .95, {"Tomato___Leaf_Mold": .95})
+            vision.return_value = {"photo_state":"clear","candidates":["Potato"],"symptoms":["spots"]}
+            response = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(response.get_json()["review_reason"], "model_disagreement")
+            self.assertIsNone(response.get_json()["scan"])
+            vision.return_value = {"photo_state":"nonplant","candidates":[],"symptoms":[]}
+            remote.reset_mock()
+            response = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(response.get_json()["photo_state"], "nonplant")
+            remote.assert_not_called()
+            vision.return_value = {"photo_state":"clear","candidates":["Tomato"],"symptoms":["spots"]}
+            response = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.get_json()["cross_checked"])
+            self.assertEqual(response.get_json()["crop"], "Tomato")
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.count(), 1)
+
+    def test_vision_review_schema_rejects_invented_codes_and_bad_photo_guesses(self):
+        from plant_identification import normalize_review
+        self.assertIsNone(normalize_review({"photo_state":"invalid"}))
+        self.assertEqual(normalize_review({"photo_state":"nonplant","candidates":["Tomato"],"symptoms":["spots"]}),
+                         {"photo_state":"nonplant","candidates":[],"symptoms":[]})
+        self.assertEqual(normalize_review({"photo_state":"clear","candidates":["Tomato","fake"],"symptoms":["spots","fake","no_obvious_symptoms","spots"]}),
+                         {"photo_state":"clear","candidates":["Tomato"],"symptoms":["spots"]})
 
     def test_plant_candidate_parser_rejects_unknown_and_duplicate_codes(self):
         from plant_identification import normalize_candidates, legacy_candidates

@@ -444,3 +444,7 @@ the image and does not receive that selector as an input.
 ## LeafCare Robot Control Centre
 
 Connect an ESP32 + Raspberry Pi robot for calibrated pH and relative moisture telemetry, camera snapshots and local pump status. See the [robot setup and safety guide](hardware/robot/README.md). Prototype firmware defaults to monitoring-only; hardware calibration and independent physical safeguards are required. Fertilizer is not inferred from pH or photos.
+
+### Independent visual cross-check
+
+With the scanner's vision option enabled, Groq Qwen examines photo suitability, crop candidates and visible symptoms before accepting a legacy model result. Conflicts, unclear images and unsupported classes produce an unsaved visual review, not a diagnosis. Scores are not calibrated field accuracy. Live provider access and expert-labeled photo evaluation are required before claiming reliability.

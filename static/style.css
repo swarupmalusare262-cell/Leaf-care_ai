@@ -1299,3 +1299,28 @@ html .farm-workspace .mobile-app-nav button.active{background:var(--lc-active)!i
 html .farm-workspace :is(.primary,.hero-button):disabled{opacity:.5!important;cursor:not-allowed;transform:none!important}
 html .farm-workspace [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){html .farm-workspace :is(.stat-card,.panel,.welcome,.hero,button){animation:none!important;transition:none!important}}
+
+/* Remaining nested tools and login use the same palette. */
+html .farm-workspace :is(.soil-ph-reading,.soil-ph-reference,.soil-ph-caution,.soil-sensor-box,.water-ph-reference,.robot-screening,#robotKeyBox,.language-control){background:var(--lc-subtle)!important;color:var(--lc-text)!important;border-color:var(--lc-line)!important}
+html .farm-workspace :is(.soil-ph-reading strong,.soil-ph-reference b,.soil-ph-sources a,.home-soil-shortcut>span:first-child){color:var(--lc-accent)!important}
+html .farm-workspace :is(.soil-ph-reading span,.soil-ph-reference span,.soil-ph-sources,#soilAdvice,.soil-ph-caution){color:var(--lc-muted)!important}
+html .farm-workspace .soil-ph-result-panel [data-status="low"] .soil-ph-reading strong{color:var(--lc-warn)!important}
+html .farm-workspace .soil-ph-result-panel [data-status="high"] .soil-ph-reading strong{color:var(--lc-accent)!important}
+html .farm-workspace .sidebar button.nav:focus-visible{outline-color:var(--lc-accent)!important}
+html:not([data-theme="dark"]) .cinematic-auth{background:#f1f7f5!important;color:#18392f}
+html:not([data-theme="dark"]) .cinematic-auth:before{background:linear-gradient(135deg,#eff8f3,#deede7)}
+html:not([data-theme="dark"]) .cinematic-auth .auth-form-side{background:#f1f7f5!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-card{background:#fff!important;color:#18392f!important;border-color:#b8d0c7!important;box-shadow:0 12px 40px #18392f18!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-card:before{display:none}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-card-heading h2,.auth-field>label,.remember-row){color:#18392f!important}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-card-heading p,.auth-switch,.auth-back){color:#49675e!important}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-card-heading .eyebrow,.auth-switch a,.auth-mobile-brand){color:#08644e!important}
+html:not([data-theme="dark"]) .cinematic-auth :is(.auth-input,.auth-language-trigger,.password-toggle,.auth-language-options,.auth-theme-toggle){background:#f8fbfa!important;color:#18392f!important;border-color:#b8d0c7!important;box-shadow:none!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-input::placeholder{color:#49675e!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-language-options button{color:#18392f!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-language-options button:hover{background:#d4eee4!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-alert.error{background:#ffebea!important;color:#9a3030!important}
+html:not([data-theme="dark"]) .cinematic-auth .field-error{color:#9a3030!important}
+html:not([data-theme="dark"]) .cinematic-auth .auth-alert.success{background:#d4eee4!important;color:#08644e!important}
+.cinematic-auth .auth-theme-toggle{background:#173944;color:#edfafa;border:1px solid #42727b;padding:8px 12px;margin:0 0 12px auto;display:flex;min-height:40px;align-items:center;gap:8px}
+.cinematic-auth .auth-theme-toggle:focus-visible{outline:2px solid #16806a;outline-offset:3px}

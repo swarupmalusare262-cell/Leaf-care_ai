@@ -32,12 +32,14 @@ jobs:
           python -m pip check
       - name: Compile application and training scripts
         run: |
-          python -m compileall -q app.py assistant_guidance.py owner_portal.py robot_portal.py crop_catalog.py models.py tests training hardware/robot
+          python -m compileall -q app.py assistant_guidance.py owner_portal.py robot_portal.py crop_catalog.py plant_identification.py models.py tests training hardware/robot
       - name: Check water monitor JavaScript syntax
         run: |
           node --check static/water-ph.js
           node --check static/robot.js
           node --check static/app.js
+          node --check static/crop-library.js
+          node --check static/language.js
           node tests/test_voice.cjs
       - name: Run application tests
         env:

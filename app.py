@@ -647,6 +647,26 @@ def create_app(test_config=None):
             return jsonify(error="Scan history could not be deleted. Please try again."), 500
         return jsonify(deleted=deleted_count)
 
+    def incomplete_identification(path, label="", scores=None, allow_vision=False):
+        from plant_identification import legacy_candidates, vision_candidates
+        candidates = vision_candidates(path) if allow_vision else []
+        source = "vision" if candidates else "legacy"
+        if not candidates:
+            candidates = legacy_candidates(label, scores)
+        # A suggested crop is not a confirmed diagnosis and is not saved.
+        return jsonify(
+            identification_pending=True,
+            crop_identification="suggested" if candidates else "unknown",
+            candidate_source=source if candidates else "none",
+            crop_candidates=candidates,
+            crop=None,
+            disease="Inconclusive",
+            health_status="Uncertain",
+            model_coverage="unverified",
+            top_predictions=[],
+            scan=None,
+        )
+
     @app.post("/api/analyze")
     @login_required
     def analyze():
@@ -667,6 +687,7 @@ def create_app(test_config=None):
 
         crop = (request.form.get("crop") or "Auto").strip()
         auto_crop = crop == "Auto"
+        allow_vision = request.form.get("vision_fallback") == "true"
         if not auto_crop and crop not in ALLOWED_CROPS:
             return jsonify(error="Choose one of the available Indian crop types."), 400
         season = request.form.get("season", "Unspecified")
@@ -751,6 +772,8 @@ def create_app(test_config=None):
 
             try:
                 if not _prediction_lock.acquire(timeout=2):
+                    if auto_crop:
+                        return incomplete_identification(saved_path, allow_vision=allow_vision)
                     return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
                 try:
                     raw_result = get_model_client().predict(
@@ -764,6 +787,8 @@ def create_app(test_config=None):
                 )
             except Exception:
                 app.logger.exception("Hosted plant model request failed")
+                if auto_crop:
+                    return incomplete_identification(saved_path, allow_vision=allow_vision)
                 return jsonify(
                     error=(
                         "The hosted AI model is unavailable or still starting. "
@@ -774,18 +799,14 @@ def create_app(test_config=None):
             disease = str(predicted_class or "").strip()
             if not disease:
                 app.logger.error("Hosted plant model returned an empty predicted_class")
+                if auto_crop:
+                    return incomplete_identification(saved_path, scores=raw_top_predictions, allow_vision=allow_vision)
                 return jsonify(error="The hosted AI model returned an incomplete result. Please try again."), 502
 
             if auto_crop:
                 crop = identify_crop_from_prediction(disease, raw_top_predictions)
                 if not crop:
-                    requested_language = request.form.get("language", "en")
-                    message = {
-                        "en": "I could not identify the plant reliably. Try a clear close-up of an affected leaf, or select the crop manually.",
-                        "hi": "पौधे की भरोसेमंद पहचान नहीं हो पाई। प्रभावित पत्ती की साफ़ नज़दीकी फोटो लें या फसल स्वयं चुनें।",
-                        "mr": "पिकाची विश्वासार्ह ओळख पटली नाही. बाधित पानाचा जवळून स्पष्ट फोटो घ्या किंवा पीक स्वतः निवडा.",
-                    }.get(requested_language, "I could not identify the plant reliably. Try a clear close-up of an affected leaf, or select the crop manually.")
-                    return jsonify(error=message, code="crop_identification_uncertain"), 422
+                    return incomplete_identification(saved_path, disease, raw_top_predictions, allow_vision)
 
             crop_mismatch = prediction_crop_mismatch(crop, disease)
             # The existing hosted model is for indoor plants, not a trained

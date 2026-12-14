@@ -154,6 +154,8 @@ function setFile(file) {
     return;
   }
 
+  pendingIdentification=null;
+  $('identificationReview').hidden=true;
   selectedFile = file;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
@@ -166,6 +168,8 @@ function setFile(file) {
 }
 
 function clearSelectedFile() {
+  pendingIdentification=null;
+  $('identificationReview').hidden=true;
   selectedFile = null;
   $('fileInput').value = '';
   $('preview').hidden = true;
@@ -227,10 +231,38 @@ $('captureBtn').onclick = () => {
   }, 'image/jpeg', 0.92);
 };
 
+let pendingIdentification=null;
+function renderIdentificationReview(data) {
+  const language=window.leafcareLanguage?.()||'en';
+  const copy=({
+    en:{title:'Plant identification · review',suggest:'Possible matches — choose the plant that looks right.',none:'No reliable plant match yet.',vision:'Second AI model suggestions, not confirmed identification.',legacy:'Possible matches from the original model, not confirmed identification.',advice:'Try a clear photo of the whole plant or a leaf close-up in natural light. No diagnosis has been saved. Do not apply pesticide or fertilizer based on these suggestions.',manual:'Choose crop manually'},
+    hi:{title:'पौधे की पहचान · समीक्षा',suggest:'संभावित मिलान — सही पौधा चुनें।',none:'अभी भरोसेमंद पहचान नहीं मिली।',vision:'दूसरे AI मॉडल के सुझाव, पक्की पहचान नहीं।',legacy:'मूल मॉडल के संभावित सुझाव, पक्की पहचान नहीं।',advice:'प्राकृतिक रोशनी में पूरे पौधे या पत्ती की साफ़ फोटो लें। कोई निदान सहेजा नहीं गया है। इन सुझावों के आधार पर दवा या खाद न डालें।',manual:'फसल स्वयं चुनें'},
+    mr:{title:'पीक ओळख · पडताळणी',suggest:'शक्य जुळणारी पिके — योग्य पीक निवडा.',none:'अजून विश्वासार्ह पीक ओळख मिळाली नाही.',vision:'दुसऱ्या AI मॉडेलचे अंदाज, निश्चित ओळख नाही.',legacy:'मूळ मॉडेलचे अंदाज, निश्चित ओळख नाही.',advice:'नैसर्गिक प्रकाशात संपूर्ण पिकाचा किंवा पानाचा स्पष्ट फोटो घ्या. निदान जतन केलेले नाही. या अंदाजावरून औषध किंवा खत देऊ नका.',manual:'पीक स्वतः निवडा'}
+  })[language];
+  pendingIdentification=data;
+  $('identificationTitle').textContent=copy.title;
+  const candidates=Array.isArray(data.crop_candidates)?data.crop_candidates:[];
+  $('identificationSummary').textContent=candidates.length?copy.suggest+' '+(data.candidate_source==='vision'?copy.vision:copy.legacy):copy.none;
+  $('identificationAdvice').textContent=copy.advice;
+  $('identificationManual').textContent=copy.manual;
+  const list=$('identificationCandidates');list.replaceChildren();
+  for(const code of candidates){
+    if(!Array.from($('crop').options).some(o=>o.value===code))continue;
+    const button=document.createElement('button');button.type='button';button.className='crop-match';
+    button.textContent=window.leafcareCropName?.(code,language)||code;
+    button.onclick=()=>{if(isAnalyzing||!selectedFile)return;$('crop').value=code;$('crop').dispatchEvent(new Event('change',{bubbles:true}));$('analyzeBtn').click();};
+    list.append(button);
+  }
+  $('identificationReview').hidden=false;
+}
+$('identificationManual').onclick=()=>{$('crop').scrollIntoView({block:'center'});$('crop').focus();};
+
 $('analyzeBtn').onclick = async () => {
   if (!selectedFile || isAnalyzing) return;
   stopScanReading();
   spokenScan = null;
+  pendingIdentification=null;
+  $('identificationReview').hidden=true;
   isAnalyzing = true;
   const button = $('analyzeBtn');
   button.disabled = true;
@@ -243,6 +275,7 @@ $('analyzeBtn').onclick = async () => {
   const formData = new FormData();
   formData.append('image', selectedFile);
   formData.append('crop', $('crop').value);
+  formData.append('vision_fallback', String($('visionFallback').checked));
   formData.append('season', $('fieldSeason').value);
   formData.append('field_conditions', $('fieldConditions').value);
   formData.append('language', window.leafcareLanguage ? window.leafcareLanguage() : 'en');
@@ -267,6 +300,7 @@ $('analyzeBtn').onclick = async () => {
       }
       throw new Error(data.error || `Analysis failed (HTTP ${response.status}). Please try again.`);
     }
+    if(data?.identification_pending===true){renderIdentificationReview(data);return;}
     if (!data || !data.disease || !data.scan) {
       throw new Error('The model returned an incomplete result. Please try again.');
     }
@@ -830,6 +864,7 @@ document.addEventListener('click',event=>{
 /* Re-render saved model labels when language changes, without modifying
    canonical English scan history or running a new AI classification. */
 document.addEventListener('leafcare:languagechange', () => {
+  if(pendingIdentification&&!$('identificationReview').hidden)renderIdentificationReview(pendingIdentification);
   if (typeof spokenScan !== 'undefined' && spokenScan && !$('resultContent').hidden) {
     const language = window.leafcareLanguage?.() || 'en';
     renderDetectedPlant(spokenScan);

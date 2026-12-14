@@ -30,9 +30,9 @@
     const copy=t();
     if(!p){
       const autoText={
-        en:['Automatic plant identification','Upload a clear leaf photo. The model will try to identify a supported crop; select a crop manually if it cannot.','Identification is limited to matching model classes, not every crop in the library.'],
-        hi:['पौधे की स्वतः पहचान','पत्ती की साफ़ फोटो अपलोड करें। मॉडल समर्थित फसल पहचानने की कोशिश करेगा। पहचान न होने पर फसल स्वयं चुनें।','पहचान मॉडल की सीमित श्रेणियों तक है, पूरी फसल सूची तक नहीं।'],
-        mr:['पिकाची आपोआप ओळख','पानाचा स्पष्ट फोटो अपलोड करा. मॉडेल समर्थित पीक ओळखण्याचा प्रयत्न करेल. ओळख न पटल्यास पीक स्वतः निवडा.','ओळख मॉडेलच्या मर्यादित वर्गांपुरती आहे, संपूर्ण पीक सूचीसाठी नाही.']
+        en:['Automatic plant identification','Upload a clear plant photo. If the first model is unsure, the optional second AI model can suggest a crop.','Identification suggestions must be checked before treatment. Disease model coverage is still limited.'],
+        hi:['पौधे की स्वतः पहचान','पौधे की साफ़ फोटो अपलोड करें। पहला मॉडल अनिश्चित हो तो वैकल्पिक दूसरा AI मॉडल फसल सुझा सकता है।','उपचार से पहले पहचान जाँचें। रोग मॉडल की क्षमता सीमित है।'],
+        mr:['पिकाची आपोआप ओळख','पिकाचा स्पष्ट फोटो अपलोड करा. पहिले मॉडेल अनिश्चित असल्यास ऐच्छिक दुसरे AI मॉडेल पीक सुचवू शकते.','उपचारापूर्वी ओळख तपासा. रोग मॉडेलची क्षमता मर्यादित आहे.']
       }[lang()];
       byId('cropReferenceHeading').textContent=autoText[0];
       byId('cropReferenceInfo').textContent=autoText[1];

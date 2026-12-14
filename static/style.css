@@ -1351,3 +1351,9 @@ html .farm-workspace .history-status.attention{background:var(--lc-warn-bg)!impo
 html .farm-workspace :is(.primary,.hero-button,#analyzeBtn,#readScan,#homeMic){color:#fff!important}
 html .farm-workspace :is(button,input,select,textarea):disabled{cursor:not-allowed}
 @media(max-width:760px){html .farm-workspace .topbar{padding:10px!important;flex-wrap:wrap}html .farm-workspace .top-right{max-width:100%;justify-content:flex-start}html .farm-workspace .mobile-app-nav{grid-template-columns:repeat(4,minmax(0,1fr))}html .farm-workspace .mobile-app-nav button{min-height:42px}html .farm-workspace .main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}}
+
+.identification-review{padding:20px;margin-top:18px;line-height:1.6;border:1px solid var(--lc-line);background:var(--lc-card);color:var(--lc-text);border-radius:16px}
+.identification-review[hidden]{display:none!important}
+.identification-review .crop-matches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.identification-review p{margin:10px 0}
+#visionFallback{width:auto;vertical-align:middle;margin-right:6px}

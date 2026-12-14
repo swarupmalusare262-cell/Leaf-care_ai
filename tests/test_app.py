@@ -733,11 +733,45 @@ class LeafCareAppTests(unittest.TestCase):
             self.assertEqual(response.get_json()["crop_identification"], "automatic")
             remote.return_value.predict.return_value = ("Aloe - Leaf Spot", True, "Leaf spot", .95, {"Aloe - Leaf Spot": .95})
             response = self.client.post("/api/analyze", data=image_data(), content_type="multipart/form-data")
-            self.assertEqual(response.status_code, 422)
-            self.assertEqual(response.get_json()["code"], "crop_identification_uncertain")
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.get_json()["identification_pending"])
+            self.assertIsNone(response.get_json()["scan"])
+            self.assertEqual(response.get_json()["health_status"], "Uncertain")
         with self.app.app_context():
             self.assertEqual(ScanHistory.query.count(), 1)
             self.assertEqual(ScanHistory.query.one().plant_name, "Tomato")
+
+    def test_second_plant_model_suggests_crop_without_saving_diagnosis(self):
+        self.register()
+        def form(allow=True):
+            image = BytesIO()
+            Image.new("RGB", (120, 120), "green").save(image, format="PNG")
+            return {"image": (BytesIO(image.getvalue()), "plant.png", "image/png"),
+                    "crop": "Auto", "vision_fallback": "true" if allow else "false"}
+        with patch("app.get_model_client") as remote, patch("plant_identification.vision_candidates", return_value=["Mango"]) as vision:
+            remote.return_value.predict.return_value = ("Aloe - Leaf Spot", True, "Leaf spot", .2, {"Aloe - Leaf Spot": .2})
+            result = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(result.status_code, 200)
+            payload = result.get_json()
+            self.assertEqual(payload["crop_candidates"], ["Mango"])
+            self.assertEqual(payload["candidate_source"], "vision")
+            self.assertIsNone(payload["scan"])
+            vision.assert_called_once()
+            vision.reset_mock()
+            self.client.post("/api/analyze", data=form(False), content_type="multipart/form-data")
+            vision.assert_not_called()
+            remote.side_effect = RuntimeError("hosted model offline")
+            result = self.client.post("/api/analyze", data=form(), content_type="multipart/form-data")
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.get_json()["crop_candidates"], ["Mango"])
+        with self.app.app_context():
+            self.assertEqual(ScanHistory.query.count(), 0)
+
+    def test_plant_candidate_parser_rejects_unknown_and_duplicate_codes(self):
+        from plant_identification import normalize_candidates, legacy_candidates
+        self.assertEqual(normalize_candidates(["Mango", "Mango", "not a crop", "Tomato", "Rice", "Potato"]), ["Mango", "Tomato", "Rice"])
+        self.assertEqual(legacy_candidates("Apple___Leaf_Spot", {"Apple___Leaf_Spot": .4, "Tomato___Leaf_Mold": .3}), ["Apple", "Tomato"])
+        self.assertEqual(legacy_candidates("Aloe - Leaf Spot", {}), [])
 
     def test_plant_scan_labels_and_localizations(self):
         self.register()

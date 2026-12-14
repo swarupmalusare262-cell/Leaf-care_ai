@@ -396,7 +396,12 @@ function renderDetectedPlant(data) {
   const automatic=data.crop_identification==='automatic';
   $('detectedPlantLabel').textContent=labels[automatic?0:2];
   $('detectedPlantName').textContent=window.leafcareCropName?.(data.crop,language)||data.crop;
-  $('detectedPlantNote').textContent=labels[automatic?1:3];
+  const verification={
+    en:data.cross_checked?'Two models agreed on plant identity; disease remains a screening estimate.':'Independent visual cross-check not completed.',
+    hi:data.cross_checked?'दो मॉडल पौधे की पहचान पर सहमत हैं; रोग का परिणाम अभी अनुमान है।':'स्वतंत्र दृश्य जाँच पूरी नहीं हुई।',
+    mr:data.cross_checked?'दोन मॉडेल पिकाच्या ओळखीबाबत सहमत आहेत; रोगाचा निकाल अजून अंदाज आहे.':'स्वतंत्र दृश्य पडताळणी पूर्ण झाली नाही.'
+  }[language];
+  $('detectedPlantNote').textContent=labels[automatic?1:3]+' '+verification;
 }
 function displayResult(data) {
   stopScanReading();

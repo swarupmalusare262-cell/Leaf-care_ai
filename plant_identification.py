@@ -62,7 +62,7 @@ SYMPTOMS = frozenset({"yellowing", "spots", "white_coating", "wilting", "dry_edg
 
 
 def normalize_review(value):
-    if not isinstance(value, dict) or value.get("photo_state") not in PHOTO_STATES:
+    if not isinstance(value, dict) or not isinstance(value.get("photo_state"), str) or value["photo_state"] not in PHOTO_STATES:
         return None
     state = value["photo_state"]
     candidates = normalize_candidates(value.get("candidates")) if state == "clear" else []

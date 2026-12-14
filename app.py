@@ -184,6 +184,7 @@ def format_top_predictions(value, predicted_class):
 
     alternatives = []
     winning_label = str(predicted_class or "").strip().casefold()
+    seen = {winning_label}
     for row in rows:
         if isinstance(row, dict):
             label = row.get("label")
@@ -192,8 +193,9 @@ def format_top_predictions(value, predicted_class):
         else:
             continue
         label = str(label or "").strip()
-        if not label or label.casefold() == winning_label:
+        if not label or label.casefold() in seen:
             continue
+        seen.add(label.casefold())
         alternatives.append({"label": label})
         if len(alternatives) == 3:
             break
@@ -205,7 +207,7 @@ def get_health_status(is_sick, sickness, predicted_class):
     if isinstance(is_sick, bool):
         return "Needs attention" if is_sick else "Healthy"
 
-    sick_value = str(is_sick or "").strip().casefold()
+    sick_value = str(is_sick if is_sick is not None else "").strip().casefold()
     if sick_value in {"true", "yes", "1", "sick", "unhealthy"}:
         return "Needs attention"
     if sick_value in {"false", "no", "0", "healthy"}:
@@ -214,7 +216,10 @@ def get_health_status(is_sick, sickness, predicted_class):
     result_text = " ".join(
         str(value or "") for value in (sickness, predicted_class)
     ).casefold()
-    if any(term in result_text for term in ("healthy", "no disease", "not sick", "normal")):
+    words = re.sub(r"[^a-z]+", " ", result_text)
+    if re.search(r"\bunhealthy\b|\bnot healthy\b|\babnormal\b", words):
+        return "Needs attention"
+    if re.search(r"\bhealthy\b|\bno disease\b|\bnot sick\b|\bnormal\b", words):
         return "Healthy"
     if sickness:
         return "Needs attention"
@@ -269,7 +274,10 @@ def prediction_is_uncertain(label, scores, status):
             else:
                 continue
             if isinstance(name, str) and isinstance(score, (int, float)) and not isinstance(score, bool) and math.isfinite(score) and 0 <= score <= 1:
-                parsed[name.strip().casefold()] = score
+                key = name.strip().casefold()
+                if key in parsed and parsed[key] != score:
+                    return True
+                parsed[key] = score
     winner = label.strip().casefold()
     score = parsed.get(winner)
     runner = max((v for k, v in parsed.items() if k != winner), default=0)
@@ -639,6 +647,11 @@ def create_app(test_config=None):
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
                 with Image.open(uploaded_file.stream) as image:
                     actual_format = image.format
+                    if getattr(image, "n_frames", 1) != 1:
+                        return jsonify(error="Please upload a single still image, not an animation."), 400
+                    width, height = image.size
+                    if width * height > MAX_IMAGE_PIXELS:
+                        return jsonify(error="Image dimensions are too large. Please resize the photo and try again."), 400
                     image.verify()
 
                 if actual_format != expected_format:
@@ -787,7 +800,10 @@ def create_app(test_config=None):
                 sickness="" if health_status == "Uncertain" else str(sickness or ""),
                 health_status=health_status,
                 model_coverage="unverified" if model_unverified else "legacy_limited",
-                top_predictions=[] if health_status == "Uncertain" else format_top_predictions(raw_top_predictions, disease),
+                top_predictions=[] if health_status == "Uncertain" else [
+                    item for item in format_top_predictions(raw_top_predictions, disease)
+                    if legacy_model_label_matches(crop, item["label"])
+                ],
                 advice=advice,
                 scan=serialize_scan(scan),
             )

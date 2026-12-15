@@ -1,14 +1,5 @@
-.env
 .venv/
-venv/
 __pycache__/
-*.py[cod]
+*.db
+.env
 .pytest_cache/
-.coverage
-htmlcov/
-leafcare.db
-*.sqlite
-*.sqlite3
-instance/
-uploads/*
-!uploads/.gitkeep

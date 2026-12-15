@@ -1,10 +1,4 @@
-Flask>=3.0,<4.0
-Flask-Login>=0.6.3,<1.0
-Flask-SQLAlchemy>=3.1.1,<4.0
-Flask-WTF>=1.2.2,<2.0
-SQLAlchemy>=2.0.16,<2.1
-Pillow>=10.0
-Werkzeug>=3.0
-gradio_client>=1.5.0
-gunicorn>=23.0; platform_system != "Windows"
-psycopg[binary]>=3.1.18
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+SQLAlchemy>=2.0,<2.1
+psycopg[binary]>=3.2,<4

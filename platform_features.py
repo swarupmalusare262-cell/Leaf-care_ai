@@ -1,6 +1,6 @@
 """Advanced, test-only fitness studio. No live payment processing."""
 import os, re, time, hmac, hashlib, secrets, json, base64, smtplib, ssl, threading
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.message import EmailMessage
 from urllib.request import Request as URLRequest, urlopen
 from urllib.parse import urlparse
@@ -59,7 +59,23 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
         plan: Mapped[str]=mapped_column(String(20))
         amount: Mapped[int]=mapped_column(Integer)
         payment_id: Mapped[str|None]=mapped_column(String(80),unique=True,nullable=True)
+    class Completion(Base):
+        __tablename__="studio_completion"
+        __table_args__=(UniqueConstraint("user_id","week","day"),)
+        id: Mapped[int]=mapped_column(primary_key=True)
+        user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+        week: Mapped[str]=mapped_column(String(10))
+        day: Mapped[int]=mapped_column(Integer)
+    class RecurringTest(Base):
+        __tablename__="studio_recurring_tests"
+        user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),primary_key=True)
+        subscription_id: Mapped[str]=mapped_column(String(80),unique=True)
+        plan: Mapped[str]=mapped_column(String(20))
+        status: Mapped[str]=mapped_column(String(30),default="created")
     Base.metadata.create_all(engine)
+    class CompletionInput(BaseModel):
+        day:int=Field(ge=1,le=5)
+        done:bool
     class ProfileInput(BaseModel):
         goal:str=Field(max_length=30)
         level:str=Field(max_length=20)
@@ -107,6 +123,18 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
         user=current(db,request)
         if not user: raise HTTPException(401,"Sign in first.")
         return user
+    def week_key():
+        today=datetime.now(timezone.utc).date()
+        return (today-timedelta(days=today.weekday())).isoformat()
+    @app.middleware("http")
+    async def auth_throttle(request,call_next):
+        if request.method=="POST" and request.url.path in ("/api/login","/api/register"):
+            ip=request.client.host if request.client else "unknown"
+            try: limit(("auth",ip,request.url.path),30,300)
+            except HTTPException:
+                from fastapi.responses import JSONResponse
+                return JSONResponse({"detail":"Too many attempts. Try again in a few minutes."},status_code=429)
+        return await call_next(request)
     def staff(db,request,admin=False):
         user=auth(db,request)
         ip=request.client.host if request.client else "unknown"
@@ -161,6 +189,13 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
                 "nutrition":meals[p.preference],"workout_note":p.workout_note,"nutrition_note":p.nutrition_note}
     def razor_ready():
         return persistent and os.getenv("RAZORPAY_KEY_ID","").startswith("rzp_test_") and bool(os.getenv("RAZORPAY_KEY_SECRET"))
+    def recurring_ready():
+        return razor_ready() and all(os.getenv("RAZORPAY_PLAN_"+k.upper(),"").startswith("plan_") for k in plans)
+    def refresh_recurring(row):
+        remote=razor("subscriptions/"+row.subscription_id)
+        if remote.get("id")!=row.subscription_id: raise HTTPException(502,"Invalid subscription response.")
+        row.status=str(remote.get("status","unknown"))[:30]
+        return row.status
     def remote_json(url, payload=None, headers=None):
         request=URLRequest(url,data=json.dumps(payload).encode() if payload is not None else None,headers={"Content-Type":"application/json",**(headers or {})})
         try:
@@ -182,9 +217,11 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
             bookings=db.scalars(select(Slot).where(Slot.user_id==u.id).order_by(Slot.starts.desc()).limit(40)).all()
             videos=db.scalars(select(Video).order_by(Video.id.desc()).limit(100)).all()
             pref=db.get(EmailPref,u.id)
+            completed=db.scalars(select(Completion.day).where(Completion.user_id==u.id,Completion.week==week_key())).all()
+            recurring=db.get(RecurringTest,u.id)
             return {"user":public(u),"profile":{"goal":p.goal,"level":p.level,"days":p.days,"preference":p.preference},"plan":plan_for(p),"progress":[{"id":x.id,"day":x.day,"kg":x.kg,"note":x.note} for x in logs],
-                "notices":[{"body":x.body,"created":x.created} for x in notices],"slots":[{"id":x.id,"starts":x.starts} for x in available],"bookings":[{"id":x.id,"starts":x.starts} for x in bookings],"videos":[{"title":x.title,"url":x.url} for x in videos],
-                "settings":{"persistent":persistent,"email":email_ready(),"verified":bool(pref and pref.verified),"razorpay":razor_ready(),"ai":bool(os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_MODEL")),"staff":bool(os.getenv("STUDIO_ADMIN_KEY") or os.getenv("STUDIO_COACH_KEY"))}}
+                "completed":list(completed),"week":week_key(),"recurring":{"plan":recurring.plan,"status":recurring.status} if recurring else None,"notices":[{"body":x.body,"created":x.created} for x in notices],"slots":[{"id":x.id,"starts":x.starts} for x in available],"bookings":[{"id":x.id,"starts":x.starts} for x in bookings],"videos":[{"title":x.title,"url":x.url} for x in videos],
+                "settings":{"persistent":persistent,"email":email_ready(),"verified":bool(pref and pref.verified),"razorpay":razor_ready(),"recurring":recurring_ready(),"ai":bool(os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_MODEL")),"staff":bool(os.getenv("STUDIO_ADMIN_KEY") or os.getenv("STUDIO_COACH_KEY"))}}
     @app.post("/api/studio/profile")
     def save_profile(data:ProfileInput,request:Request):
         if data.goal not in ("general","strength","endurance","mobility") or data.level not in ("beginner","experienced") or data.preference not in ("balanced","vegetarian","vegan"): raise HTTPException(400,"Choose a valid preference.")
@@ -192,6 +229,19 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
             u=auth(db,request); p=profile(db,u.id)
             for k,v in data.model_dump().items(): setattr(p,k,v)
             db.commit()
+            return {"ok":True}
+    @app.post("/api/studio/completion")
+    def completion(data:CompletionInput,request:Request):
+        with Session(engine) as db:
+            u=auth(db,request); p=profile(db,u.id)
+            if data.day>p.days: raise HTTPException(400,"This day is outside your weekly plan.")
+            limit(("completion",u.id),60,3600)
+            item=db.scalar(select(Completion).where(Completion.user_id==u.id,Completion.week==week_key(),Completion.day==data.day))
+            if data.done and not item:
+                db.add(Completion(user_id=u.id,week=week_key(),day=data.day))
+            elif not data.done and item: db.delete(item)
+            try: db.commit()
+            except IntegrityError: db.rollback()
             return {"ok":True}
     @app.post("/api/studio/progress")
     def log_progress(data:ProgressInput,request:Request):
@@ -215,8 +265,9 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
             u=auth(db,request); limit(("book",u.id),10,3600)
             result=db.execute(update(Slot).where(Slot.id==slot_id,Slot.user_id==None,Slot.starts>datetime.now(timezone.utc).isoformat()).values(user_id=u.id))
             if result.rowcount!=1: raise HTTPException(409,"This slot is no longer available.")
-            alert(db,u.id,"Demo coaching appointment booked."); db.commit()
-            return {"ok":True}
+            uid=u.id; alert(db,uid,"Demo coaching appointment booked."); db.commit()
+        notify_email(uid,"Your demo coaching appointment was booked. Visit your studio for details.")
+        return {"ok":True}
     @app.post("/api/studio/book/{slot_id}/cancel")
     def unbook(slot_id:int,request:Request):
         from sqlalchemy import update
@@ -224,7 +275,9 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
             u=auth(db,request)
             result=db.execute(update(Slot).where(Slot.id==slot_id,Slot.user_id==u.id,Slot.starts>datetime.now(timezone.utc).isoformat()).values(user_id=None))
             if result.rowcount!=1: raise HTTPException(404,"Upcoming appointment not found.")
-            alert(db,u.id,"Demo appointment cancelled."); db.commit(); return {"ok":True}
+            uid=u.id; alert(db,uid,"Demo appointment cancelled."); db.commit()
+        notify_email(uid,"Your demo coaching appointment was cancelled.")
+        return {"ok":True}
     @app.get("/api/studio/staff")
     def staff_overview(request:Request):
         with Session(engine) as db:
@@ -337,3 +390,75 @@ def install_features(app, engine, Base, User, current, public, plans, persistent
             if payment.get("order_id")!=p.order_id or payment.get("amount")!=p.amount or payment.get("currency")!="INR" or payment.get("status")!="captured": raise HTTPException(409,"Test payment has not been captured.")
             p.payment_id=data.payment_id; alert(db,u.id,"Razorpay test payment verified. No real membership charge."); db.commit()
             return {"ok":True,"mode":"test"}
+
+    @app.post("/api/studio/recurring/create")
+    def create_recurring(data:OrderInput,request:Request):
+        if not recurring_ready(): raise HTTPException(503,"Configure persistent storage, Razorpay test keys, and monthly test plan IDs.")
+        if data.plan not in plans: raise HTTPException(400,"Invalid plan.")
+        with Session(engine) as db:
+            u=auth(db,request); limit(("recurring_create",u.id),3,3600)
+            # Serialize creation for each user in PostgreSQL.
+            db.execute(select(User.id).where(User.id==u.id).with_for_update())
+            row=db.get(RecurringTest,u.id)
+            if row:
+                status=refresh_recurring(row); db.commit()
+                if status not in ("cancelled","completed","expired"):
+                    raise HTTPException(409,"An existing test subscription must be cancelled or completed first.")
+            plan_id=os.environ["RAZORPAY_PLAN_"+data.plan.upper()]
+            remote_plan=razor("plans/"+plan_id)
+            item=remote_plan.get("item",{})
+            if remote_plan.get("period")!="monthly" or remote_plan.get("interval")!=1 or item.get("amount")!=plans[data.plan]*100 or item.get("currency")!="INR":
+                raise HTTPException(409,"The configured test plan does not match the advertised monthly price.")
+            remote=razor("subscriptions",{"plan_id":plan_id,"total_count":12,"quantity":1,"customer_notify":0})
+            sid=remote.get("id","")
+            if not re.fullmatch(r"sub_[A-Za-z0-9]+",sid): raise HTTPException(502,"Invalid subscription response.")
+            if not row:
+                row=RecurringTest(user_id=u.id,subscription_id=sid,plan=data.plan,status="created"); db.add(row)
+            else:
+                row.subscription_id=sid; row.plan=data.plan; row.status="created"
+            db.commit()
+            return {"subscription_id":sid,"key":os.environ["RAZORPAY_KEY_ID"]}
+    @app.post("/api/studio/recurring/refresh")
+    def sync_recurring(request:Request):
+        if not recurring_ready(): raise HTTPException(503,"Test billing is not configured.")
+        with Session(engine) as db:
+            u=auth(db,request); limit(("recurring_sync",u.id),30,3600)
+            row=db.get(RecurringTest,u.id)
+            if not row: raise HTTPException(404,"No test subscription.")
+            status=refresh_recurring(row); db.commit()
+            return {"status":status}
+    @app.post("/api/studio/recurring/cancel")
+    def cancel_recurring(request:Request):
+        if not recurring_ready(): raise HTTPException(503,"Test billing is not configured.")
+        with Session(engine) as db:
+            u=auth(db,request); limit(("recurring_cancel",u.id),10,3600)
+            row=db.get(RecurringTest,u.id)
+            if not row: raise HTTPException(404,"No test subscription.")
+            status=refresh_recurring(row)
+            if status not in ("cancelled","completed","expired"):
+                razor("subscriptions/"+row.subscription_id+"/cancel",{"cancel_at_cycle_end":0})
+                status=refresh_recurring(row)
+            db.commit()
+            return {"status":status}
+    @app.post("/webhooks/razorpay-test")
+    async def test_webhook(request:Request):
+        secret=os.getenv("RAZORPAY_WEBHOOK_SECRET","")
+        if not recurring_ready() or not secret: raise HTTPException(503,"Test webhook is not configured.")
+        body=await request.body()
+        if len(body)>200000: raise HTTPException(413,"Payload too large.")
+        sig=request.headers.get("x-razorpay-signature","")
+        expected=hmac.new(secret.encode(),body,hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig,expected): raise HTTPException(400,"Invalid webhook signature.")
+        try: event=json.loads(body)
+        except ValueError: raise HTTPException(400,"Invalid JSON.")
+        if not str(event.get("event","")).startswith("subscription."): return {"ok":True}
+        sid=event.get("payload",{}).get("subscription",{}).get("entity",{}).get("id","")
+        # Re-read authoritative provider status; duplicate/out-of-order events are harmless.
+        # No real access entitlement or customer charges are activated by this test webhook.
+        from starlette.concurrency import run_in_threadpool
+        def reconcile():
+            with Session(engine) as db:
+                row=db.scalar(select(RecurringTest).where(RecurringTest.subscription_id==sid).with_for_update())
+                if row: refresh_recurring(row); db.commit()
+        await run_in_threadpool(reconcile)
+        return {"ok":True}

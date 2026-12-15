@@ -129,4 +129,6 @@ def cancel(request:Request):
         if not user: raise HTTPException(401,'Sign in first.')
         user.plan='none'; db.commit()
         return {'user':public(user)}
+from platform_features import install_features
+install_features(app, engine, Base, User, current, public, PLANS, PERSISTENT, ROOT)
 app.mount('/static',StaticFiles(directory=ROOT/'static'),name='static')

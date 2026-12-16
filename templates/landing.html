@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" href="{{ url_for('static', filename='botanical-studio.webp') }}" as="image" type="image/webp">
-  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css', v='editorial-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css', v='editorial-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='editorial-1') }}">
 </head>
 <body class="lc-landing">
@@ -64,7 +64,7 @@
     <section class="lp-section lp-intro lp-container" id="tools" aria-labelledby="toolsTitle">
       <div class="lp-section-label" data-lp="toolKicker">Your farm, connected</div>
       <h2 id="toolsTitle" class="lp-section-heading lp-reveal"><span data-lp="toolHeadingOne">From leaf to field.</span><br><span class="lp-muted" data-lp="toolHeadingTwo">Everything in focus.</span></h2>
-      <p class="lp-section-lede lp-reveal" data-lp="toolDescription">Choose a tool to learn how LeafCare helps you observe, understand and act. Sign in when you're ready to use it on your own farm.</p>
+      <p class="lp-section-lede lp-reveal" data-lp="{{ 'toolDescriptionAuth' if current_user.is_authenticated else 'toolDescription' }}">{{ "Choose a tool to learn how LeafCare helps you observe, understand and act. Open your workspace to use it on your farm." if current_user.is_authenticated else "Choose a tool to learn how LeafCare helps you observe, understand and act. Sign in when you're ready to use it on your own farm." }}</p>
       <div class="lp-tool-grid lp-reveal">
         <div class="lp-tool-menu" aria-label="Explore farm capabilities">
           <button type="button" class="lp-tool active" data-tool="scan" aria-pressed="true" aria-controls="lp-tool-scan"><span class="lp-tool-icon" aria-hidden="true">◈</span><span><strong data-lp="toolScan">Plant screening</strong><small data-lp="toolScanSub">Photo-based symptom review</small></span><span class="lp-tool-arrow" aria-hidden="true">↗</span></button>
@@ -112,11 +112,11 @@
       <div class="lp-explore-image" aria-hidden="true"></div>
       <div class="lp-explore-text lp-reveal"><p class="lp-section-label" data-lp="exploreKicker">A closer perspective</p><h2 id="exploreTitle" class="lp-section-heading" data-lp="exploreHeading">Nature meets intelligence.</h2><p data-lp="exploreDescription">Explore a rotatable botanical illustration, then put LeafCare's tools to work in your own account.</p><button type="button" class="lp-button lp-button-primary" id="lpOpenModel" data-lc-open><span data-lp="exploreModel">Open 3D model</span><span aria-hidden="true">↗</span></button></div>
     </section>
-    <section class="lp-outro lp-container lp-reveal"><h2 data-lp="finalHeading">Better insight starts with a leaf.</h2><div><a class="lp-button lp-button-primary" href="{{ url_for('dashboard' if current_user.is_authenticated else 'register') }}"><span data-lp="{{ 'workspace' if current_user.is_authenticated else 'getStarted' }}">{{ 'Workspace' if current_user.is_authenticated else 'Get started' }}</span><span aria-hidden="true">↗</span></a><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}" data-lp="{{ 'workspace' if current_user.is_authenticated else 'signIn' }}">{{ 'Workspace' if current_user.is_authenticated else 'Sign in' }}</a></div></section>
+    <section class="lp-outro lp-container lp-reveal"><h2 data-lp="finalHeading">Better insight starts with a leaf.</h2><div><a class="lp-button lp-button-primary" href="{{ url_for('dashboard' if current_user.is_authenticated else 'register') }}"><span data-lp="{{ 'workspace' if current_user.is_authenticated else 'getStarted' }}">{{ 'Workspace' if current_user.is_authenticated else 'Get started' }}</span><span aria-hidden="true">↗</span></a>{% if not current_user.is_authenticated %}<a class="lp-text-link" href="{{ url_for('login') }}" data-lp="signIn">Sign in</a>{% endif %}</div></section>
   </main>
   <footer class="lp-footer lp-container"><a class="lp-brand" href="{{ url_for('welcome') }}"><span class="lp-brand-icon" aria-hidden="true"><i></i><i></i></span><span>LeafCare<span class="lp-brand-ai">AI</span></span></a><span data-lp="footerText">Plant health screening · Built for growers</span><a href="{{ url_for('owner.privacy') }}" data-lp="privacy">Privacy notice</a></footer>
   {% include "_leaf_explorer.html" %}
-  <script src="{{ url_for('static', filename='landing.js', v='editorial-1') }}" defer></script>
+  <script src="{{ url_for('static', filename='landing.js', v='editorial-2') }}" defer></script>
   <script src="{{ url_for('static', filename='immersive.js', v='editorial-1') }}" defer></script>
 </body>
 </html>

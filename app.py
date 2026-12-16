@@ -528,8 +528,6 @@ def create_app(test_config=None):
 
     @app.get("/")
     def home():
-        if current_user.is_authenticated:
-            return redirect(url_for("dashboard"))
         return render_template("landing.html")
 
     @app.get("/welcome")

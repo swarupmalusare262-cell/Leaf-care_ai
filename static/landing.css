@@ -126,3 +126,7 @@ button:disabled{cursor:not-allowed}
 html:is([lang=hi],[lang=mr]) .lc-landing :is(h1,h2,h3){letter-spacing:0;line-height:1.18}
 html:is([lang=hi],[lang=mr]) .lp-hero h1{font-size:clamp(38px,5.4vw,81px)}
 @media(max-width:760px){html:is([lang=hi],[lang=mr]) .lp-hero h1{font-size:clamp(36px,9vw,58px)}}
+
+/* Draw the small northeast indicator without depending on glyph coverage. */
+.lp-tool-arrow{position:relative;width:11px;height:11px;font-size:0;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor}
+.lp-tool-arrow::before{content:"";position:absolute;top:3.5px;right:-1px;width:13px;height:1.5px;background:currentColor;transform:rotate(-45deg)}

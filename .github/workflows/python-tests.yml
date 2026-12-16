@@ -41,6 +41,8 @@ jobs:
           node --check static/crop-library.js
           node --check static/language.js
           node tests/test_voice.cjs
+          node --check static/immersive.js
+          node tests/test_immersive.cjs
       - name: Run application tests
         env:
           FLASK_ENV: testing

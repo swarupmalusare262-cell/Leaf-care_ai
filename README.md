@@ -460,3 +460,8 @@ The [Plantulus class metadata](https://huggingface.co/KumarjitC/plantulus-doctor
 ### Scanner interaction and privacy improvements
 
 New photos reset crop selection and stale results. Limited screening applies to a single request, and the camera stops on page changes. The interface reports slow requests and times out its wait after 90 seconds (server-side processing may still finish; check history before retrying). Private responses are marked no-store. An independent healthy screening result requires an explicit visual report of no obvious symptoms; disease screening requires visible signs. This is not clinical or field validation.
+
+
+### Immersive visual experience
+
+The sign-in and overview screens use a locally hosted, AI-generated botanical photograph optimized as WebP. The optional 3-D leaf explorer renders an illustrative curved leaf mesh entirely in the browser, with touch/pointer and arrow-key rotation, reset and optional auto-rotation. It is not a scan result, plant identification, or actual sensor data. The explorer is inactive until opened, stops animation when hidden or closed, and respects reduced-motion preferences. Core screening, account, voice, weather, soil/water monitoring and robot functions are unchanged. Run `node tests/test_immersive.cjs` to check rendering and interaction logic.

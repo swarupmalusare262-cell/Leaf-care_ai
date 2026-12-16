@@ -24,12 +24,13 @@
     mr:['3D पान पहा','परस्परसंवादी पानाचे मॉडेल','पानाचा आकार आणि शिरा पाहण्यासाठी मॉडेल फिरवा.','बंद करा','डावीकडे फिरवा','उजवीकडे फिरवा','वर झुकवा','खाली झुकवा','रीसेट','आपोआप फिरवा','ओढा किंवा बाण कळा वापरा','फक्त चित्रण — ही तुमच्या झाडाची तपासणी किंवा रोगाचे निदान नाही.','या उपकरणावर 3D मॉडेल उपलब्ध नाही. तुम्ही वनस्पती तपासणी वापरू शकता.']
   };
   function translate(){
-    const code=document.getElementById('languagePicker')?.value||'en';
+    const code=window.leafcareLanguage?.()||document.getElementById('languagePicker')?.value||document.documentElement?.lang||'en';
     const labels=words[code]||words.en;
     for(const el of document.querySelectorAll('[data-lc-word]'))el.textContent=labels[Number(el.dataset.lcWord)];
     canvas.setAttribute('aria-label',labels[1]+'. '+labels[10]);
   }
   document.getElementById('languagePicker')?.addEventListener('change',translate);
+  document.addEventListener('leafcare:languagechange',translate);
   translate();
   if(typeof dialog.showModal!=='function'){open.hidden=true;return;}
   let ctx=null;try{ctx=canvas.getContext('2d',{alpha:true});}catch{}

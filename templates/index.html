@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-7') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='cinema-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='cinema-2') }}">
 </head>
 <body class="farm-workspace" data-voice-account="{{ current_user.id }}">
 <div class="farm-atmosphere" id="farmAtmosphere" aria-hidden="true"></div>
@@ -385,26 +385,7 @@
 
   <section id="weather" class="page"><div class="page-heading"><h1 data-weather-text="title">Farm weather</h1><p data-weather-text="intro">Search your town for local forecasts and field guidance.</p></div><div class="panel weather-panel"><button type="button" class="secondary" onclick="showPage('dashboard')" data-weather-text="back">Back to overview</button><form id="weatherSearch"><label for="weatherTown" data-weather-text="town">Village or town</label><div class="weather-search-row"><input id="weatherTown" required minlength="2" maxlength="100" autocomplete="off"><button class="primary" data-weather-text="search">Search</button></div></form><div id="weatherPlaces"></div><p id="weatherStatus" role="status" aria-live="polite"></p><div id="weatherResult" hidden><h2 id="weatherLocation"></h2><p id="weatherTime"></p><div id="weatherMetrics" class="weather-grid"></div><h3 data-weather-text="forecast">7-day forecast</h3><div id="weatherDays" class="weather-days"></div><h3 data-weather-text="guidance">Field guidance</h3><div id="weatherAdvice"></div><p data-weather-text="caution">General weather guidance, not a crop-specific prescription or official warning. Check local conditions and official alerts.</p><button type="button" id="weatherRefresh" class="secondary" data-weather-text="refresh">Refresh forecast</button></div><p><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data: Open-Meteo</a></p></div></section>
   <footer>LeafCare AI · Plant health screening <span><button type="button" class="feedback-footer-link" onclick="showPage('feedback')" data-feedback-text="home">Send feedback</button> · <a href="{{ url_for('owner.privacy') }}">Privacy notice</a></span></footer>
-<dialog class="lc-leaf-dialog" id="lcLeafDialog" aria-labelledby="lcLeafTitle" aria-describedby="lcLeafIntro">
-  <div class="lc-dialog-heading">
-    <div><h2 id="lcLeafTitle" data-lc-word="1">Interactive botanical model</h2><p id="lcLeafIntro" data-lc-word="2">Rotate a model leaf to explore its shape and vein structure.</p></div>
-    <button type="button" id="lcCloseLeaf" data-lc-word="3">Close</button>
-  </div>
-  <div class="lc-canvas-wrap">
-    <canvas id="lcLeafCanvas" width="720" height="400" tabindex="0" role="img" aria-label="Interactive botanical model. Drag or use arrow keys.">Interactive botanical leaf model.</canvas>
-    <div class="lc-canvas-caption" aria-hidden="true" data-lc-word="10">Drag or use arrow keys</div>
-    <p id="lcLeafFallback" data-lc-word="12" hidden>The 3D renderer is unavailable on this device. You can still use Plant Scan.</p>
-  </div>
-  <div class="lc-leaf-controls" aria-label="Model controls">
-    <button type="button" data-lc-rotate="-.35,0" data-lc-word="4">Rotate left</button>
-    <button type="button" data-lc-rotate=".35,0" data-lc-word="5">Rotate right</button>
-    <button type="button" data-lc-rotate="0,.25" data-lc-word="6">Tilt up</button>
-    <button type="button" data-lc-rotate="0,-.25" data-lc-word="7">Tilt down</button>
-    <button type="button" id="lcResetLeaf" data-lc-word="8">Reset</button>
-    <button type="button" id="lcAutoLeaf" aria-pressed="false" data-lc-word="9">Auto rotate</button>
-  </div>
-  <p class="lc-explorer-note" data-lc-word="11">Illustration only — this is not your plant scan or a disease diagnosis.</p>
-</dialog>
+{% include "_leaf_explorer.html" %}
 </main>
 <nav class="mobile-app-nav" aria-label="App navigation">
   <button type="button" class="active" data-mobile-target="dashboard" aria-current="page" aria-label="Home"><span aria-hidden="true">⌂</span><small data-app-nav-label="home">Home</small></button>
@@ -429,7 +410,7 @@
 <script src="{{ url_for('static', filename='feedback-main.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='robot.js', v='robot-58') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54-plant-scan-1') }}"></script>
-  <script src="{{ url_for('static', filename='immersive.js', v='cinema-1') }}" defer></script>
+  <script src="{{ url_for('static', filename='immersive.js', v='cinema-2') }}" defer></script>
 </body>
 </html>
 

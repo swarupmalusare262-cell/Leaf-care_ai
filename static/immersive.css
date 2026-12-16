@@ -46,7 +46,7 @@ html .farm-workspace .stat-card{transition:box-shadow .2s ease,transform .2s eas
   html .farm-workspace .stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px var(--lc-shadow)!important;}
 }
 /* Botanical explorer, isolated from scanner and production measurements. */
-html .farm-workspace .lc-leaf-dialog {
+html :is(.farm-workspace,.cinematic-auth) .lc-leaf-dialog {
   box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(92vw,880px);max-width:92vw;max-height:90dvh;overflow:auto;
   padding:clamp(16px,3vw,28px);border:1px solid #76a687!important;border-radius:24px;
   color:#edf8ed!important;background:#0c251e!important;box-shadow:0 30px 90px #000a!important;
@@ -60,10 +60,10 @@ html .farm-workspace .lc-leaf-dialog {
 #lcLeafCanvas:active{cursor:grabbing;}
 .lc-canvas-caption{position:absolute;bottom:11px;left:13px;right:13px;pointer-events:none;color:#bad7bd;font-size:12px;text-align:center;line-height:1.4;}
 .lc-leaf-controls{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0;align-items:center;}
-html .farm-workspace #lcLeafDialog button{min-height:44px;min-width:44px;padding:9px 14px;border:1px solid #6b9b7a!important;border-radius:10px;background:#1e4434!important;color:#f1fff0!important;font:700 13px 'DM Sans',sans-serif;cursor:pointer;}
-html .farm-workspace #lcLeafDialog button:hover{background:#315b43!important;}
-html .farm-workspace #lcLeafDialog button[aria-pressed=true]{background:#d2efb6!important;color:#142e22!important;}
-html .farm-workspace .lc-leaf-dialog :is(button,canvas):focus-visible{outline:2px solid #deffb3!important;outline-offset:3px;}
+html :is(.farm-workspace,.cinematic-auth) #lcLeafDialog button{min-height:44px;min-width:44px;padding:9px 14px;border:1px solid #6b9b7a!important;border-radius:10px;background:#1e4434!important;color:#f1fff0!important;font:700 13px 'DM Sans',sans-serif;cursor:pointer;}
+html :is(.farm-workspace,.cinematic-auth) #lcLeafDialog button:hover{background:#315b43!important;}
+html :is(.farm-workspace,.cinematic-auth) #lcLeafDialog button[aria-pressed=true]{background:#d2efb6!important;color:#142e22!important;}
+html :is(.farm-workspace,.cinematic-auth) .lc-leaf-dialog :is(button,canvas):focus-visible{outline:2px solid #deffb3!important;outline-offset:3px;}
 .lc-explorer-note{padding:10px 0 0;border-top:1px solid #51715a;}
 #lcLeafFallback{margin:14px;color:#eef7ee;}
 .lc-leaf-dialog:not([open]){display:none!important;}
@@ -87,3 +87,9 @@ html .farm-workspace .lc-leaf-dialog :is(button,canvas):focus-visible{outline:2p
 
 html .farm-workspace .hero.lc-immersive .hero-button{background:linear-gradient(115deg,#b8dd95,#d1efb0)!important;color:#163421!important;border-color:#e6ffcc!important;box-shadow:0 6px 18px #00150d70!important;}
 html .farm-workspace .hero.lc-immersive .hero-button::after{animation:lc-sweep 2s ease-out 1 both;display:none;}
+
+html .cinematic-auth .auth-story #lcOpenLeaf{min-height:44px;margin:4px 0 3px;padding:10px 16px;background:#113a28e8!important;color:#f1ffec!important;border:1px solid #bdedb0!important;border-radius:10px!important;box-shadow:0 5px 20px #0003!important;font-weight:750;cursor:pointer;}
+html .cinematic-auth .auth-story #lcOpenLeaf:hover{background:#2d5841!important;}
+html .cinematic-auth .auth-story #lcOpenLeaf:focus-visible{outline:2px solid #deffb3!important;outline-offset:3px;}
+#lcLeafDialog [hidden]{display:none!important;}
+@media(max-width:760px){html .cinematic-auth .auth-story.lc-immersive .auth-story-copy{margin:30px 0 0!important;}}

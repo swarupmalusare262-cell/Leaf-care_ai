@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="theme-color" content="#07353d">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='language-ui-20261216') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='cinema-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='mobile.css', v='mobile-20261216-1') }}">
 </head>
 <body class="auth-page cinematic-auth">
   <div class="auth-atmosphere" id="authAtmosphere" aria-hidden="true"></div>

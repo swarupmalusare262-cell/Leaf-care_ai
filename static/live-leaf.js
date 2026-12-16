@@ -13,15 +13,16 @@
   const fail = () => { if (wrap) { wrap.classList.remove('is-ready'); wrap.classList.add('no-3d'); wrap.removeAttribute('tabindex'); } if (labelEl) labelEl.textContent = '3D unavailable · scanning remains available'; };
   if (!wrap || !canvas || typeof THREE === 'undefined') { fail(); return; }
 
+  const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 700;
+  const mobile = smallScreen();
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' });
   } catch (e) { fail(); return; }
 
   // Use the same model at lower resolution on smaller devices.
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 700;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, smallScreen() ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -50,7 +51,7 @@
     return out.set(x, y, z);
   }
 
-  const NU = 48, NV = 120;
+  const NU = mobile ? 32 : 48, NV = mobile ? 72 : 120;
   const basePos = [];
   const geo = new THREE.BufferGeometry();
   (function build() {
@@ -85,7 +86,7 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
-  const S = smallScreen() ? 768 : 1024;
+  const S = mobile ? 512 : 1024;
 
   function drawVeins(ctx, mode) {
     const col = mode === 'color';
@@ -249,7 +250,7 @@
 
   const key = new THREE.DirectionalLight(0xfff0da, 2.4);
   key.position.set(3, 3.5, 5); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024);
   Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 16 });
   key.shadow.bias = -0.0004; key.shadow.radius = 5;
   const rim = new THREE.DirectionalLight(0x9fd0ff, 1.5); rim.position.set(-4, 2, -3);

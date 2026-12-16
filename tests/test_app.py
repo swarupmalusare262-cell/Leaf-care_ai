@@ -547,6 +547,28 @@ class LeafCareAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(User.query.count(), 0)
 
+    def test_public_landing_and_authenticated_home(self):
+        landing = self.client.get("/")
+        self.assertEqual(landing.status_code, 200)
+        self.assertIn(b"LeafCare AI", landing.data)
+        self.assertIn(b"botanical-studio.webp", landing.data)
+        self.assertIn(b'id="lcOpenLeaf"', landing.data)
+        self.assertIn(b'id="lcLeafDialog"', landing.data)
+        self.assertIn(b'href="/register"', landing.data)
+        self.assertIn(b'href="/login"', landing.data)
+        self.assertIn(b"landing.js", landing.data)
+        self.assertEqual(landing.headers.get("Cache-Control"), "private, no-store")
+        self.assertEqual(self.client.get("/welcome").status_code, 200)
+        asset = self.client.get("/static/botanical-studio.webp")
+        self.assertEqual(asset.status_code, 200)
+        self.assertEqual(asset.mimetype, "image/webp")
+        self.register()
+        self.assertEqual(self.client.get("/").headers["Location"], "/dashboard")
+        welcome = self.client.get("/welcome")
+        self.assertEqual(welcome.status_code, 200)
+        self.assertIn(b'href="/dashboard"', welcome.data)
+        self.assertEqual(welcome.headers.get("Cache-Control"), "private, no-store")
+
     def test_farmer_login_has_left_owner_tab(self):
         page = self.client.get("/login")
         self.assertEqual(page.status_code, 200)

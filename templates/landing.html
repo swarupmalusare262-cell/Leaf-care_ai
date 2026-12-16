@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c18">
+  <meta name="description" content="LeafCare AI brings plant health screening, crop guidance, farm weather, soil and water monitoring into one workspace.">
+  <title>LeafCare AI — A clearer view of your farm</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="{{ url_for('static', filename='botanical-studio.webp') }}" as="image" type="image/webp">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css', v='editorial-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='editorial-1') }}">
+</head>
+<body class="lc-landing">
+  <a class="lp-skip" href="#main" data-lp="skip">Skip to content</a>
+  <header class="lp-header">
+    <a class="lp-brand" href="{{ url_for('welcome') }}" aria-label="LeafCare AI home">
+      <span class="lp-brand-icon" aria-hidden="true"><i></i><i></i></span>
+      <span>LeafCare<span class="lp-brand-ai">AI</span></span>
+    </a>
+    <nav aria-label="Primary navigation" class="lp-nav">
+      <a href="#tools" data-lp="navTools">Tools</a>
+      <a href="#workflow" data-lp="navHow">How it works</a>
+      <a href="#explore" data-lp="navExplore">Explore</a>
+    </nav>
+    <div class="lp-header-actions">
+      <label class="lp-lang"><span class="lp-visually-hidden" data-lp="language">Choose language</span><select id="languagePicker" aria-label="Choose language"><option value="en">EN</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select></label>
+      <a class="lp-nav-cta" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}"><span data-lp="{{ 'workspace' if current_user.is_authenticated else 'signIn' }}">{{ 'Workspace' if current_user.is_authenticated else 'Sign in' }}</span><span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lp-hero lp-container" aria-labelledby="heroTitle">
+      <div class="lp-hero-content">
+        <p class="lp-kicker"><span class="lp-dot" aria-hidden="true"></span><span data-lp="heroKicker">Plant intelligence, made practical</span></p>
+        <h1 id="heroTitle"><span data-lp="heroOne">See your crops</span><br><em data-lp="heroTwo">in a new light.</em></h1>
+        <p class="lp-hero-intro" data-lp="heroDescription">Understand plant health, spot possible problems and make more informed decisions in the field — with one intelligent farming workspace.</p>
+        <div class="lp-hero-actions">
+          <a class="lp-button lp-button-primary" href="{{ url_for('dashboard' if current_user.is_authenticated else 'register') }}"><span data-lp="{{ 'workspace' if current_user.is_authenticated else 'getStarted' }}">{{ 'Workspace' if current_user.is_authenticated else 'Get started' }}</span><span aria-hidden="true">↗</span></a>
+          <a class="lp-text-link" href="#tools"><span data-lp="seeTools">Explore farming tools</span><span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="lp-hero-stage lc-immersive" aria-label="Illustration of a plant and its roots">
+        <div class="lp-stage-image"></div>
+        <div class="lp-stage-light" aria-hidden="true"></div>
+        <div class="lp-orbit" aria-hidden="true"><span></span></div>
+        <div class="lp-stage-meta">
+          <span class="lp-stage-label" data-lp="sceneLabel">A closer look at life beneath the leaf</span>
+          <button type="button" class="lp-model-button" id="lcOpenLeaf" data-lc-word="0">Explore 3D leaf</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-capabilities lp-container" aria-label="Available capabilities">
+      <div><span class="lp-cap-icon" aria-hidden="true">◉</span><div><strong data-lp="cap1">Plant health</strong><small data-lp="cap1sub">AI image screening</small></div></div>
+      <div><span class="lp-cap-icon" aria-hidden="true">≈</span><div><strong data-lp="cap2">Soil &amp; water</strong><small data-lp="cap2sub">pH monitoring</small></div></div>
+      <div><span class="lp-cap-icon" aria-hidden="true">◌</span><div><strong data-lp="cap3">3 languages</strong><small data-lp="cap3sub">English, Hindi, Marathi</small></div></div>
+      <div><span class="lp-cap-icon" aria-hidden="true">☀</span><div><strong data-lp="cap4">Field conditions</strong><small data-lp="cap4sub">Weather &amp; growing seasons</small></div></div>
+    </section>
+
+    <section class="lp-section lp-intro lp-container" id="tools" aria-labelledby="toolsTitle">
+      <div class="lp-section-label" data-lp="toolKicker">Your farm, connected</div>
+      <h2 id="toolsTitle" class="lp-section-heading lp-reveal"><span data-lp="toolHeadingOne">From leaf to field.</span><br><span class="lp-muted" data-lp="toolHeadingTwo">Everything in focus.</span></h2>
+      <p class="lp-section-lede lp-reveal" data-lp="toolDescription">Choose a tool to learn how LeafCare helps you observe, understand and act. Sign in when you're ready to use it on your own farm.</p>
+      <div class="lp-tool-grid lp-reveal">
+        <div class="lp-tool-menu" aria-label="Explore farm capabilities">
+          <button type="button" class="lp-tool active" data-tool="scan" aria-pressed="true" aria-controls="lp-tool-scan"><span class="lp-tool-icon" aria-hidden="true">◈</span><span><strong data-lp="toolScan">Plant screening</strong><small data-lp="toolScanSub">Photo-based symptom review</small></span><span class="lp-tool-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="lp-tool" data-tool="soil" aria-pressed="false" aria-controls="lp-tool-soil"><span class="lp-tool-icon" aria-hidden="true">≈</span><span><strong data-lp="toolSoil">Soil &amp; water</strong><small data-lp="toolSoilSub">Explore pH readings</small></span><span class="lp-tool-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="lp-tool" data-tool="voice" aria-pressed="false" aria-controls="lp-tool-voice"><span class="lp-tool-icon" aria-hidden="true">◖</span><span><strong data-lp="toolVoice">Voice assistant</strong><small data-lp="toolVoiceSub">Ask in your language</small></span><span class="lp-tool-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="lp-tool" data-tool="weather" aria-pressed="false" aria-controls="lp-tool-weather"><span class="lp-tool-icon" aria-hidden="true">☀</span><span><strong data-lp="toolWeather">Weather &amp; field</strong><small data-lp="toolWeatherSub">Plan around local conditions</small></span><span class="lp-tool-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="lp-tool" data-tool="robot" aria-pressed="false" aria-controls="lp-tool-robot"><span class="lp-tool-icon" aria-hidden="true">⌘</span><span><strong data-lp="toolRobot">Robot control centre</strong><small data-lp="toolRobotSub">Connected hardware tools</small></span><span class="lp-tool-arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <div class="lp-tool-panels">
+          <article class="lp-tool-panel lp-panel-scan" id="lp-tool-scan">
+            <div class="lp-demo-visual lp-scan-visual" aria-hidden="true"><div class="lp-photo-frame"><div class="lp-mini-scan"></div><span></span></div></div>
+            <div class="lp-panel-content"><h3 data-lp="scanHeading">Give the leaf a closer look.</h3><p data-lp="scanDescription">Upload a clear photo or open the camera. The AI reviews visible signs and suggests practical next steps, with uncertainty when evidence is incomplete.</p><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}"><span data-lp="openWorkspace">Open the workspace</span><span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="lp-tool-panel" id="lp-tool-soil" hidden>
+            <div class="lp-demo-visual lp-lab-visual" aria-hidden="true"><div class="lp-ph-scale"><span>0</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>14</span></div><div class="lp-lab-word">pH</div></div>
+            <div class="lp-panel-content"><h3 data-lp="soilHeading">Start with the growing environment.</h3><p data-lp="soilDescription">Review manual pH values or connect compatible sensors for soil and water monitoring. Use the guidance alongside calibrated readings and crop-specific advice.</p><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}"><span data-lp="openWorkspace">Open the workspace</span><span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="lp-tool-panel" id="lp-tool-voice" hidden>
+            <div class="lp-demo-visual lp-voice-visual" aria-hidden="true"><span class="lp-speech-orb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="lp-voice-languages">English · हिन्दी · मराठी</div></div>
+            <div class="lp-panel-content"><h3 data-lp="voiceHeading">Farming questions, spoken simply.</h3><p data-lp="voiceDescription">Ask questions about plant care in English, Hindi or Marathi. Voice availability depends on your device and the configured service.</p><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}"><span data-lp="openWorkspace">Open the workspace</span><span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="lp-tool-panel" id="lp-tool-weather" hidden>
+            <div class="lp-demo-visual lp-weather-visual" aria-hidden="true"><div class="lp-sun"></div><div class="lp-weather-hills"></div></div>
+            <div class="lp-panel-content"><h3 data-lp="weatherHeading">Look ahead before you head out.</h3><p data-lp="weatherDescription">Search for your village or town to check the local forecast and general field guidance. Always verify current conditions and official alerts.</p><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}"><span data-lp="openWorkspace">Open the workspace</span><span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="lp-tool-panel" id="lp-tool-robot" hidden>
+            <div class="lp-demo-visual lp-robot-visual" aria-hidden="true"><div class="lp-hardware"><span>⌘</span><i></i><i></i><i></i></div></div>
+            <div class="lp-panel-content"><h3 data-lp="robotHeading">Bring compatible devices into view.</h3><p data-lp="robotDescription">The robot control centre is designed to review connected-device readings and plant images. Live sensing and actuation require actual compatible hardware and safe configuration.</p><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}"><span data-lp="openWorkspace">Open the workspace</span><span aria-hidden="true">↗</span></a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="lp-section lp-workflow lp-container" aria-labelledby="workflowTitle">
+      <p class="lp-section-label" data-lp="flowKicker">How it works</p>
+      <h2 id="workflowTitle" class="lp-section-heading lp-reveal" data-lp="flowHeading">A clearer next step.</h2>
+      <div class="lp-steps lp-reveal">
+        <article><div class="lp-step-index">01 <span aria-hidden="true">↘</span></div><h3 data-lp="step1">Observe</h3><p data-lp="step1desc">Capture a clear image of your plant and add field details when you know them.</p></article>
+        <article><div class="lp-step-index">02 <span aria-hidden="true">↘</span></div><h3 data-lp="step2">Understand</h3><p data-lp="step2desc">Review the AI's screening results, possible issues and uncertainties.</p></article>
+        <article><div class="lp-step-index">03 <span aria-hidden="true">↗</span></div><h3 data-lp="step3">Act with care</h3><p data-lp="step3desc">Read the guidance, keep a history and consult a local expert when needed.</p></article>
+      </div>
+    </section>
+
+    <section class="lp-explore lp-container" id="explore" aria-labelledby="exploreTitle">
+      <div class="lp-explore-image" aria-hidden="true"></div>
+      <div class="lp-explore-text lp-reveal"><p class="lp-section-label" data-lp="exploreKicker">A closer perspective</p><h2 id="exploreTitle" class="lp-section-heading" data-lp="exploreHeading">Nature meets intelligence.</h2><p data-lp="exploreDescription">Explore a rotatable botanical illustration, then put LeafCare's tools to work in your own account.</p><button type="button" class="lp-button lp-button-primary" id="lpOpenModel" data-lc-open><span data-lp="exploreModel">Open 3D model</span><span aria-hidden="true">↗</span></button></div>
+    </section>
+    <section class="lp-outro lp-container lp-reveal"><h2 data-lp="finalHeading">Better insight starts with a leaf.</h2><div><a class="lp-button lp-button-primary" href="{{ url_for('dashboard' if current_user.is_authenticated else 'register') }}"><span data-lp="{{ 'workspace' if current_user.is_authenticated else 'getStarted' }}">{{ 'Workspace' if current_user.is_authenticated else 'Get started' }}</span><span aria-hidden="true">↗</span></a><a class="lp-text-link" href="{{ url_for('dashboard' if current_user.is_authenticated else 'login') }}" data-lp="{{ 'workspace' if current_user.is_authenticated else 'signIn' }}">{{ 'Workspace' if current_user.is_authenticated else 'Sign in' }}</a></div></section>
+  </main>
+  <footer class="lp-footer lp-container"><a class="lp-brand" href="{{ url_for('welcome') }}"><span class="lp-brand-icon" aria-hidden="true"><i></i><i></i></span><span>LeafCare<span class="lp-brand-ai">AI</span></span></a><span data-lp="footerText">Plant health screening · Built for growers</span><a href="{{ url_for('owner.privacy') }}" data-lp="privacy">Privacy notice</a></footer>
+  {% include "_leaf_explorer.html" %}
+  <script src="{{ url_for('static', filename='landing.js', v='editorial-1') }}" defer></script>
+  <script src="{{ url_for('static', filename='immersive.js', v='editorial-1') }}" defer></script>
+</body>
+</html>

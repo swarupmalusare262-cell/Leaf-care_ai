@@ -32,7 +32,9 @@
   document.getElementById('languagePicker')?.addEventListener('change',translate);
   document.addEventListener('leafcare:languagechange',translate);
   translate();
-  if(typeof dialog.showModal!=='function'){open.hidden=true;return;}
+  const openers=[open,...document.querySelectorAll('[data-lc-open]')];
+  if(typeof dialog.showModal!=='function'){openers.forEach(button=>button.hidden=true);return;}
+  let returnFocus=open;
   let ctx=null;try{ctx=canvas.getContext('2d',{alpha:true});}catch{}
   const close=document.getElementById('lcCloseLeaf'),auto=document.getElementById('lcAutoLeaf');
   let yaw=-.42,pitch=.20,roll=-.52,spinning=false,frame=0,last=0,drag=null,resizeObserver=null;
@@ -122,15 +124,15 @@
     if(spinning&&dialog.open&&!document.hidden){last=performance.now();frame=requestAnimationFrame(animate);}
   }
   function rotateBy(dx,dy){if(spinning)setAuto(false);yaw=(yaw+dx)%TAU;pitch=clamp(pitch+dy,-1.35,1.35);draw();}
-  open.addEventListener('click',()=>{
-    translate();dialog.showModal();
+  openers.forEach(button=>button.addEventListener('click',()=>{
+    returnFocus=button;translate();dialog.showModal();
     if(!ctx){canvas.hidden=true;document.getElementById('lcLeafFallback').hidden=false;dialog.querySelector('.lc-canvas-caption').hidden=true;dialog.querySelector('.lc-leaf-controls').hidden=true;close.focus();return;}
     draw();
     if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(draw);resizeObserver.observe(canvas);}
     close.focus();
-  });
+  }));
   close.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{setAuto(false);resizeObserver?.disconnect();resizeObserver=null;drag=null;open.focus();});
+  dialog.addEventListener('close',()=>{setAuto(false);resizeObserver?.disconnect();resizeObserver=null;drag=null;returnFocus.focus();});
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   document.getElementById('lcResetLeaf').addEventListener('click',()=>{setAuto(false);yaw=-.42;pitch=.20;draw();});
   for(const button of dialog.querySelectorAll('[data-lc-rotate]'))button.addEventListener('click',()=>{const [x,y]=button.dataset.lcRotate.split(',').map(Number);rotateBy(x,y);});

@@ -23,7 +23,7 @@
   <main class="auth-layout">
     <section class="auth-story lc-immersive">
       <div class="lc-scene" aria-hidden="true"></div>
-      <a class="auth-brand" href="{{ url_for('login') }}">
+      <a class="auth-brand" href="{{ url_for('welcome') }}">
         <span class="auth-brand-icon">✿</span>
         <span>LeafCare<span class="brand-ai">AI</span><small>SMART FARMING</small></span>
       </a>
@@ -124,7 +124,7 @@
           {{ "Already have an account?" if mode == "register" else "New to LeafCare AI?" }}
           <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ "Log in" if mode == "register" else "Create an account" }}</a>
         </p>
-        <a class="auth-back" href="{{ url_for('login') }}">LeafCare AI <span>·</span> Plant health workspace</a>
+        <a class="auth-back" href="{{ url_for('welcome') }}">LeafCare AI <span>·</span> Plant health workspace</a>
       </div>
     </section>
   </main>

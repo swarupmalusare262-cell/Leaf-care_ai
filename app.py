@@ -482,7 +482,7 @@ def create_app(test_config=None):
     def protect_private_responses(response):
         # Account pages, scan history, robot controls and API responses
         # must never be stored by shared browser/proxy caches.
-        if request.path.startswith(("/dashboard", "/api/", "/owner", "/feedback", "/robot", "/login", "/register", "/logout")):
+        if request.path in ("/", "/welcome") or request.path.startswith(("/dashboard", "/api/", "/owner", "/feedback", "/robot", "/login", "/register", "/logout")):
             response.headers["Cache-Control"] = "private, no-store"
             response.headers["Pragma"] = "no-cache"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -528,7 +528,13 @@ def create_app(test_config=None):
 
     @app.get("/")
     def home():
-        return redirect(url_for("dashboard"))
+        if current_user.is_authenticated:
+            return redirect(url_for("dashboard"))
+        return render_template("landing.html")
+
+    @app.get("/welcome")
+    def welcome():
+        return render_template("landing.html")
 
     @app.route("/register", methods=["GET", "POST"])
     def register():

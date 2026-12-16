@@ -465,3 +465,8 @@ New photos reset crop selection and stale results. Limited screening applies to 
 ### Immersive visual experience
 
 The sign-in and overview screens use a locally hosted, AI-generated botanical photograph optimized as WebP. The optional 3-D leaf explorer renders an illustrative curved leaf mesh entirely in the browser, with touch/pointer and arrow-key rotation, reset and optional auto-rotation. It is not a scan result, plant identification, or actual sensor data. The explorer is inactive until opened, stops animation when hidden or closed, and respects reduced-motion preferences. Core screening, account, voice, weather, soil/water monitoring and robot functions are unchanged. Run `node tests/test_immersive.cjs` to check rendering and interaction logic.
+
+
+### Public introductory website
+
+Unauthenticated visitors now see a standalone LeafCare product introduction at `/`; authenticated visitors still go directly to their dashboard, and `/welcome` shows the introduction in either state. Original optimized botanical artwork, motion-aware scrolling, an interactive tool menu and the shared illustrative 3D explorer are self-contained; no new third-party runtime library or paid service is needed. Sign-in, registration and authenticated farming tools remain separate. The introduction describes tools rather than displaying invented scan results or unverified sensor data. Run `node tests/test_landing.cjs` for the interaction and language checks.

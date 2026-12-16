@@ -43,6 +43,8 @@ jobs:
           node tests/test_voice.cjs
           node --check static/immersive.js
           node tests/test_immersive.cjs
+          node --check static/landing.js
+          node tests/test_landing.cjs
       - name: Run application tests
         env:
           FLASK_ENV: testing

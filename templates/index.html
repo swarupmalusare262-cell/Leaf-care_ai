@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='language-ui-20261216') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='cinema-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='live-leaf.css', v='3d-1') }}">
 </head>
 <body class="farm-workspace" data-voice-account="{{ current_user.id }}">
 <div class="farm-atmosphere" id="farmAtmosphere" aria-hidden="true"></div>
@@ -96,6 +97,13 @@
 
   <section id="scanner" class="page">
     <div class="page-heading"><div class="eyebrow">PLANT HEALTH ANALYSIS</div><h1>Plant Scan</h1><p>Upload or capture a clear plant photo for AI disease screening.</p></div>
+    <section class="live-leaf-scan-banner" aria-labelledby="live-leaf-heading">
+      <div class="live-leaf-intro"><p class="live-leaf-kicker" data-live-leaf="kicker">AI PLANT HEALTH SCREENING</p><h2 id="live-leaf-heading" data-live-leaf="heading">A closer look at your leaf.</h2><p data-live-leaf="description">Upload a clear photo below. The interactive botanical model illustrates the screening process, not your actual plant.</p></div>
+      <div id="stageWrap" class="live-leaf-stage live-leaf-scanner" tabindex="0" role="group" aria-label="Interactive three-dimensional botanical illustration. Drag or use arrow keys.">
+          <canvas id="stage" aria-hidden="true"></canvas>
+          <span class="live-leaf-caption" id="stageStateText" aria-live="polite">Drag or use arrow keys · illustration only</span>
+        </div>
+    </section>
     <div class="scanner-layout">
       <div class="panel upload-panel">
         <div class="panel-title"><div><h3>Upload plant image</h3><p>Upload a clear close-up of an affected leaf. AI will try to identify the plant automatically.</p></div><span class="step">STEP 01</span></div>
@@ -411,6 +419,8 @@
 <script src="{{ url_for('static', filename='robot.js', v='robot-58') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54-plant-scan-1') }}"></script>
   <script src="{{ url_for('static', filename='immersive.js', v='cinema-2') }}" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
+  <script src="{{ url_for('static', filename='live-leaf.js', v='3d-1') }}" defer></script>
 </body>
 </html>
 

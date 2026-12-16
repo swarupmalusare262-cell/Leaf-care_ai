@@ -798,10 +798,14 @@ def create_app(test_config=None):
                         return incomplete_identification(review=review, reason=vision_failure or "classifier_unavailable")
                     return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
                 try:
-                    raw_result = get_model_client().predict(
-                        handle_file(str(saved_path)),
-                        api_name=API_NAME,
-                    )
+                    model_started = time.monotonic()
+                    try:
+                        raw_result = get_model_client().predict(
+                            handle_file(str(saved_path)),
+                            api_name=API_NAME,
+                        )
+                    finally:
+                        app.logger.info("Hosted plant model request duration: %.2fs", time.monotonic() - model_started)
                 finally:
                     _prediction_lock.release()
                 predicted_class, is_sick, sickness, raw_top_predictions = (

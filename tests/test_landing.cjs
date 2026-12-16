@@ -29,3 +29,29 @@ picker.value='en';picker.emit('change');assert.equal(hero.textContent,'See your 
 assert.equal(reveal.classList.contains('lp-pending'),true);intersectionHandler([{target:reveal,isIntersecting:true}]);assert.equal(reveal.classList.contains('lp-pending'),false);
 media.matches=true;media.emit('change');assert.equal(reveal.classList.contains('lp-pending'),false);assert.equal(observed.length,0);
 console.log('Landing tool panels, accessible states, multilingual labels, persisted locale and scroll reveal passed.');
+
+
+// Cinematic scroll rendering is progressive and respects motion preferences.
+{
+  const raw=fs.readFileSync('static/cinema.js','utf8');
+  const scene=new El(), vars={};
+  scene.style={setProperty:(k,v)=>vars[k]=v};
+  scene.getBoundingClientRect=()=>({top:scene.top,left:0,width:1440,height:800});
+  const motion=new El(),pointer=new El();motion.matches=false;pointer.matches=true;
+  let queued=null;
+  const viewport={innerHeight:900,innerWidth:1440,listeners:{},addEventListener(k,fn){this.listeners[k]=fn;}};
+  vm.runInNewContext(raw,{document:{querySelectorAll:()=>[scene]},window:viewport,
+    matchMedia:q=>q.includes('prefers-reduced-motion')?motion:pointer,
+    requestAnimationFrame:fn=>{queued=fn;return 1;}});
+  const frame=()=>{const fn=queued;queued=null;fn();};
+  frame();const initial=Number(vars['--cinema-scroll']);
+  scene.top=-400;viewport.listeners.scroll();frame();
+  assert.ok(Number(vars['--cinema-scroll'])>initial);
+  scene.emit('pointermove',{pointerType:'mouse',clientX:1100,clientY:200});frame();
+  assert.ok(parseFloat(vars['--cinema-pointer-x'])>0);
+  motion.matches=true;motion.emit('change');frame();
+  assert.equal(vars['--cinema-scroll'],'0');
+  assert.equal(vars['--cinema-drift'],'0.00px');
+  assert.equal(vars['--cinema-pointer-x'],'0.00px');
+  console.log('Cinematic scroll, pointer depth, and reduced-motion fallback passed.');
+}

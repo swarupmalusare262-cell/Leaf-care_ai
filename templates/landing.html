@@ -10,9 +10,11 @@
   <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preload" href="{{ url_for('static', filename='botanical-studio.webp') }}" as="image" type="image/webp">
+  <link rel="preload" href="{{ url_for('static', filename='farm-cinema.webp') }}" as="image" type="image/webp">
+  <link rel="prefetch" href="{{ url_for('static', filename='botanical-studio.webp') }}" as="image" type="image/webp">
   <link rel="stylesheet" href="{{ url_for('static', filename='landing.css', v='editorial-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='editorial-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cinema.css', v='1') }}">
 </head>
 <body class="lc-landing">
   <a class="lp-skip" href="#main" data-lp="skip">Skip to content</a>
@@ -33,7 +35,7 @@
   </header>
 
   <main id="main">
-    <section class="lp-hero lp-container" aria-labelledby="heroTitle">
+    <section class="lp-hero lp-container lp-cinema-hero" aria-labelledby="heroTitle">
       <div class="lp-hero-content">
         <p class="lp-kicker"><span class="lp-dot" aria-hidden="true"></span><span data-lp="heroKicker">Plant intelligence, made practical</span></p>
         <h1 id="heroTitle"><span data-lp="heroOne">See your crops</span><br><em data-lp="heroTwo">in a new light.</em></h1>
@@ -43,10 +45,10 @@
           <a class="lp-text-link" href="#tools"><span data-lp="seeTools">Explore farming tools</span><span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <div class="lp-hero-stage lc-immersive" aria-label="Illustration of a plant and its roots">
-        <div class="lp-stage-image"></div>
+      <div class="lp-hero-stage lc-immersive" role="group" aria-label="Cinematic farm and plant imagery">
+        <div class="lp-stage-image" aria-hidden="true"></div>
         <div class="lp-stage-light" aria-hidden="true"></div>
-        <div class="lp-orbit" aria-hidden="true"><span></span></div>
+        <div class="lp-cinema-glow" aria-hidden="true"></div>
         <div class="lp-stage-meta">
           <span class="lp-stage-label" data-lp="sceneLabel">A closer look at life beneath the leaf</span>
           <button type="button" class="lp-model-button" id="lcOpenLeaf" data-lc-word="0">Explore 3D leaf</button>
@@ -108,7 +110,7 @@
       </div>
     </section>
 
-    <section class="lp-explore lp-container" id="explore" aria-labelledby="exploreTitle">
+    <section class="lp-explore lp-container lp-cinema-explore" id="explore" aria-labelledby="exploreTitle">
       <div class="lp-explore-image" aria-hidden="true"></div>
       <div class="lp-explore-text lp-reveal"><p class="lp-section-label" data-lp="exploreKicker">A closer perspective</p><h2 id="exploreTitle" class="lp-section-heading" data-lp="exploreHeading">Nature meets intelligence.</h2><p data-lp="exploreDescription">Explore a rotatable botanical illustration, then put LeafCare's tools to work in your own account.</p><button type="button" class="lp-button lp-button-primary" id="lpOpenModel" data-lc-open><span data-lp="exploreModel">Open 3D model</span><span aria-hidden="true">↗</span></button></div>
     </section>
@@ -118,5 +120,7 @@
   {% include "_leaf_explorer.html" %}
   <script src="{{ url_for('static', filename='landing.js', v='editorial-2') }}" defer></script>
   <script src="{{ url_for('static', filename='immersive.js', v='editorial-1') }}" defer></script>
+  <script src="{{ url_for('static', filename='cinema.js', v='1') }}" defer></script>
 </body>
 </html>
+

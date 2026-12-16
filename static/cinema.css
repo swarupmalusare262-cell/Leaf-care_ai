@@ -1,0 +1,65 @@
+/* Original LeafCare cinematic layout. Scene images are existing LeafCare artwork.
+   Keep all controls usable without JavaScript and reduce motion on request. */
+body.lc-landing{--lp-bg:#0b1711;--lp-panel:#14251b;--lp-accent:#d7f4b0;--lp-text:#f7f7e9;--lp-line:#354a37}
+.lp-header{max-width:none;padding-block:14px;background:#0a1711f0;border-bottom-color:#86a17b35}
+.lp-nav{border:0;background:none;border-radius:0}
+.lp-header .lp-nav a{font-size:14px}
+.lp-nav-cta{border-radius:100px;padding-inline:17px}
+.lp-button{border-radius:100px;padding-inline:24px}
+.lp-cinema-hero{max-width:none;min-height:max(680px,calc(100svh - 76px));position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;padding-block:clamp(84px,13vh,180px) 130px;--cinema-scroll:0;--cinema-drift:0px}
+.lp-cinema-hero .lp-hero-stage{position:absolute;inset:0;z-index:0;isolation:isolate;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none;overflow:hidden;pointer-events:none}
+.lp-cinema-hero .lp-stage-image{inset:-4%;background:#13271a url('farm-cinema.webp') center 50%/cover no-repeat;transform:translate3d(var(--cinema-pointer-x,0px),calc(var(--cinema-drift) + var(--cinema-pointer-y,0px)),0) scale(calc(1.06 + var(--cinema-scroll) * .08));transition:none}
+.lp-cinema-hero .lp-stage-light{z-index:0;animation:none;background:linear-gradient(90deg,rgba(5,20,12,.93) 0%,rgba(5,20,12,.73) 33%,rgba(5,20,12,.20) 63%,transparent 90%),linear-gradient(0deg,#0b1711 1%,#0b171100 29%),linear-gradient(180deg,#0b171148 0%,transparent 22%)}
+.lp-cinema-glow{position:absolute;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 73% 14%,#f7da873b 0%,transparent 31%);mix-blend-mode:screen;animation:lc-cinema-breathe 8s ease-in-out infinite alternate}
+@keyframes lc-cinema-breathe{from{opacity:.22;transform:translate3d(-1%,0,0)}to{opacity:.90;transform:translate3d(1%,1%,0)}}
+.lp-cinema-hero .lp-hero-content{max-width:min(900px,68vw);position:relative;z-index:2;text-shadow:0 3px 30px #07130dae}
+.lp-cinema-hero h1{font-size:clamp(62px,8.2vw,130px);line-height:1.01;letter-spacing:-.083em;max-width:none}
+.lp-cinema-hero h1 em{color:#d9f4b5}
+.lp-cinema-hero .lp-hero-intro{max-width:520px;color:#e0ecdb;font-size:clamp(16px,1.55vw,22px)}
+.lp-cinema-hero .lp-stage-meta{inset:auto var(--lp-pad) 45px auto;justify-content:flex-end;gap:15px;pointer-events:auto;z-index:3}
+.lp-cinema-hero .lp-stage-label{max-width:230px;color:#e2ead9}
+.lp-cinema-hero .lp-model-button{background:#12231dc9;backdrop-filter:blur(12px);border-radius:100px;padding-inline:17px}
+.lp-capabilities{max-width:none;margin-block:0;background:#0d1b13}
+.lp-capabilities>div{padding-block:28px;border-block-color:#455c3f}
+.lp-intro{padding-block:clamp(80px,11vw,160px) 36px}
+.lp-tool-grid{gap:18px}
+.lp-tool-panel{min-height:500px}
+.lp-tool,.lp-tool-panels{border-radius:16px}
+.lp-tool-panel .lp-demo-visual{min-height:275px}
+.lp-scan-visual{background-position:65% 44%}
+.lp-panel-content{background:linear-gradient(160deg,#193423,#102016)}
+.lp-reveal{transition:transform .82s cubic-bezier(.17,.75,.25,1),opacity .82s ease}
+.lp-reveal.lp-pending{transform:translateY(38px);opacity:.02}
+.lp-cinema-explore{position:relative;isolation:isolate;overflow:hidden;max-width:none;display:flex;align-items:center;min-height:clamp(530px,82vh,860px);padding-block:100px;--cinema-scroll:0;--cinema-drift:0px}
+.lp-cinema-explore .lp-explore-image{position:absolute;z-index:-2;inset:-4%;aspect-ratio:auto;border:0;border-radius:0;background:#102018 url('botanical-studio.webp') 80% center/cover no-repeat;box-shadow:none;transform:translate3d(0,var(--cinema-drift),0) scale(1.06)}
+.lp-cinema-explore::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#081a10ed 0%,#081a10bc 28%,#081a1030 62%,transparent 88%),linear-gradient(0deg,#0b1711 0%,transparent 22%,transparent 81%,#0b1711 100%);pointer-events:none}
+.lp-cinema-explore .lp-explore-text{max-width:560px}
+.lp-cinema-explore .lp-explore-text .lp-section-heading{font-size:clamp(46px,6.8vw,104px);max-width:600px}
+.lp-cinema-explore .lp-explore-text p:not(.lp-section-label){color:#e0ead7;text-shadow:0 2px 16px #06110c}
+.lp-outro{margin-top:0;border-top:0}
+html:is([lang=hi],[lang=mr]) .lp-cinema-hero h1{letter-spacing:0;font-size:clamp(44px,6.4vw,94px);line-height:1.2}
+@media(max-width:1050px){.lp-cinema-hero{min-height:max(650px,calc(100svh - 76px))}.lp-cinema-hero h1{font-size:clamp(56px,8.4vw,94px)}.lp-cinema-hero .lp-hero-content{max-width:75vw}}
+@media(max-width:760px){
+ .lp-header{padding-block:10px}.lp-header .lp-nav a{font-size:13px}
+ .lp-cinema-hero{min-height:max(675px,calc(100svh - 110px));align-items:flex-end;padding-block:260px 110px}
+ .lp-cinema-hero .lp-hero-content{max-width:100%;width:100%}
+ .lp-cinema-hero h1{font-size:clamp(48px,11vw,75px);line-height:.99;letter-spacing:-.07em}
+ .lp-cinema-hero .lp-hero-intro{font-size:16px}
+ .lp-cinema-hero .lp-stage-image{background-position:71% 28%;background-size:auto 78%;background-color:#0b1711;background-repeat:no-repeat;inset:0;transform:translate3d(0,var(--cinema-drift),0) scale(1.025)}
+ .lp-cinema-hero .lp-stage-light{background:linear-gradient(0deg,#0b1711 0%,#0b1711 29%,#0b1711d9 47%,#0b171130 76%,#0b171108 100%)}
+ .lp-cinema-hero .lp-stage-meta{inset:auto var(--lp-pad) 24px;justify-content:space-between;flex-wrap:nowrap}
+ .lp-cinema-hero .lp-stage-label{max-width:145px}
+ .lp-capabilities>div{padding-block:14px}
+ .lp-tool-panel{min-height:390px}.lp-tool-panel .lp-demo-visual{min-height:215px}
+ .lp-cinema-explore{min-height:630px;align-items:flex-end;padding-block:340px 65px}
+ .lp-cinema-explore .lp-explore-image{background-size:auto 72%;background-position:53% 1%;inset:0;background-color:#0b1711}
+ .lp-cinema-explore::after{background:linear-gradient(0deg,#0b1711 0%,#0b1711 24%,#0b1711df 42%,#0b171100 77%,#0b17113b 100%)}
+ .lp-cinema-explore .lp-explore-text .lp-section-heading{font-size:clamp(38px,10vw,60px)}
+ html:is([lang=hi],[lang=mr]) .lp-cinema-hero h1{font-size:clamp(39px,9vw,65px)}
+}
+@media(max-width:360px){.lp-header{padding-inline:12px;gap:6px}.lp-brand{font-size:17px;gap:5px}.lp-brand-icon{width:26px;height:26px;flex-basis:26px}.lp-header-actions{gap:5px}.lp-nav-cta{padding-inline:8px}.lp-cinema-hero .lp-stage-meta{gap:5px}.lp-cinema-hero .lp-stage-label{max-width:112px}}
+@media(prefers-reduced-motion:reduce){
+ .lp-cinema-hero .lp-stage-image,.lp-cinema-explore .lp-explore-image{transform:none!important}
+ .lp-cinema-glow{animation:none!important}
+ .lp-reveal.lp-pending{transform:none;opacity:1}
+}

@@ -15,7 +15,7 @@
   <title>LeafCare AI | Plant Health Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2-auto-7') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='language-ui-20261216') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='cinema-3') }}">
 </head>
@@ -47,7 +47,7 @@
   <header class="topbar">
     <div class="mobile-brand">✿ LeafCare AI</div>
     <div class="crumb">Workspace <span>/</span> <b id="crumbName">Overview</b></div>
-    <div class="top-right"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span>Dark mode</span></button><label class="language-control" for="languagePicker">🌐 <select id="languagePicker" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><span class="status-dot"></span> Hosted AI screening <details class="account-menu"><summary class="account-trigger"><span class="top-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span><span>My account</span><span aria-hidden="true">⌄</span></summary><div class="account-panel"><b>Account details</b><dl><dt>Full name</dt><dd>{{ current_user.full_name }}</dd><dt>Email address</dt><dd>{{ current_user.email }}</dd></dl><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="account-logout" type="submit">Log out</button></form></div></details></div>
+    <div class="top-right"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span>Dark mode</span></button><label class="language-control" for="languagePicker">🌐 <select id="languagePicker" data-language-picker aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><span class="model-status"><span class="status-dot" aria-hidden="true"></span> Hosted AI screening</span> <details class="account-menu"><summary class="account-trigger"><span class="top-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span><span>My account</span><span aria-hidden="true">⌄</span></summary><div class="account-panel"><b>Account details</b><dl><dt>Full name</dt><dd>{{ current_user.full_name }}</dd><dt>Email address</dt><dd>{{ current_user.email }}</dd></dl><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="account-logout" type="submit">Log out</button></form></div></details></div>
   </header>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -60,7 +60,7 @@
 
   <section id="dashboard" class="page active-page">
     <div class="welcome">
-      <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1>Good day, {{ current_user.full_name }} </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
+      <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1><span>Good day,</span> <span data-no-translate>{{ current_user.full_name }}</span> </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
       <div class="home-actions"><button type="button" class="secondary" onclick="showPage('robot')">⚙ Farm robot</button><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-water-shortcut" id="homeWaterShortcut" aria-label="Water pH Monitor"><span aria-hidden="true">💧</span> <span data-water-text="home">Water pH Monitor</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Plant Scan</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
     </div>
     <div class="hero lc-immersive">
@@ -399,7 +399,7 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js', v='plant-scan-1-auto-7') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='language-20261216') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
 <script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-7') }}"></script>
 <script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-7') }}"></script>

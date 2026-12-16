@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='landing.css', v='editorial-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='editorial-1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='cinema.css', v='3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='live-leaf.css', v='3d-1') }}">
 </head>
 <body class="lc-landing">
   <a class="lp-skip" href="#main" data-lp="skip">Skip to content</a>
@@ -48,6 +49,10 @@
       <div class="lp-hero-stage lc-immersive" role="group" aria-label="Cinematic farm and plant imagery">
         <div class="lp-stage-image" aria-hidden="true"></div>
         <div class="lp-stage-light" aria-hidden="true"></div>
+        <div id="stageWrap" class="live-leaf-stage live-leaf-public" tabindex="0" role="group" aria-label="Interactive three-dimensional botanical illustration. Drag or use arrow keys.">
+          <canvas id="stage" aria-hidden="true"></canvas>
+          <span class="live-leaf-caption" id="stageStateText" aria-live="polite">Drag or use arrow keys · illustration only</span>
+        </div>
         <div class="lp-cinema-glow" aria-hidden="true"></div>
         <div class="lp-optical-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
         <div class="lp-stage-meta">
@@ -122,6 +127,8 @@
   <script src="{{ url_for('static', filename='landing.js', v='editorial-2') }}" defer></script>
   <script src="{{ url_for('static', filename='immersive.js', v='editorial-1') }}" defer></script>
   <script src="{{ url_for('static', filename='cinema.js', v='3') }}" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
+  <script src="{{ url_for('static', filename='live-leaf.js', v='3d-1') }}" defer></script>
 </body>
 </html>
 

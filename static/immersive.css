@@ -8,7 +8,7 @@ html .cinematic-auth .auth-story.lc-immersive {
 }
 .lc-immersive .lc-scene {
   position:absolute; inset:-3%; z-index:-1; pointer-events:none; overflow:hidden;
-  background:#10372d url('farm-cinema.webp') 66% 50%/cover no-repeat;
+  background:#10372d url('leaf-detail-cinema.webp') 66% 50%/cover no-repeat;
   transform:translate3d(var(--lc-depth-x),var(--lc-depth-y),0) scale(1.035);
   transition:transform .45s cubic-bezier(.2,.65,.3,1);
 }
@@ -96,3 +96,14 @@ html .cinematic-auth .auth-story #lcOpenLeaf:focus-visible{outline:2px solid #de
 
 html .lc-landing #lcLeafDialog .lc-dialog-heading h2{letter-spacing:-.035em;}
 html .lc-landing #lcLeafDialog p{margin-top:0;}
+
+/* Keep the new botanical photograph coherent across welcome, account and dashboard. */
+html .farm-workspace .hero.lc-immersive::before {
+ background:linear-gradient(90deg,#06100cee 0%,#06120cdb 32%,#081c1142 66%,transparent 100%)!important;
+}
+html .cinematic-auth .auth-story.lc-immersive::after {
+ background:linear-gradient(180deg,#06110caa 0%,transparent 33%,#06140d36 50%,#06110cfa 100%),linear-gradient(90deg,#07170c60,transparent 90%);
+}
+@media(max-width:760px){
+ html .cinematic-auth .auth-story.lc-immersive::after{background:linear-gradient(90deg,#07130eea,#092d2270);}
+}

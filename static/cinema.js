@@ -38,3 +38,27 @@
   fine.addEventListener?.('change', () => { coords.clear(); schedule(); });
   schedule();
 })();
+
+// A quiet reading-progress line and active-section navigation. Neither is needed
+// for access to the tools, so old browsers and reduced-motion users remain supported.
+(() => {
+  const root=document.documentElement;
+  if (!root || !root.style || typeof document.querySelector !== 'function') return;
+  const header=document.querySelector('.lp-header');
+  if (!header) return;
+  const links=[...document.querySelectorAll('.lp-nav a[href^="#"]')];
+  const sections=links.map(link=>document.getElementById(link.hash.slice(1)));
+  let queued=false;
+  const refresh=()=>{
+    queued=false;
+    const max=Math.max(1,root.scrollHeight-window.innerHeight);
+    header.style.setProperty('--lp-progress',String(Math.min(1,Math.max(0,window.scrollY/max))));
+    let active=-1;
+    sections.forEach((section,index)=>{if(section && section.getBoundingClientRect().top <= window.innerHeight*.43) active=index;});
+    links.forEach((link,index)=>{if(index===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+  };
+  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(refresh);}};
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  schedule();
+})();

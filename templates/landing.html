@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101c18">
+  <meta name="theme-color" content="#07110d">
   <meta name="description" content="LeafCare AI brings plant health screening, crop guidance, farm weather, soil and water monitoring into one workspace.">
   <title>LeafCare AI — A clearer view of your farm</title>
   <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preload" href="{{ url_for('static', filename='farm-cinema.webp') }}" as="image" type="image/webp">
+  <link rel="preload" href="{{ url_for('static', filename='leaf-detail-cinema.webp') }}" as="image" type="image/webp">
   <link rel="prefetch" href="{{ url_for('static', filename='botanical-studio.webp') }}" as="image" type="image/webp">
   <link rel="stylesheet" href="{{ url_for('static', filename='landing.css', v='editorial-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='editorial-1') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='cinema.css', v='1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cinema.css', v='3') }}">
 </head>
 <body class="lc-landing">
   <a class="lp-skip" href="#main" data-lp="skip">Skip to content</a>
-  <header class="lp-header">
+  <header class="lp-header"><div class="lp-reading-progress" aria-hidden="true"></div>
     <a class="lp-brand" href="{{ url_for('welcome') }}" aria-label="LeafCare AI home">
       <span class="lp-brand-icon" aria-hidden="true"><i></i><i></i></span>
       <span>LeafCare<span class="lp-brand-ai">AI</span></span>
@@ -49,6 +49,7 @@
         <div class="lp-stage-image" aria-hidden="true"></div>
         <div class="lp-stage-light" aria-hidden="true"></div>
         <div class="lp-cinema-glow" aria-hidden="true"></div>
+        <div class="lp-optical-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
         <div class="lp-stage-meta">
           <span class="lp-stage-label" data-lp="sceneLabel">A closer look at life beneath the leaf</span>
           <button type="button" class="lp-model-button" id="lcOpenLeaf" data-lc-word="0">Explore 3D leaf</button>
@@ -120,7 +121,7 @@
   {% include "_leaf_explorer.html" %}
   <script src="{{ url_for('static', filename='landing.js', v='editorial-2') }}" defer></script>
   <script src="{{ url_for('static', filename='immersive.js', v='editorial-1') }}" defer></script>
-  <script src="{{ url_for('static', filename='cinema.js', v='1') }}" defer></script>
+  <script src="{{ url_for('static', filename='cinema.js', v='3') }}" defer></script>
 </body>
 </html>
 

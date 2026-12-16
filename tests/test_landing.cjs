@@ -55,3 +55,34 @@ console.log('Landing tool panels, accessible states, multilingual labels, persis
   assert.equal(vars['--cinema-pointer-x'],'0.00px');
   console.log('Cinematic scroll, pointer depth, and reduced-motion fallback passed.');
 }
+
+// Source-level checks for the new local image and template wiring.
+{
+ const css=fs.readFileSync('static/cinema.css','utf8');
+ const html=fs.readFileSync('templates/landing.html','utf8');
+ const art=fs.readFileSync('static/leaf-detail-cinema.webp');
+ assert.equal(art.toString('ascii',0,4),'RIFF');
+ assert.equal(art.toString('ascii',8,12),'WEBP');
+ assert.ok(art.length<300*1024,'Hero image must remain lightweight');
+ assert.match(css,/url\("leaf-detail-cinema\.webp"\)/);
+ assert.match(html,/rel="preload"[^>]+leaf-detail-cinema\.webp/);
+ assert.match(html,/class="lp-reading-progress" aria-hidden="true"/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ console.log('Original cinematic art, preload, cache wiring, progress line and asset size passed.');
+}
+{
+ const raw=fs.readFileSync('static/cinema.js','utf8');
+ const subsection=new El({top:240}),before=new El({top:-500});
+ const header={style:{setProperty:(k,v)=>header[k]=v}};
+ const links=[before,subsection].map((_,n)=>({hash:'#s'+n,attr:{},setAttribute(k,v){this.attr[k]=v},removeAttribute(k){delete this.attr[k]}}));
+ const calls={}; let queued;
+ const viewport={innerHeight:900,scrollY:900,addEventListener(k,fn){calls[k]=fn}};
+ vm.runInNewContext(raw,{
+  document:{documentElement:{style:{},scrollHeight:2700},querySelectorAll:s=>s.includes('lp-nav')?links:[],querySelector:()=>header,getElementById:id=>id==='s0'?before:subsection},
+  window:viewport,requestAnimationFrame:fn=>{queued=fn;return 1;}
+ });
+ queued();assert.equal(header['--lp-progress'],'0.5');assert.equal(links[1].attr['aria-current'],'location');
+ viewport.scrollY=0;subsection.top=1400;before.top=1100;calls.scroll();queued();
+ assert.equal(header['--lp-progress'],'0');assert.equal(links[1].attr['aria-current'],undefined);
+ console.log('Scroll reading progress and section navigation passed.');
+}

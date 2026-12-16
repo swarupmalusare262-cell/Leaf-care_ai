@@ -14,7 +14,7 @@
   <title>{{ "Create account" if mode == "register" else "Log in" }} | LeafCare AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='theme-20261214-r2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='language-ui-20261216') }}">
 <script>(function(){var t='light';try{var saved=localStorage.getItem('leafcare-theme');if(saved==='dark'||saved==='light')t=saved;else if(window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#071923':'#f1f7f5';})();</script>
   <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='cinema-3') }}">
 </head>
@@ -129,7 +129,7 @@
     </section>
   </main>
   {% include "_leaf_explorer.html" %}
-  <script src="{{ url_for('static', filename='language.js', v='plant-scan-1') }}"></script>
+  <script src="{{ url_for('static', filename='language.js', v='language-20261216') }}"></script>
   <script src="{{ url_for('static', filename='auth.js') }}"></script>
   <script src="{{ url_for('static', filename='pwa.js', v='1') }}"></script>
 <script>(function(){var button=document.getElementById('authThemeToggle');function sync(){var dark=document.documentElement.dataset.theme==='dark';button.setAttribute('aria-pressed',String(dark));button.firstElementChild.textContent=dark?'☀':'☾';button.lastElementChild.textContent=dark?'Light mode':'Dark mode';document.querySelector('meta[name="theme-color"]').content=dark?'#071923':'#f1f7f5';window.leafcareTranslate?.();}button.addEventListener('click',function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('leafcare-theme',t);}catch(e){}sync();});sync();})();</script>

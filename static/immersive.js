@@ -77,8 +77,8 @@
     }
   }
   const droplets=Array.from({length:32},(_,i)=>{const v=.1+hash(i,37)*.77,u=(hash(i,21)-.5)*1.72;return {p:leaf(u,v),r:1.2+hash(i,72)*2.2};});
-  function draw(){
-    if(!ctx||!dialog.open)return;
+  function drawScene(canvas,ctx){
+    if(!ctx)return;
     const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.7);
     if(rect.width<1||rect.height<1)return;
     const width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
@@ -112,6 +112,27 @@
     }
     // Petiole, extending from the base of the blade.
     path([rotate(leaf(0,0)),rotate([-.03,-1.17,.01])].map(project));ctx.strokeStyle='#a2bd72';ctx.lineWidth=Math.max(2,scale*.023);ctx.stroke();
+  }
+  function draw(){if(dialog.open)drawScene(canvas,ctx);}
+  const preview=document.getElementById('lcDashboardLeaf');
+  if(preview){
+    let previewCtx;try{previewCtx=preview.getContext('2d',{alpha:true});}catch{}
+    if(!previewCtx)preview.hidden=true;
+    const paint=()=>{if(dialog.open||document.hidden||!previewCtx)return;drawScene(preview,previewCtx);};
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(paint).observe(preview);
+    let pending=0;
+    preview.addEventListener('pointermove',event=>{
+      if(media.matches||!fine.matches||event.pointerType!=='mouse'||dialog.open)return;
+      const rect=preview.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      yaw=-.42+(event.clientX-rect.left-rect.width/2)/rect.width*.7;
+      pitch=.20+(event.clientY-rect.top-rect.height/2)/rect.height*.5;
+      if(!pending)pending=requestAnimationFrame(()=>{pending=0;paint();});
+    },{passive:true});
+    preview.addEventListener('pointerleave',()=>{if(!dialog.open){yaw=-.42;pitch=.20;paint();}});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint();});
+    window.addEventListener('resize',paint,{passive:true});
+    requestAnimationFrame(paint);
   }
   function animate(now){
     frame=0;

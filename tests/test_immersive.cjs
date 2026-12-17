@@ -16,11 +16,12 @@ class Element {
 }
 let focused;
 for(const reduced of [false,true]){
- const ids=['lcLeafDialog','lcOpenLeaf','lcLeafCanvas','lcCloseLeaf','lcAutoLeaf','lcResetLeaf','languagePicker','lcLeafFallback'];
+ const ids=['lcLeafDialog','lcOpenLeaf','lcLeafCanvas','lcCloseLeaf','lcAutoLeaf','lcResetLeaf','languagePicker','lcLeafFallback','lcDashboardLeaf'];
  const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
  const canvas=els.lcLeafCanvas,dialog=els.lcLeafDialog,rotate=new Element(),moves=[];
  const ctx={setTransform(){},clearRect(){moves.length=0;},save(){},restore(){},translate(){},scale(){},createRadialGradient(){return {addColorStop(){}};},beginPath(){},arc(){},fill(){},stroke(){},closePath(){},moveTo(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));moves.push([x,y]);},lineTo(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));}};
  canvas.getContext=()=>ctx;
+ els.lcDashboardLeaf.getContext=()=>ctx;
  rotate.dataset.lcRotate='.35,0';dialog.querySelectorAll=()=>[rotate];
  els.lcOpenLeaf.dataset.lcWord='0';
  const doc=new Element();doc.hidden=false;doc.querySelectorAll=s=>s==='[data-lc-word]'?[els.lcOpenLeaf]:[];doc.getElementById=id=>els[id];
@@ -28,6 +29,8 @@ for(const reduced of [false,true]){
  const win=new Element();let serial=0,frames=new Map();
  vm.runInNewContext(source,{document:doc,window:win,matchMedia:()=>media,devicePixelRatio:1,performance:{now:()=>0},requestAnimationFrame:f=>{frames.set(++serial,f);return serial;},cancelAnimationFrame:id=>frames.delete(id)});
  assert.equal(els.lcOpenLeaf.textContent,'Explore 3D leaf');
+ const [previewKey,previewDraw]=frames.entries().next().value;frames.delete(previewKey);previewDraw(0);
+ assert.ok(moves.length>1000,'dashboard renders its own 3D preview before opening the dialog');
  els.lcOpenLeaf.emit('click');assert.equal(dialog.open,true);assert.ok(moves.length>1000);
  const initial=JSON.stringify(moves);
  rotate.emit('click');assert.notEqual(JSON.stringify(moves),initial);

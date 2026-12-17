@@ -21,9 +21,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='live-leaf.css', v='3d-1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='mobile.css', v='mobile-20261216-1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='location.css', v='gps-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace-studio.css', v='studio-20261217-1') }}">
 </head>
 <body class="farm-workspace" data-voice-account="{{ current_user.id }}">
-<div class="farm-atmosphere" id="farmAtmosphere" aria-hidden="true"></div>
+
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✿</div><div>LeafCare<span>AI</span><small>SMART FARMING · INDIA</small></div></div>
   <div class="nav-label">YOUR FARM</div>
@@ -62,19 +63,27 @@
   {% endwith %}
 
   <section id="dashboard" class="page active-page">
-    <div class="welcome">
+    <div class="welcome workspace-welcome">
       <div><div class="eyebrow">YOUR FARM HEALTH AT A GLANCE</div><h1><span>Good day,</span> <span data-no-translate>{{ current_user.full_name }}</span> </h1><p>Your plant screenings and practical next steps, all in one place.</p></div>
-      <div class="home-actions"><button type="button" class="secondary" onclick="showPage('robot')">⚙ Farm robot</button><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-location-shortcut" id="homeGps"><span aria-hidden="true">⌖</span> <span data-weather-text="gps">Use current location</span></button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-water-shortcut" id="homeWaterShortcut" aria-label="Water pH Monitor"><span aria-hidden="true">💧</span> <span data-water-text="home">Water pH Monitor</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button class="primary" onclick="showPage('scanner')">＋ Plant Scan</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div>
+      <button type="button" class="primary workspace-scan-cta" onclick="showPage('scanner')">＋ Plant Scan</button>
     </div>
-    <div class="hero lc-immersive">
-      <div class="lc-scene" aria-hidden="true"></div>
-      <div class="hero-copy"><div class="farm-welcome-sign"><span>Welcome to your digital farm</span></div><span class="pill">✦ SMART FARMING · ROOTED IN INDIA</span><h2>Healthy crops,<br> <em>prosperous farms.</em></h2><p>Scan your plant for signs of disease and get practical AI-powered care guidance. Use a clear close-up of an affected leaf for best results.</p><div class="lc-hero-actions"><button class="hero-button" onclick="showPage('scanner')">Start a plant scan <span>→</span></button><button type="button" class="lc-explore" id="lcOpenLeaf" data-lc-word="0">Explore 3D leaf</button></div></div>
-      <div class="lc-frame" aria-hidden="true"><span class="lc-scan-light"></span><i class="lc-scene-marker"></i><i class="lc-scene-marker"></i></div>
-    </div>
-    <div class="farmer-quote" aria-label="A fun thought for farmers">
-      <div class="farmer-quote-mark">“</div>
-      <div><span class="eyebrow">A FARMER'S DAILY WISDOM</span><p>My crops don't follow deadlines — they grow at their own pace. That's called <strong>natural project management.</strong></p><small>— The farmer who knows best</small></div>
-      
+    <div class="workspace-feature">
+      <article class="workspace-film lc-immersive">
+        <div class="lc-scene" aria-hidden="true"></div>
+        <div class="workspace-film-copy">
+          <h2>Healthy crops,<br><em>prosperous farms.</em></h2>
+          <p>Scan your plant for signs of disease and get practical AI-powered care guidance. Use a clear close-up of an affected leaf for best results.</p>
+          <button type="button" class="hero-button" onclick="showPage('scanner')">Start a plant scan <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+      <article class="workspace-botanical" aria-labelledby="workspaceBotanicalTitle">
+        <div class="workspace-model-heading"><h2 id="workspaceBotanicalTitle" data-lc-word="1">Interactive botanical model</h2><span class="workspace-model-tag">3D</span></div>
+        <div class="workspace-model-stage">
+          <canvas id="lcDashboardLeaf" role="img" aria-label="Interactive botanical model" aria-describedby="workspaceModelNote"></canvas>
+          <div class="workspace-model-orbit" aria-hidden="true"></div>
+        </div>
+        <div class="workspace-model-footer"><small id="workspaceModelNote">Illustration only — not a plant diagnosis.</small><button type="button" id="lcOpenLeaf" class="lc-explore" data-lc-word="0">Explore 3D leaf</button></div>
+      </article>
     </div>
     <div class="section-head"><div><h3>Your farm at a glance</h3><p>Summary of scans saved to your account.</p></div><span class="date-chip">◷ All time</span></div>
     <div class="stats">
@@ -83,6 +92,7 @@
       <div class="stat-card"><div class="stat-icon orange">⌁</div><span class="stat-label">NEEDS ATTENTION</span><strong id="attentionCount">0</strong><small>Screenings flagged for review</small></div>
       <div class="stat-card"><div class="stat-icon blue">♧</div><span class="stat-label">PLANT TYPES</span><strong id="cropCount">0</strong><small>Different crops scanned</small></div>
     </div>
+    <div class="workspace-tools-section"><div class="section-head"><div><h3>Farm tools</h3></div></div><div class="home-actions workspace-tools"><button type="button" class="secondary" onclick="showPage('robot')">Farm robot</button><button type="button" class="secondary" onclick="showPage('weather')" data-weather-text="title">Farm weather</button><button type="button" class="secondary home-location-shortcut" id="homeGps"><span aria-hidden="true">⌖</span> <span data-weather-text="gps">Use current location</span></button><button type="button" class="secondary home-soil-shortcut" onclick="showPage('soil')" aria-label="Soil pH checker"><span aria-hidden="true">◉</span> <span data-soil-text="title">Soil pH checker</span></button><button type="button" class="secondary home-water-shortcut" id="homeWaterShortcut" aria-label="Water pH Monitor"><span aria-hidden="true">◈</span> <span data-water-text="home">Water pH Monitor</span></button><button type="button" class="secondary home-sensor-shortcut" id="homeSensorShortcut" aria-label="Connect pH sensor"><span aria-hidden="true">⌁</span> <span id="homeSensorShortcutText">Connect pH sensor</span></button><button type="button" class="secondary home-feedback-shortcut" onclick="showPage('feedback')"><span aria-hidden="true">✉</span> <span data-feedback-text="home">Send feedback</span></button><button type="button" class="install-app-button" data-install-app hidden>↓ Install app</button><button type="button" class="home-mic" id="homeMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Ask voice assistant</span></button></div></div>
     <div class="crop-home-banner">
       <div>
         <span class="eyebrow" id="cropBannerEyebrow">INDIAN CROP LIBRARY</span>
@@ -95,6 +105,12 @@
       <div class="panel"><div class="panel-title"><div><h3>Recent activity</h3><p>Your latest saved plant scans.</p></div><button class="text-button" onclick="showPage('history')">View all →</button></div><div id="recentList" class="empty-state"><div class="empty-icon">▧</div><b>No scans yet</b><p>Your recent scan activity will show up here.</p></div></div>
       <div class="tip-panel"><div class="tip-symbol">✦</div><span class="eyebrow">FIELD TIP</span><h3>A clearer photo,<br>a better result.</h3><p>Photograph one leaf in natural light. Keep the leaf in focus and avoid busy backgrounds.</p><button onclick="showPage('scanner')">Try the scanner →</button></div>
     </div>
+    <div class="farmer-quote" aria-label="A fun thought for farmers">
+      <div class="farmer-quote-mark">“</div>
+      <div><span class="eyebrow">A FARMER'S DAILY WISDOM</span><p>My crops don't follow deadlines — they grow at their own pace. That's called <strong>natural project management.</strong></p><small>— The farmer who knows best</small></div>
+      
+    </div>
+
   </section>
 
   <section id="scanner" class="page">
@@ -409,10 +425,10 @@
 </nav>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='language.js', v='language-20261216') }}"></script>
+<script src="{{ url_for('static', filename='language.js', v='studio-20261217-1') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
 <script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-7') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-7') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='studio-20261217-1') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='gps-1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>
@@ -420,7 +436,7 @@
 <script src="{{ url_for('static', filename='feedback-main.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='robot.js', v='robot-58') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54-plant-scan-1') }}"></script>
-  <script src="{{ url_for('static', filename='immersive.js', v='cinema-2') }}" defer></script>
+  <script src="{{ url_for('static', filename='immersive.js', v='studio-20261217-1') }}" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
   <script src="{{ url_for('static', filename='live-leaf.js', v='3d-mobile-2') }}" defer></script>
 </body>

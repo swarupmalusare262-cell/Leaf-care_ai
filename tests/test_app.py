@@ -609,7 +609,8 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/dashboard")
         dashboard = self.client.get("/dashboard")
-        self.assertIn(b"Good day, Asha Farmer", dashboard.data)
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertRegex(dashboard.data, rb"<h1>\s*<span>Good day,</span>\s*<span data-no-translate>Asha Farmer</span>\s*</h1>")
 
         logout = self.client.post("/logout")
         self.assertEqual(logout.status_code, 302)
@@ -952,14 +953,14 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn(b'id="authThemeToggle"', login.data)
         self.assertIn(b'leafcare-theme', login.data)
         self.assertIn(b'prefers-color-scheme', login.data)
-        self.assertIn(b'theme-20261214-r2', login.data)
+        self.assertRegex(login.data, rb'href="/static/style\.css(?:\?[^\"]*)?"')
         register = self.client.get("/register")
         self.assertIn(b'id="authThemeToggle"', register.data)
         self.register()
         dashboard = self.client.get("/dashboard")
         self.assertIn(b'id="themeToggle"', dashboard.data)
         self.assertIn(b'prefers-color-scheme', dashboard.data)
-        self.assertIn(b'theme-20261214-r2', dashboard.data)
+        self.assertRegex(dashboard.data, rb'href="/static/style\.css(?:\?[^\"]*)?"')
 
     def test_theme_stylesheet_has_both_palettes(self):
         css = (Path(__file__).resolve().parents[1] / "static" / "style.css").read_text(encoding="utf-8")

@@ -962,6 +962,18 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn(b'prefers-color-scheme', dashboard.data)
         self.assertRegex(dashboard.data, rb'href="/static/style\.css(?:\?[^\"]*)?"')
 
+    def test_workspace_studio_keeps_core_dashboard_controls(self):
+        self.register()
+        dashboard = self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code, 200)
+        for marker in (b'workspace-studio.css', b'class="workspace-feature"',
+                       b'id="lcDashboardLeaf"', b'id="lcOpenLeaf"', b'id="homeGps"',
+                       b'id="homeWaterShortcut"', b'id="homeSensorShortcut"',
+                       b'id="homeMic"', b'id="totalScans"', b'id="recentList"'):
+            self.assertIn(marker, dashboard.data)
+        self.assertNotIn(b'id="farmAtmosphere"', dashboard.data)
+        self.assertEqual(self.client.get("/static/workspace-studio.css").status_code, 200)
+
     def test_theme_stylesheet_has_both_palettes(self):
         css = (Path(__file__).resolve().parents[1] / "static" / "style.css").read_text(encoding="utf-8")
         self.assertIn('--lc-bg:#f1f7f5', css)

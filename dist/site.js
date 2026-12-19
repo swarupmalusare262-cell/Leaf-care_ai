@@ -35,63 +35,49 @@ const collection=[
 const work=$('#work'),rail=$('#gallery'),dialog=$('#viewer'),info=$('#studioInfo'),count=collection.length;
 const num=n=>String(n).padStart(2,'0');
 const wrap=n=>(n+count)%count;
-let selected=0,focused=-1;
-const titles=[],tiles=[];
-function preview(i){
- if(i===focused)return;
- focused=i;
- if(i>=0){const tile=tiles[i];tile.style.setProperty("--xpos",tile.offsetLeft+"px");tile.style.setProperty("--ymid",(rail.offsetHeight/2-tile.offsetTop)+"px")}
- rail.classList.toggle('preview',i>=0);
- tiles.forEach((tile,j)=>{
-  tile.classList.toggle('featured',j===i);
-  titles[j].classList.toggle('featured',j===i);
- });
- $('#projectCount').textContent=i<0?'01 — '+num(count):num(i+1)+' / '+num(count)
-}
-collection.forEach(([src,name,alt],i)=>{
- const title=document.createElement('button'),tile=document.createElement('button');
- title.innerHTML='<img loading="lazy" src="'+src+'" alt=""><span>'+name+'</span>';
- tile.innerHTML='<img loading="lazy" src="'+src+'" alt="'+alt+'">';
- tile.tabIndex=-1;
- const open=()=>openStory(i);
- for(const el of [title,tile]){
-  el.onclick=open;
-  el.onpointerenter=e=>{if(e.pointerType==='mouse')preview(i)};
-  el.onpointerleave=()=>preview(-1);
- }
- title.onfocus=()=>{if(title.matches(':focus-visible'))preview(i)};
- title.onblur=()=>preview(-1);
- titles.push(title);tiles.push(tile);
- $('#titles').append(title);$('#scatter').append(tile)
+let selected=0,photoTimer=null;
+const titles=collection.map(([src,name,alt],i)=>{
+ const card=document.createElement('button');
+ card.setAttribute('aria-label','View '+name);
+ card.innerHTML='<span class="photo"><img loading="lazy" src="'+src+'" alt="'+alt+'"><i aria-hidden="true">↗</i></span><span class="legend"><small>'+num(i+1)+'</small>'+name+'</span>';
+ card.onclick=()=>openStory(i);
+ rail.append(card);
+ return card
 });
 if(motion){
- const entry=new IntersectionObserver(entries=>{
-  if(!entries[0].isIntersecting)return;
-  entry.disconnect();
-  if(matchMedia('(min-width:901px)').matches){
-   const r=rail.getBoundingClientRect();
-   tiles.forEach((tile,i)=>{
-    const t=tile.getBoundingClientRect();
-    tile.animate([{transform:'translate('+(r.left+r.width/2-t.left-t.width/2)+'px,'+(r.top+r.height/2-t.top-t.height/2)+'px) scale(.55) rotate('+(i-3)*5+'deg)',opacity:0},{transform:'none',opacity:1}],{duration:1100,delay:i*62,easing:'cubic-bezier(.18,.85,.23,1)',fill:'backwards'})
-   })
-  }
-  titles.forEach((t,i)=>t.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:550,delay:150+i*55,fill:'backwards'}))
- },{threshold:.12});entry.observe(rail)
+ const revealPhoto=new IntersectionObserver(entries=>{
+  entries.filter(x=>x.isIntersecting).forEach(({target},i)=>{
+   revealPhoto.unobserve(target);
+   target.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'none'}],{duration:750,delay:i*85,easing:'cubic-bezier(.18,.82,.32,1)',fill:'backwards'})
+  })
+ },{threshold:.08});
+ titles.forEach(card=>revealPhoto.observe(card))
 }
+function playback(on){
+ clearInterval(photoTimer);
+ photoTimer=on?setInterval(()=>{if(dialog.open)openStory(selected+1);else playback(false)},4500):null;
+ $('#autoPhoto').textContent=on?'Pause':'Play';
+ $('#autoPhoto').setAttribute('aria-label',on?'Pause collection':'Play collection');
+ dialog.classList.toggle('playing',on)
+}
+$('#showReel').onclick=()=>{openStory(0);playback(true)};
+$('#autoPhoto').onclick=()=>playback(!photoTimer);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&photoTimer)playback(false)});
 $('#infoOpen').onclick=()=>info.showModal();
 info.onclick=e=>{if(e.target.closest('a,button'))info.close()};
-const [closeBtn,left,right]=all('#viewer button');
+const [closeBtn,left,right]=all('#viewer button:not(#autoPhoto)');
 function openStory(i){
  selected=wrap(i);
  const [src,title,alt]=collection[selected],img=$('#viewer img');
  img.src=src;img.alt=alt;
  $('#viewer span').textContent=num(selected+1)+' / '+num(count)+'  ·  '+title;
  if(!dialog.open)dialog.showModal();
+ if(photoTimer)playback(true);
  if(motion)img.animate([{opacity:.2,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:480})
 }
 closeBtn.onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
-dialog.onclose=()=>preview(-1);
+dialog.onclose=()=>playback(false);
 left.onclick=()=>openStory(selected-1);
 right.onclick=()=>openStory(selected+1);
 document.onkeydown=e=>{

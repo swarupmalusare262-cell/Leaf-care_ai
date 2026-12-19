@@ -227,3 +227,38 @@ if(motion){
  },{threshold:.12});
  all('[data-words],.storyPortrait,.storyInset img').forEach(el=>reveal.observe(el))
 }
+
+// Keep one service open and match the adjacent photograph to it.
+const services=all('#services details');
+const serviceImages=[
+ ['151128.jpg','Wedding guests celebrating with the couple'],
+ ['pre-wedding.png','A couple on a lakeside walk'],
+ ['151974.jpg','A sunlit wedding portrait'],
+ ['151189.jpg','A family together at sunset']
+];
+services.forEach((detail,i)=>{
+ detail.name='studio-services';
+ detail.addEventListener('toggle',()=>{
+  if(!detail.open)return;
+  const photo=$('.serviceImage img');
+  [photo.src,photo.alt]=serviceImages[i];
+  if(motion)photo.animate([{opacity:.4,scale:1.06},{opacity:1,scale:1}],{duration:670,easing:'ease-out'})
+ });
+ detail.querySelector('a').onclick=()=>{
+  const fields=$('#enquiryForm').elements;
+  fields.event.value=['Wedding','Pre-wedding shoot','Cinematic film',''][i];
+  fields.message.value=fields.message.value.replace(/^Package: .*\n/,'')
+ }
+});
+services[0].open=true;
+all('.plans article').forEach(card=>{
+ const link=card.querySelector('a');
+ link.setAttribute('aria-label','Enquire about '+link.dataset.event+' '+link.dataset.package);
+});
+const navMenu=$('nav');
+function closeNavigation(){
+ navMenu.classList.remove('open');
+ $('#menu').setAttribute('aria-expanded','false')
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navMenu.classList.contains('open'))closeNavigation()});
+document.addEventListener('click',e=>{if(!e.target.closest('nav,#menu'))closeNavigation()});

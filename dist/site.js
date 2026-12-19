@@ -3,6 +3,7 @@ const photos=['portrait.webp','151128.jpg','151974.jpg'],names=['Bridal portrait
 let current=0;
 function slide(i){
 current=(i+3)%3;
+updateChapters();
 ['#scenes img','#thumbs button'].forEach(s=>all(s).forEach((el,j)=>el.classList.toggle('on',j===current)));
 $('#numbers b').textContent='0'+(current+1);
 $('#numbers i').style.setProperty('--width',(current+1)*100/3+'%')
@@ -10,7 +11,7 @@ $('#numbers i').style.setProperty('--width',(current+1)*100/3+'%')
 photos.forEach((src,i)=>{
 $('#scenes').insertAdjacentHTML('beforeend','<img src="'+src+'" alt="'+names[i]+'">');
 const btn=document.createElement('button');btn.innerHTML='<img src="'+src+'" alt="Show '+names[i]+'">';btn.onclick=()=>slide(i);$('#thumbs').append(btn)
-});slide(0);
+});
 $('#prev').onclick=()=>slide(current-1);$('#next').onclick=()=>slide(current+1);
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)};
@@ -52,3 +53,62 @@ document.getElementById("enquiryForm").addEventListener("submit", (event) => {
   }
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(details)}`, "_blank", "noopener");
 });
+
+// Optional desktop slideshow. Normal visits stay on the bridal portrait.
+const home=$('#home'), desktop=matchMedia('(min-width:951px)');
+let screening=false,playing=false,elapsed=0,last=0,frame=0,returnSlide=0;
+const chapters=['Portrait','Celebration','Embrace'].map((title,i)=>{
+ const button=document.createElement('button');
+ button.innerHTML='0'+(i+1)+' &nbsp; '+title+'<i></i>';
+ button.onclick=()=>slide(i);
+ $('#timeline').append(button);
+ return button
+});
+function updateChapters(){
+ elapsed=0;last=performance.now();
+ chapters.forEach((button,i)=>{
+  button.classList.toggle('on',i===current);
+  button.setAttribute('aria-pressed',i===current);
+  button.style.removeProperty('--progress');
+  if(screening)button.style.setProperty('--progress',i<current?'100%':'0%')
+ })
+}
+function tick(now){
+ if(!playing)return;
+ elapsed+=Math.max(0,now-last);last=now;
+ if(elapsed>=6000){
+  if(current===2){finish();return}
+  slide(current+1)
+ }
+ chapters[current].style.setProperty('--progress',elapsed/60+'%');
+ frame=requestAnimationFrame(tick)
+}
+function play(value){
+ playing=value;cancelAnimationFrame(frame);
+ home.classList.toggle('paused',screening&&!value);
+ $('#playback').setAttribute('aria-label',value?'Pause slideshow':'Resume slideshow');
+ if(value){last=performance.now();frame=requestAnimationFrame(tick)}
+}
+function mode(active){
+ screening=active;
+ home.classList.toggle('reel',active);
+ $('header').inert=$('.intro').inert=active;
+}
+function finish(){
+ if(!screening)return;
+ mode(false);play(false);slide(returnSlide);
+ $('#watch').focus({preventScroll:true})
+}
+$('#watch').onclick=()=>{
+ returnSlide=current;
+ home.scrollIntoView({behavior:'instant'});
+ mode(true);slide(current);play(true);
+ $('#playback').focus({preventScroll:true})
+};
+$('#exitReel').onclick=finish;
+$('#playback').onclick=()=>play(!playing);
+desktop.addEventListener('change',finish);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')finish()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&screening)play(false)});
+addEventListener('scroll',()=>{if(screening&&scrollY>100)finish()},{passive:true});
+slide(0);

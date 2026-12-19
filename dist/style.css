@@ -9,3 +9,47 @@ details{border-top:1px solid #34211440;padding:22px 0}summary{cursor:pointer;lis
 @media(max-width:950px){nav{display:none}#menu{display:block!important;font-size:22px}nav.open{display:grid;position:absolute;top:85%;background:#22190ff7;width:100%;padding:24px;gap:20px}.book{margin-left:auto}.split,#gallery{grid-template-columns:1fr}.pad{padding:80px var(--edge)}#stack{max-width:540px;width:100%;margin:auto}}
 @media(max-width:700px){header{height:78px;gap:15px}.logo{font-size:23px}.logo small{font-size:8px}.book,#tabs button{font-size:12px;padding:9px 13px;gap:7px}#scenes img:first-child{object-position:76% center}#scenes img{height:79%}.shade{background:linear-gradient(#120900ac,transparent 24%,#170d0422 37%,#19130ed9 63%,#19130e 78%)}.intro{position:absolute;bottom:16%}.eyebrow{font-size:9px;letter-spacing:1.8px;gap:9px}.eyebrow:before{width:26px}h1{font-size:13vw;margin:18px 0 25px}.actions{gap:22px}.cta,.textlink{font-size:13px}.cta{padding:13px 19px;gap:10px}#numbers{display:none}#thumbs{margin:0;gap:5px}#thumbs img{width:14vw;height:38px}.control{bottom:4%;justify-content:space-between;gap:4px}.arrows button{width:38px;height:38px}form{grid-template-columns:1fr}footer{flex-wrap:wrap}dialog img{width:85vw;height:50vh}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}#dust{display:none}}
+
+/* Desktop screening mode */
+#watch,#exitReel,#playback,#timeline{display:none}
+@media(min-width:951px){
+.mobileStory,#numbers{display:none}
+#watch{display:flex;align-items:center;gap:14px;font-size:14px}
+#watch i,#exitReel,#playback{width:48px;height:48px;align-items:center;justify-content:center;border-radius:50%;border:1px solid #fff9;background:#170c0526;transition:.4s}
+#watch i{display:flex}
+#watch i:before,.paused #playback:before{content:'';border:6px solid transparent;border-left:10px solid currentColor;margin-left:8px}
+#watch:hover i,#exitReel:hover,#playback:hover{background:var(--gold);color:#1c130a;border-color:var(--gold);transform:scale(1.08)}
+#home:before,#home:after{content:'';position:absolute;inset:0 0 auto;height:0;background:#080604;z-index:2;pointer-events:none;transition:height .8s cubic-bezier(.65,0,.2,1);animation:curtain 1.35s cubic-bezier(.65,0,.2,1)}
+#home:after{inset:auto 0 0}
+@keyframes curtain{from{height:22%}to{height:0}}
+#home.reel:before,#home.reel:after{height:10%}
+#home.reel:after{height:15%}
+header,.intro,.shade,#dust{transition:opacity .65s}
+.reel header,.reel .intro,.reel #dust{opacity:0;pointer-events:none}
+.reel .shade{opacity:.15}
+.reel #exitReel,.reel #playback{display:flex;flex-shrink:0}
+#exitReel{position:absolute;right:var(--edge);top:5%;transform:translateY(-50%);z-index:5;font:30px C}
+#exitReel:hover{transform:translateY(-50%)}
+.reel:not(.paused) #playback:before{content:'';height:14px;width:5px;border-inline:3px solid}
+.control{z-index:3;bottom:7.5%;transform:translateY(50%)}
+#timeline{display:flex;flex:1;gap:24px;max-width:575px}
+#timeline button{text-align:left;flex:1;color:#fff9;letter-spacing:1.6px;font-size:10px;text-transform:uppercase;padding:12px 0}
+#timeline button.on,#timeline button:hover{color:var(--gold)}
+#timeline i{display:block;height:2px;margin-top:13px;background:#ffffff42}
+#timeline i:before{content:'';display:block;width:var(--progress,0%);background:var(--gold);height:100%}
+#timeline .on i:before{width:var(--progress,100%)}
+#thumbs img{width:80px;height:50px}
+#thumbs button{border:none;padding:0;opacity:.6}
+#thumbs button.on{outline:1px solid var(--gold);outline-offset:4px;opacity:1}
+.reel #thumbs{display:none}
+.reel #timeline{max-width:none}
+.reel .arrows{margin-left:auto}
+#home.reel #scenes img.on{animation:pushIn 6s linear both}
+#home.reel.paused #scenes img.on{animation-play-state:paused}
+@keyframes pushIn{from{scale:1}to{scale:1.055}}
+h1{animation:titles 1.35s cubic-bezier(.2,.7,.25,1) both}
+@keyframes titles{from{clip-path:inset(0 0 100%);transform:translateY(25px)}to{clip-path:inset(-20%);transform:none}}
+.book{background:#170e0640;backdrop-filter:blur(8px)}
+@media(max-height:750px){h1{font-size:min(8vw,13vh);margin:22px 0 30px}header{height:88px}}
+}
+@media(prefers-reduced-motion:reduce){#home:before,#home:after{animation:none;transition:none}}

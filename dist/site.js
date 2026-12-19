@@ -20,14 +20,99 @@ for(let n=0;n<34;n++)$('#dust').insertAdjacentHTML('beforeend','<i style="left:'
 $('#home').onpointermove=e=>$('#scenes').style.setProperty('--ry',(e.clientX/innerWidth-.5)*4+'deg');
 addEventListener('scroll',()=>$('#scenes').style.setProperty('--zoom',1+Math.min(1,scrollY/innerHeight)*.14),{passive:true});
 const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.animate([{opacity:0,transform:'perspective(950px) translateY(35px) rotateX(8deg)'},{opacity:1,transform:'none'}],{duration:750,easing:'ease-out'});observer.unobserve(target)}}));
-all('h2:not(#studioTitle),details,#gallery,form').forEach(el=>observer.observe(el))
+all('h2:not(#studioTitle,#workTitle),details,form').forEach(el=>observer.observe(el))
 }
-const gallery=[['151128.jpg','Weddings'],['pre-wedding.png','Pre-weddings'],['candid.png','Candid moments'],['wedding.png','Rituals'],['151922.jpg','Details'],['151189.jpg','Family']];
-let index=0;const dialog=$('dialog');
-function show(i){index=(i+gallery.length)%gallery.length;const [src,title]=gallery[index];$('dialog img').src=src;$('dialog img').alt=title;$('dialog span').textContent=title;if(!dialog.open)dialog.showModal()}
-gallery.forEach(([src,name],i)=>{const b=document.createElement('button');b.innerHTML='<img loading="lazy" src="'+src+'" alt=""><span>'+name+' ↗</span>';b.onclick=()=>show(i);$('#gallery').append(b)});
-const [closeBtn,left,right]=all('dialog button');closeBtn.onclick=()=>dialog.close();left.onclick=()=>show(index-1);right.onclick=()=>show(index+1);
-document.onkeydown=e=>{if(!dialog.open&&scrollY>=innerHeight*.7)return;const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(d)dialog.open?show(index+d):slide(current+d)};
+// Portfolio viewer
+const collection=[
+ ['151974.jpg','Weddings','A sunlit embrace with a bridal bouquet'],
+ ['pre-wedding.png','Pre-weddings','A couple walking beside the lake'],
+ ['151128.jpg','Celebrations','Newlyweds surrounded by roses and balloons'],
+ ['candid.png','Candid moments','A bride walking with her family'],
+ ['wedding.png','Rituals','A couple during the wedding ceremony'],
+ ['151922.jpg','Details','Flowers on the reception table'],
+ ['151189.jpg','Family','Family silhouettes on the beach at sunset']
+];
+const work=$('#work'),rail=$('#gallery'),dialog=$('#viewer'),info=$('#studioInfo'),count=collection.length;
+const num=n=>String(n).padStart(2,'0');
+const wrap=n=>(n+count)%count;
+let selected=0,focused=-1;
+const titles=[],tiles=[];
+function preview(i){
+ if(i===focused)return;
+ focused=i;
+ if(i>=0){const tile=tiles[i];tile.style.setProperty("--xpos",tile.offsetLeft+"px");tile.style.setProperty("--ymid",(rail.offsetHeight/2-tile.offsetTop)+"px")}
+ rail.classList.toggle('preview',i>=0);
+ tiles.forEach((tile,j)=>{
+  tile.classList.toggle('featured',j===i);
+  titles[j].classList.toggle('featured',j===i);
+ });
+ $('#projectCount').textContent=i<0?'01 — '+num(count):num(i+1)+' / '+num(count)
+}
+collection.forEach(([src,name,alt],i)=>{
+ const title=document.createElement('button'),tile=document.createElement('button');
+ title.innerHTML='<img loading="lazy" src="'+src+'" alt=""><span>'+name+'</span>';
+ tile.innerHTML='<img loading="lazy" src="'+src+'" alt="'+alt+'">';
+ tile.tabIndex=-1;
+ const open=()=>openStory(i);
+ for(const el of [title,tile]){
+  el.onclick=open;
+  el.onpointerenter=e=>{if(e.pointerType==='mouse')preview(i)};
+  el.onpointerleave=()=>preview(-1);
+ }
+ title.onfocus=()=>{if(title.matches(':focus-visible'))preview(i)};
+ title.onblur=()=>preview(-1);
+ titles.push(title);tiles.push(tile);
+ $('#titles').append(title);$('#scatter').append(tile)
+});
+if(motion){
+ const entry=new IntersectionObserver(entries=>{
+  if(!entries[0].isIntersecting)return;
+  entry.disconnect();
+  if(matchMedia('(min-width:901px)').matches){
+   const r=rail.getBoundingClientRect();
+   tiles.forEach((tile,i)=>{
+    const t=tile.getBoundingClientRect();
+    tile.animate([{transform:'translate('+(r.left+r.width/2-t.left-t.width/2)+'px,'+(r.top+r.height/2-t.top-t.height/2)+'px) scale(.55) rotate('+(i-3)*5+'deg)',opacity:0},{transform:'none',opacity:1}],{duration:1100,delay:i*62,easing:'cubic-bezier(.18,.85,.23,1)',fill:'backwards'})
+   })
+  }
+  titles.forEach((t,i)=>t.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:550,delay:150+i*55,fill:'backwards'}))
+ },{threshold:.12});entry.observe(rail)
+}
+$('#infoOpen').onclick=()=>info.showModal();
+info.onclick=e=>{if(e.target.closest('a,button'))info.close()};
+const [closeBtn,left,right]=all('#viewer button');
+function openStory(i){
+ selected=wrap(i);
+ const [src,title,alt]=collection[selected],img=$('#viewer img');
+ img.src=src;img.alt=alt;
+ $('#viewer span').textContent=num(selected+1)+' / '+num(count)+'  ·  '+title;
+ if(!dialog.open)dialog.showModal();
+ if(motion)img.animate([{opacity:.2,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:480})
+}
+closeBtn.onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+dialog.onclose=()=>preview(-1);
+left.onclick=()=>openStory(selected-1);
+right.onclick=()=>openStory(selected+1);
+document.onkeydown=e=>{
+ const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+ if(!d||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('form')||info.open)return;
+ if(dialog.open)openStory(selected+d);
+ else if(rail.contains(document.activeElement)){
+  const n=titles.indexOf(document.activeElement);
+  titles[wrap(n+d)].focus()
+ }else if(scrollY<innerHeight*.7)slide(current+d);
+ else return;
+ e.preventDefault()
+};
+let startTouch;
+dialog.addEventListener('touchstart',e=>{startTouch=e.touches.length===1?e.touches[0]:null},{passive:true});
+dialog.addEventListener('touchend',e=>{
+ if(!startTouch)return;
+ const dx=e.changedTouches[0].clientX-startTouch.clientX,dy=e.changedTouches[0].clientY-startTouch.clientY;
+ startTouch=null;
+ if(Math.abs(dx)>42&&Math.abs(dx)>1.4*Math.abs(dy))openStory(selected+(dx<0?1:-1))
+},{passive:true});
 const tabs=all('#tabs button');tabs.forEach((t,i)=>t.onclick=()=>{tabs.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j);all('.plans')[j].hidden=i!==j})});tabs[0].click();
 all('[data-package]').forEach(a=>a.onclick=()=>{const f=$('form').elements;f.event.value=a.dataset.event;f.message.value='Package: '+a.dataset.package+' ('+a.dataset.event+')\n'+f.message.value.replace(/^Package: .*\n/,'')});
 const WHATSAPP_NUMBER='917798754405';

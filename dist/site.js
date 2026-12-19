@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const photos=['portrait.webp','151128.jpg','151974.jpg'],names=['Bridal portrait','Wedding celebration','Sunlit embrace'];
+const photos=['portrait.webp?v=wedding6','151128.jpg','151974.jpg'],names=['Newlyweds celebrating under a floral pavilion','Wedding celebration','Sunlit embrace'];
 let current=0;
 function slide(i){
 current=(i+3)%3;
@@ -138,7 +138,7 @@ document.getElementById("enquiryForm").addEventListener("submit", (event) => {
 // Optional desktop slideshow. Normal visits stay on the bridal portrait.
 const home=$('#home'), desktop=matchMedia('(min-width:951px)');
 let screening=false,playing=false,elapsed=0,last=0,frame=0,returnSlide=0;
-const chapters=['Portrait','Celebration','Embrace'].map((title,i)=>{
+const chapters=['Wedding','Celebration','Embrace'].map((title,i)=>{
  const button=document.createElement('button');
  button.innerHTML='0'+(i+1)+' &nbsp; '+title+'<i></i>';
  button.onclick=()=>slide(i);

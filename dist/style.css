@@ -155,3 +155,16 @@ body:has(dialog[open]){overflow:hidden}
 #viewer[open] span{font-size:14px}
 }
 #gallery{background:#faf9f6} @media(min-width:901px){#titles{font-weight:600}#scatter .featured img{filter:brightness(.46)}}
+
+/* Keep the newlyweds clear of the heading. */
+#scenes img:first-child{object-position:50% 43%}
+#home:has(#scenes img:first-child.on):not(.reel) .shade{background:linear-gradient(#160f09a6,transparent 28%,transparent 55%,#130d09d9)}
+@media(min-width:701px){
+ #scenes img:first-child{left:auto;width:76%;mask-image:linear-gradient(90deg,transparent,#0003 11%,#000 40%)}
+ #home.reel #scenes img:first-child{width:100%;mask-image:none}
+ #home:has(#scenes img:first-child.on):not(.reel) h1{font-size:min(6.1vw,13vh)}
+ #home:has(#scenes img:first-child.on):not(.reel) .shade{background:linear-gradient(90deg,#160f09aa 20%,#160f0966 39%,transparent 52%),linear-gradient(#150d09ae,transparent 26%,transparent 65%,#100904de)}
+}
+@media(max-width:700px){
+ #home:has(#scenes img:first-child.on):not(.reel) .shade{background:linear-gradient(#130c08bb,transparent 20%,transparent 34%,#19130ed9 64%,#19130e 78%)}
+}

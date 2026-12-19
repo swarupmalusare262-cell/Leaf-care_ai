@@ -15,16 +15,12 @@ const btn=document.createElement('button');btn.innerHTML='<img src="'+src+'" alt
 $('#prev').onclick=()=>slide(current-1);$('#next').onclick=()=>slide(current+1);
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)};
-const stack=$('#stack');
-stack.onclick=()=>stack.prepend(stack.lastElementChild);
 if(motion){
 for(let n=0;n<34;n++)$('#dust').insertAdjacentHTML('beforeend','<i style="left:'+Math.random()*95+'%;top:'+Math.random()*115+'%;animation-delay:-'+Math.random()*12+'s"></i>');
 $('#home').onpointermove=e=>$('#scenes').style.setProperty('--ry',(e.clientX/innerWidth-.5)*4+'deg');
-stack.onpointermove=e=>stack.style.setProperty('--tilt',((e.clientX-stack.getBoundingClientRect().left)/stack.offsetWidth-.5)*32+'deg');
-stack.onpointerleave=()=>stack.style.removeProperty('--tilt');
 addEventListener('scroll',()=>$('#scenes').style.setProperty('--zoom',1+Math.min(1,scrollY/innerHeight)*.14),{passive:true});
 const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.animate([{opacity:0,transform:'perspective(950px) translateY(35px) rotateX(8deg)'},{opacity:1,transform:'none'}],{duration:750,easing:'ease-out'});observer.unobserve(target)}}));
-all('h2,details,#gallery,form').forEach(el=>observer.observe(el))
+all('h2:not(#studioTitle),details,#gallery,form').forEach(el=>observer.observe(el))
 }
 const gallery=[['151128.jpg','Weddings'],['pre-wedding.png','Pre-weddings'],['candid.png','Candid moments'],['wedding.png','Rituals'],['151922.jpg','Details'],['151189.jpg','Family']];
 let index=0;const dialog=$('dialog');
@@ -112,3 +108,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')finish()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screening)play(false)});
 addEventListener('scroll',()=>{if(screening&&scrollY>100)finish()},{passive:true});
 slide(0);
+
+// Reveal the biography as the reader reaches each passage.
+const art=$('.storyPortrait'),prints=all('.storyPortrait img');
+let activePrint=0;
+function swapPrint(n){
+ activePrint=n%prints.length;
+ prints.forEach((img,i)=>{img.classList.toggle('active',i===activePrint);img.setAttribute('aria-hidden',i!==activePrint)});
+ $('.storyPortrait span').textContent='0'+(activePrint+1)+' / 03   →';
+}
+swapPrint(0);
+art.onclick=()=>swapPrint(activePrint+1);
+if(motion){
+ const reveal=new IntersectionObserver(entries=>{
+  entries.forEach(({target,isIntersecting})=>{
+   if(!isIntersecting)return;
+   reveal.unobserve(target);
+   const easing='cubic-bezier(.19,1,.22,1)';
+   if(target.hasAttribute('data-words')){
+    const line=target.textContent.trim();
+    target.setAttribute('aria-label',line);
+    target.replaceChildren();
+    line.split(/\s+/).forEach((word,i)=>{
+     const mask=document.createElement('span'),piece=document.createElement('i');
+     mask.className='maskWord';mask.setAttribute('aria-hidden','true');
+     piece.textContent=word;mask.append(piece);target.append(mask,' ');
+     piece.animate([{transform:'translateY(118%)'},{transform:'translateY(0)'}],{duration:800,delay:i*23,fill:'backwards',easing})
+    })
+   }else{
+    target.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:1300,easing})
+   }
+  })
+ },{threshold:.12});
+ all('[data-words],.storyPortrait,.storyInset img').forEach(el=>reveal.observe(el))
+}

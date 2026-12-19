@@ -200,10 +200,13 @@ let activePrint=0;
 function swapPrint(n){
  activePrint=n%prints.length;
  prints.forEach((img,i)=>{img.classList.toggle('active',i===activePrint);img.setAttribute('aria-hidden',i!==activePrint)});
- $('.storyPortrait span').textContent='0'+(activePrint+1)+' / 03   →';
+ $('.storyPortrait span').textContent=num(activePrint+1)+' / '+num(prints.length)+'   →';
+ const inset=$('.printPortrait img'),other=prints[1-activePrint];
+ inset.src=other.src;inset.alt=other.alt;
+ if(motion&&inset.complete)inset.animate([{opacity:.4},{opacity:1}],{duration:450})
 }
 swapPrint(0);
-art.onclick=()=>swapPrint(activePrint+1);
+art.onclick=$('.printPortrait').onclick=()=>swapPrint(activePrint+1);
 if(motion){
  const reveal=new IntersectionObserver(entries=>{
   entries.forEach(({target,isIntersecting})=>{

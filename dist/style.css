@@ -310,3 +310,37 @@ footer{gap:24px}
 }
 @media(max-width:355px){.book span{display:none}.logo{font-size:20px}}
 @media(min-width:701px) and (max-width:950px){.intro .eyebrow{letter-spacing:2px}.intro .cta{padding:15px 20px}}
+
+/* Photographer feature */
+.storyGrid{padding-inline:7vw;gap:6vw}
+.storyCopy{width:min(100%,50ch);padding-bottom:10vh}
+.storyFirst{justify-content:center;gap:clamp(32px,6vh,80px)}
+.storyLabel,.role{display:flex;gap:15px;align-items:center;letter-spacing:.21em;font:11px Arial;text-transform:uppercase;letter-spacing:.21em;color:var(--bronze)}
+.storyLabel:before{content:"";width:42px;height:1px;background:#ad8253}
+#studioTitle{font:normal min(8vw,12svh)/1.08 C;letter-spacing:-.06em;color:var(--wine);animation:rise 1s both}
+#studioTitle em{display:block;padding-left:.38em;color:#9a643c}
+.role{margin:20px 0 22px;font-size:10px;color:var(--ink);letter-spacing:.19em}
+#about .storyCopy p{line-height:1.55;font-size:clamp(16px,1.2vw,21px)}
+.storyPortrait{aspect-ratio:4/5;width:min(100%,60svh);outline:1px solid #aa86578a;outline-offset:9px;box-shadow:0 18px 36px #3c1a101c}
+.storyPortrait img:first-child{object-position:50% 50%}
+.storyPortrait span{background:#1e1211b8;padding:12px 19px}
+.storyInset{grid-template-columns:30% 1fr;align-items:center;gap:8%}
+.printPortrait{position:relative;rotate:-5deg;padding:7px 7px 16px;background:white;box-shadow:0 7px 22px #33140c29;transition:rotate .6s,scale .6s}
+.printPortrait:hover,.printPortrait:focus-visible{rotate:1deg;scale:1.06}
+.printPortrait img{display:block;width:100%}
+#about .storyInset p{font:italic clamp(22px,1.94vw,36px)/1.11 C;color:var(--wine)}
+.storyInset .textlink{margin-top:14px;font-size:14px}
+.storyMore{padding-top:44px;gap:26px}
+@media(max-width:780px){
+ .storyGrid{gap:36px}
+ .storyPortrait{width:min(66vw,39svh);aspect-ratio:4/5;top:auto;outline-offset:6px}
+ .storyLabel,.role{justify-content:center}
+ .storyLabel:after{content:'';width:42px;height:1px;background:#ad8253}
+ .storyLabel{margin-bottom:18px;font-size:10px}
+ #studioTitle{font-size:clamp(54px,15vw,88px)}
+ #studioTitle em{padding-left:0}
+ .role{margin:22px 0 16px}
+ .storyInset{grid-template-columns:34% 1fr;text-align:left;gap:6%}
+ .storyInset .printPortrait img{width:100%}
+ .storyInset .textlink{margin-top:7px}
+}

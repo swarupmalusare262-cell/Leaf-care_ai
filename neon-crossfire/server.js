@@ -1,22 +1,30 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto');
 const PAGE=fs.readFileSync(__dirname+'/index.html'),W=1000,H=620,rooms=new Map();
-const walls=[[230,105,100,145],[670,370,100,145],[230,370,100,145],[670,105,100,145],[420,254,160,112],[462,55,76,88],[462,477,76,88]];
+// Every round changes the shared arena. Five maps loop in overtime.
+const levels=[
+ {name:'Neon District',desc:'Balanced cover, wide lanes',theme:['#172e40','#0a121e','#334f66','#192b3c','#6d8da6'],time:90,walls:[[230,105,100,145],[670,370,100,145],[230,370,100,145],[670,105,100,145],[420,254,160,112],[462,55,76,88],[462,477,76,88]],spots:[[500,200],[500,420]]},
+ {name:'Ember Foundry',desc:'Zigzag through narrow corridors',theme:['#482819','#180c10','#8c4d2c','#3d201a','#f6a45b'],time:85,walls:[[245,55,86,240],[669,325,86,240],[245,420,86,145],[669,55,86,145],[440,140,120,75],[440,405,120,75],[435,285,130,50]],spots:[[500,250],[500,370],[500,550]]},
+ {name:'Glacier Station',desc:'Long sightlines and fast blasters',theme:['#24465a','#091d30','#4a798c','#183b56','#8de3ff'],time:80,walls:[[180,160,210,60],[610,400,210,60],[180,400,210,60],[610,160,210,60],[455,160,90,65],[455,395,90,65]],spots:[[500,310],[300,310],[700,310]]},
+ {name:'Violet Labyrinth',desc:'Close-range duels through a maze',theme:['#372349','#140c22','#754f99','#39234e','#b883f5'],time:75,walls:[[195,80,70,160],[735,380,70,160],[195,380,70,160],[735,80,70,160],[365,80,75,230],[560,310,75,230],[365,450,75,90],[560,80,75,90],[450,245,100,56],[450,319,100,56]],spots:[[500,100],[500,520],[700,310]]},
+ {name:'Solar Core',desc:'Final showdown with open crossfire lanes',theme:['#45331b','#160d09','#b18c39','#4d2f1b','#ffcb6c'],time:65,walls:[[210,100,145,75],[645,445,145,75],[210,445,145,75],[645,100,145,75],[420,110,160,80],[420,430,160,80],[285,265,70,90],[645,265,70,90]],spots:[[500,245],[500,375],[500,310]]}
+];
+const levelFor=r=>levels[(Math.max(1,r.round)-1)%levels.length];
 const rnd=()=>crypto.randomBytes(18).toString('hex');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const clean=s=>String(s||'Player').trim().slice(0,18)||'Player';
-function player(name,i){return {name:clean(name),token:rnd(),i,x:i?900:100,y:310,a:i?Math.PI:0,hp:100,score:0,cd:0,dash:0,boost:0,dx:0,dy:0,dashHeld:false,shield:0,input:{},seen:Date.now(),stream:null}}
-function begin(r){r.phase='countdown';r.until=Date.now()+2500;r.bullets=[];r.pickups=[];r.spawn=Date.now()+9500;r.round++;r.players.forEach((p,i)=>{Object.assign(p,{x:i?900:100,y:310,a:i?Math.PI:0,hp:100,cd:0,dash:0,boost:0,dx:0,dy:0,dashHeld:false,shield:0,input:{}})})}
+function player(name,i){return {name:clean(name),token:rnd(),i,x:i?900:100,y:310,a:i?Math.PI:0,hp:100,score:0,cd:0,dash:0,boost:0,dx:0,dy:0,dashHeld:false,shield:0,rapid:0,input:{},seen:Date.now(),stream:null}}
+function begin(r){r.phase='countdown';r.until=Date.now()+2500;r.bullets=[];r.pickups=[];r.spawn=Date.now()+9500;r.round++;r.players.forEach((p,i)=>{Object.assign(p,{x:i?900:100,y:310,a:i?Math.PI:0,hp:100,cd:0,dash:0,boost:0,dx:0,dy:0,dashHeld:false,shield:0,rapid:0,input:{}})})}
 function create(name){if(rooms.size>=200)throw Error('Arena is full. Try later.');let code;do{code=crypto.randomBytes(4).toString('hex').slice(0,6).toUpperCase()}while(rooms.has(code));let r={code,players:[player(name,0)],phase:'waiting',round:0,until:0,bullets:[],pickups:[],created:Date.now(),winner:null};rooms.set(code,r);return r}
-function blocked(x,y,r=15){return x<r+12||x>W-r-12||y<r+12||y>H-r-12||walls.some(([a,b,w,h])=>x>a-r&&x<a+w+r&&y>b-r&&y<b+h+r)}
+function blocked(room,x,y,pad=15){return x<pad+12||x>W-pad-12||y<pad+12||y>H-pad-12||levelFor(room).walls.some(([a,b,w,h])=>x>a-pad&&x<a+w+pad&&y>b-pad&&y<b+h+pad)}
 function endRound(r,winner){r.players[winner].score++;r.winner=winner;r.bullets=[];r.phase=r.players[winner].score>=5?'finished':'roundover';r.until=Date.now()+2500;r.players.forEach(p=>p.input={})}
 function tick(r,dt,now){
  if(r.players.length<2)return;
- if(r.phase==='countdown'&&now>=r.until){r.phase='playing';r.until=now+90000;}
+ if(r.phase==='countdown'&&now>=r.until){r.phase='playing';r.until=now+levelFor(r).time*1000;}
  if(r.phase==='roundover'&&now>=r.until)begin(r);
  if(r.phase!=='playing')return;
  if(now>=r.until){if(r.players[0].hp===r.players[1].hp){begin(r);return}endRound(r,r.players[0].hp>r.players[1].hp?0:1);return}
- if(now>=r.spawn){r.spawn=now+11000;r.pickups=[{x:500,y:200,type:'heal'},{x:500,y:420,type:'shield'}]}
+ if(now>=r.spawn){r.spawn=now+11000;r.pickups=levelFor(r).spots.map(([x,y],i)=>({x,y,type:['heal','shield','rapid'][i]}))}
  for(const p of r.players){
   const i=now-p.seen<1000?p.input:{};let x=Number(i.x)||0,y=Number(i.y)||0;let len=Math.hypot(x,y);if(len>1){x/=len;y/=len}
   if(Number.isFinite(i.a))p.a=i.a;
@@ -25,15 +33,15 @@ function tick(r,dt,now){
   if(i.d&&!p.dashHeld&&p.dash<=0){p.dash=2.5;p.boost=.22;const l=Math.hypot(x,y);p.dx=l>.1?x/l:Math.cos(p.a);p.dy=l>.1?y/l:Math.sin(p.a)}
   p.dashHeld=!!i.d;
   if(p.boost>0){p.boost=Math.max(0,p.boost-dt);speed=780;x=p.dx;y=p.dy;}
-  const steps=Math.max(1,Math.ceil(speed*dt/10));for(let j=0;j<steps;j++){let nx=p.x+x*speed*dt/steps,ny=p.y+y*speed*dt/steps;if(!blocked(nx,p.y))p.x=nx;if(!blocked(p.x,ny))p.y=ny;}
-  p.shield=Math.max(0,p.shield-dt);p.cd=Math.max(0,p.cd-dt);
-  if(i.f&&p.cd<=0){p.cd=.21;let bx=p.x+Math.cos(p.a)*20,by=p.y+Math.sin(p.a)*20;if(!blocked(bx,by,3))r.bullets.push({x:bx,y:by,vx:Math.cos(p.a)*620,vy:Math.sin(p.a)*620,i:p.i,life:1.65})}
-  r.pickups=r.pickups.filter(q=>{if(Math.hypot(q.x-p.x,q.y-p.y)<28){if(q.type==='heal')p.hp=Math.min(100,p.hp+35);else p.shield=5;return false}return true})
+  const steps=Math.max(1,Math.ceil(speed*dt/10));for(let j=0;j<steps;j++){let nx=p.x+x*speed*dt/steps,ny=p.y+y*speed*dt/steps;if(!blocked(r,nx,p.y))p.x=nx;if(!blocked(r,p.x,ny))p.y=ny;}
+  p.shield=Math.max(0,p.shield-dt);p.rapid=Math.max(0,p.rapid-dt);p.cd=Math.max(0,p.cd-dt);
+  if(i.f&&p.cd<=0){p.cd=p.rapid>0?.11:.21;let bx=p.x+Math.cos(p.a)*20,by=p.y+Math.sin(p.a)*20;if(!blocked(r,bx,by,3))r.bullets.push({x:bx,y:by,vx:Math.cos(p.a)*620,vy:Math.sin(p.a)*620,i:p.i,life:1.65})}
+  r.pickups=r.pickups.filter(q=>{if(Math.hypot(q.x-p.x,q.y-p.y)<28){if(q.type==='heal')p.hp=Math.min(100,p.hp+35);else if(q.type==='shield')p.shield=5;else p.rapid=6;return false}return true})
  }
- for(const b of r.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(blocked(b.x,b.y,3)){b.life=0;continue}const p=r.players[1-b.i];if(Math.hypot(b.x-p.x,b.y-p.y)<20){p.hp=Math.max(0,p.hp-(p.shield?10:20));b.life=0;if(p.hp===0){endRound(r,b.i);return}}}
+ for(const b of r.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(blocked(r,b.x,b.y,3)){b.life=0;continue}const p=r.players[1-b.i];if(Math.hypot(b.x-p.x,b.y-p.y)<20){p.hp=Math.max(0,p.hp-(p.shield?10:20));b.life=0;if(p.hp===0){endRound(r,b.i);return}}}
  r.bullets=r.bullets.filter(b=>b.life>0)
 }
-function state(r){return {code:r.code,phase:r.phase,round:r.round,time:Math.max(0,Math.ceil((r.until-Date.now())/1000)),winner:r.winner,players:r.players.map(({i,name,x,y,a,hp,score,shield,dash,boost,dx,dy,seen})=>({i,name,x,y,a,hp,score,shield,dash,boost,dx,dy,online:Date.now()-seen<8000})),bullets:r.bullets.map(({x,y,i})=>({x,y,i})),pickups:r.pickups}}
+function state(r){return {code:r.code,phase:r.phase,round:r.round,level:((Math.max(1,r.round)-1)%levels.length)+1,arena:levelFor(r),time:Math.max(0,Math.ceil((r.until-Date.now())/1000)),winner:r.winner,players:r.players.map(({i,name,x,y,a,hp,score,shield,rapid,dash,boost,dx,dy,seen})=>({i,name,x,y,a,hp,score,shield,rapid,dash,boost,dx,dy,online:Date.now()-seen<8000})),bullets:r.bullets.map(({x,y,i})=>({x,y,i})),pickups:r.pickups}}
 let last=Date.now();setInterval(()=>{let now=Date.now(),dt=Math.min(.06,(now-last)/1000);last=now;for(const [code,r] of rooms){if(r.players.every(p=>now-p.seen>120000)){r.players.forEach(p=>p.stream?.end());rooms.delete(code);continue}tick(r,dt,now);const msg='data: '+JSON.stringify(state(r))+'\n\n';for(const p of r.players){if(p.stream&&!p.stream.destroyed&&!p.stream.writableNeedDrain)p.stream.write(msg)}}},40).unref();
 function json(res,status,obj){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
 async function body(req){let s='';for await(const c of req){s+=c;if(s.length>4096)throw Error('Request too large')}return JSON.parse(s||'{}')}

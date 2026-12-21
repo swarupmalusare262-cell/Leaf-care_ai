@@ -5,8 +5,8 @@ const walls=[[230,105,100,145],[670,370,100,145],[230,370,100,145],[670,105,100,
 const rnd=()=>crypto.randomBytes(18).toString('hex');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const clean=s=>String(s||'Player').trim().slice(0,18)||'Player';
-function player(name,i){return {name:clean(name),token:rnd(),i,x:i?900:100,y:310,a:i?Math.PI:0,hp:100,score:0,cd:0,dash:0,shield:0,input:{},seen:Date.now(),stream:null}}
-function begin(r){r.phase='countdown';r.until=Date.now()+2500;r.bullets=[];r.pickups=[];r.spawn=Date.now()+9500;r.round++;r.players.forEach((p,i)=>{Object.assign(p,{x:i?900:100,y:310,a:i?Math.PI:0,hp:100,cd:0,dash:0,shield:0,input:{}})})}
+function player(name,i){return {name:clean(name),token:rnd(),i,x:i?900:100,y:310,a:i?Math.PI:0,hp:100,score:0,cd:0,dash:0,boost:0,dx:0,dy:0,dashHeld:false,shield:0,input:{},seen:Date.now(),stream:null}}
+function begin(r){r.phase='countdown';r.until=Date.now()+2500;r.bullets=[];r.pickups=[];r.spawn=Date.now()+9500;r.round++;r.players.forEach((p,i)=>{Object.assign(p,{x:i?900:100,y:310,a:i?Math.PI:0,hp:100,cd:0,dash:0,boost:0,dx:0,dy:0,dashHeld:false,shield:0,input:{}})})}
 function create(name){if(rooms.size>=200)throw Error('Arena is full. Try later.');let code;do{code=crypto.randomBytes(4).toString('hex').slice(0,6).toUpperCase()}while(rooms.has(code));let r={code,players:[player(name,0)],phase:'waiting',round:0,until:0,bullets:[],pickups:[],created:Date.now(),winner:null};rooms.set(code,r);return r}
 function blocked(x,y,r=15){return x<r+12||x>W-r-12||y<r+12||y>H-r-12||walls.some(([a,b,w,h])=>x>a-r&&x<a+w+r&&y>b-r&&y<b+h+r)}
 function endRound(r,winner){r.players[winner].score++;r.winner=winner;r.bullets=[];r.phase=r.players[winner].score>=5?'finished':'roundover';r.until=Date.now()+2500;r.players.forEach(p=>p.input={})}
@@ -20,8 +20,12 @@ function tick(r,dt,now){
  for(const p of r.players){
   const i=now-p.seen<1000?p.input:{};let x=Number(i.x)||0,y=Number(i.y)||0;let len=Math.hypot(x,y);if(len>1){x/=len;y/=len}
   if(Number.isFinite(i.a))p.a=i.a;
-  let speed=225;if(i.d&&p.dash<=0){p.dash=2.8;p.boost=.15}p.dash=Math.max(0,p.dash-dt);p.boost=Math.max(0,(p.boost||0)-dt);if(p.boost)speed=650;
-  let nx=p.x+x*speed*dt,ny=p.y+y*speed*dt;if(!blocked(nx,p.y))p.x=nx;if(!blocked(p.x,ny))p.y=ny;
+  let speed=225;
+  p.dash=Math.max(0,p.dash-dt);
+  if(i.d&&!p.dashHeld&&p.dash<=0){p.dash=2.5;p.boost=.22;const l=Math.hypot(x,y);p.dx=l>.1?x/l:Math.cos(p.a);p.dy=l>.1?y/l:Math.sin(p.a)}
+  p.dashHeld=!!i.d;
+  if(p.boost>0){p.boost=Math.max(0,p.boost-dt);speed=780;x=p.dx;y=p.dy;}
+  const steps=Math.max(1,Math.ceil(speed*dt/10));for(let j=0;j<steps;j++){let nx=p.x+x*speed*dt/steps,ny=p.y+y*speed*dt/steps;if(!blocked(nx,p.y))p.x=nx;if(!blocked(p.x,ny))p.y=ny;}
   p.shield=Math.max(0,p.shield-dt);p.cd=Math.max(0,p.cd-dt);
   if(i.f&&p.cd<=0){p.cd=.21;let bx=p.x+Math.cos(p.a)*20,by=p.y+Math.sin(p.a)*20;if(!blocked(bx,by,3))r.bullets.push({x:bx,y:by,vx:Math.cos(p.a)*620,vy:Math.sin(p.a)*620,i:p.i,life:1.65})}
   r.pickups=r.pickups.filter(q=>{if(Math.hypot(q.x-p.x,q.y-p.y)<28){if(q.type==='heal')p.hp=Math.min(100,p.hp+35);else p.shield=5;return false}return true})
@@ -29,7 +33,7 @@ function tick(r,dt,now){
  for(const b of r.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(blocked(b.x,b.y,3)){b.life=0;continue}const p=r.players[1-b.i];if(Math.hypot(b.x-p.x,b.y-p.y)<20){p.hp=Math.max(0,p.hp-(p.shield?10:20));b.life=0;if(p.hp===0){endRound(r,b.i);return}}}
  r.bullets=r.bullets.filter(b=>b.life>0)
 }
-function state(r){return {code:r.code,phase:r.phase,round:r.round,time:Math.max(0,Math.ceil((r.until-Date.now())/1000)),winner:r.winner,players:r.players.map(({i,name,x,y,a,hp,score,shield,dash,seen})=>({i,name,x,y,a,hp,score,shield,dash,online:Date.now()-seen<8000})),bullets:r.bullets.map(({x,y,i})=>({x,y,i})),pickups:r.pickups}}
+function state(r){return {code:r.code,phase:r.phase,round:r.round,time:Math.max(0,Math.ceil((r.until-Date.now())/1000)),winner:r.winner,players:r.players.map(({i,name,x,y,a,hp,score,shield,dash,boost,dx,dy,seen})=>({i,name,x,y,a,hp,score,shield,dash,boost,dx,dy,online:Date.now()-seen<8000})),bullets:r.bullets.map(({x,y,i})=>({x,y,i})),pickups:r.pickups}}
 let last=Date.now();setInterval(()=>{let now=Date.now(),dt=Math.min(.06,(now-last)/1000);last=now;for(const [code,r] of rooms){if(r.players.every(p=>now-p.seen>120000)){r.players.forEach(p=>p.stream?.end());rooms.delete(code);continue}tick(r,dt,now);const msg='data: '+JSON.stringify(state(r))+'\n\n';for(const p of r.players){if(p.stream&&!p.stream.destroyed&&!p.stream.writableNeedDrain)p.stream.write(msg)}}},40).unref();
 function json(res,status,obj){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
 async function body(req){let s='';for await(const c of req){s+=c;if(s.length>4096)throw Error('Request too large')}return JSON.parse(s||'{}')}

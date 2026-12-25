@@ -35,7 +35,9 @@ const photos=[
 ];
 photos.forEach(([src,name,alt],i)=>{
  const el=document.createElement('figure');
- el.innerHTML='<button aria-label="View '+name+'"><img loading="lazy" src="'+src+'" alt="'+alt+'"></button><figcaption>'+name+'<span>'+number(i)+'</span></figcaption>';
+ const split=name.lastIndexOf(' ')+1;
+ const title=name.slice(0,split)+'<i>'+name.slice(split)+'</i>';
+ el.innerHTML='<button aria-label="View '+name+'"><img loading="lazy" src="'+src+'" alt="'+alt+'"></button><figcaption><span>'+title+'</span><small>'+number(i)+'</small></figcaption>';
  el.querySelector('button').onclick=()=>openPhoto(i,false);
  $('#gallery').append(el);
 });
@@ -89,6 +91,23 @@ form.onsubmit=e=>{
 const stage=$('.stage'),home=$('#home'),pan=$('.panorama'),header=$('header');
 let last=0,queued=false;
 const clamp=v=>Math.max(0,Math.min(1,v));
+const prints=all('figure,.portrait');
+if(motion && matchMedia('(pointer:fine)').matches){
+ for(const el of [stage,...prints]){
+  el.addEventListener('pointermove',e=>{
+   if(e.pointerType==='touch')return;
+   const r=el.getBoundingClientRect();
+   const x=clamp((e.clientX-r.left)/r.width),y=clamp((e.clientY-r.top)/r.height);
+   el.style.setProperty('--mx',2*x-1);
+   el.style.setProperty('--my',2*y-1);
+   el.style.setProperty('--light',x*100+'% '+y*100+'%');
+  });
+  el.addEventListener('pointerleave',()=>{
+   el.style.removeProperty('--mx');
+   el.style.removeProperty('--my');
+  });
+ }
+}
 function scrollScene(){
  queued=false;
  const y=scrollY,h=stage.offsetHeight;
@@ -98,6 +117,14 @@ function scrollScene(){
  last=y;
  if(!motion)return;
  const p=clamp(y/Math.max(1,home.offsetHeight-h));
+ stage.style.setProperty('--pitch',-p*25+'deg');
+ const bounds=prints.map(el=>el.getBoundingClientRect());
+ bounds.forEach(({top,bottom,height},i)=>{
+  if(bottom< -80||top>innerHeight+80)return;
+  const depth=(top+bottom-innerHeight)/(height+innerHeight);
+  prints[i].style.setProperty('--depth',depth.toFixed(3));
+  prints[i].style.setProperty('--turn',(depth*(i%2?7:-7)).toFixed(2)+'deg');
+ });
  stage.style.setProperty('--scale',1+p*.2);
  stage.style.setProperty('--alpha',clamp(1-p*1.6));
  stage.style.setProperty('--rise',-p*15+'vh');

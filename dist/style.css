@@ -154,3 +154,39 @@ header #menu{text-transform:uppercase;letter-spacing:.19em}
 #frames img:last-child{object-position:65% center}
 }
 @media(max-height:470px){header{height:62px}.title h1{font-size:18vh}.arrows button{width:36px;height:36px}.scroll{font-size:0;gap:0}}
+
+/* Portfolio captions */
+#gallery figcaption{
+ align-items:center;gap:clamp(10px,1.4vw,24px);
+ font:normal clamp(30px,3.3vw,64px)/1.14 C,serif;
+ text-transform:none;letter-spacing:-.045em;color:#30251e;
+ padding-top:clamp(12px,1.35vw,24px)
+}
+figcaption i{color:#805731}
+figcaption:after{content:"";height:1px;background:#bda789;flex:1}
+figcaption small{order:1;font:italic  .5em C,serif;letter-spacing:.03em;color:#795738}
+@media(max-width:800px){
+ #gallery figcaption{font-size:clamp(25px,7.9vw,40px)}
+}
+
+/* Photographic prints and layered stage */
+figure button{position:relative;box-shadow:0 2px 4px #36241122,0 16px 30px -15px #33200e65}
+.portrait img+img{box-shadow:0 20px 40px #0007}
+@media(prefers-reduced-motion:no-preference){
+ .stage{perspective:1650px}
+ #frames{inset:-3%;transform:translate3d(calc(var(--mx,0)*-1vw),calc(var(--my,0)*-1vh),0) scale(var(--scale,1));transition:transform .32s ease-out}
+ .title{transform-style:preserve-3d;transform:translateY(var(--rise,0)) rotateX(calc(var(--my,0)*-4deg + var(--pitch,0deg))) rotateY(calc(var(--mx,0)*5deg));transition:transform .38s ease-out}
+ h1{translate:0 0 85px;text-shadow:0 1px 0 #b89b79,0 3px 2px #3a241e45,0 14px 32px #140a0366}
+ .films{translate:0 0 42px}
+ figure,.portrait{perspective:1200px}
+ figure button,.portrait img:first-child{
+  transform:rotateX(calc(var(--depth,0)*-8deg - var(--my,0)*6deg)) rotateY(calc(var(--mx,0)*8deg + var(--turn,0deg))) translateZ(var(--lift,0px));
+  transition:transform .38s ease-out,box-shadow .4s;
+ }
+ figure button:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #fff4;background:radial-gradient(ellipse at var(--light,50% 50%),#fff8e53b,transparent 63%);opacity:0;transition:opacity .45s}
+ .portrait img+img{transform:translate3d(0,calc(var(--depth,0)*14%),48px) rotateZ(-3deg);transition:transform .35s ease-out}
+ @media(hover:hover) and (pointer:fine){
+  figure button:hover,figure button:focus-visible{--lift:38px;box-shadow:0 3px 4px #41291835,0 30px 45px -16px #38211170}
+  figure button:hover:after{opacity:1}
+ }
+}

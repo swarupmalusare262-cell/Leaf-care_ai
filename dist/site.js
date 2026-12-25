@@ -1,253 +1,120 @@
-const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const photos=['portrait.webp?v=wedding6','151128.jpg','151974.jpg'],names=['Newlyweds celebrating under a floral pavilion','Wedding celebration','Sunlit embrace'];
-let current=0;
-function slide(i){
-current=(i+3)%3;
-updateChapters();
-['#scenes img','#thumbs button'].forEach(s=>all(s).forEach((el,j)=>el.classList.toggle('on',j===current)));
-$('#numbers b').textContent='0'+(current+1);
-$('#numbers i').style.setProperty('--width',(current+1)*100/3+'%')
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const menu=$('#nav'),viewer=$('#viewer'),hero=all('#frames img');
+$('#menu').onclick=()=>menu.showModal();
+all('.close').forEach(b=>b.onclick=()=>b.parentElement.close());
+all('nav a').forEach(a=>a.onclick=()=>menu.close());
+const number=n=>String(n+1).padStart(2,'0');
+let index=0;
+function slide(d){
+ index=(index+d+hero.length)%hero.length;
+ hero.forEach((im,i)=>im.classList.toggle('active',i===index));
+ $('output').textContent=number(index);
+ $('.counter s').style.width=(index+1)*100/hero.length+'%';
 }
-photos.forEach((src,i)=>{
-$('#scenes').insertAdjacentHTML('beforeend','<img src="'+src+'" alt="'+names[i]+'">');
-const btn=document.createElement('button');btn.innerHTML='<img src="'+src+'" alt="Show '+names[i]+'">';btn.onclick=()=>slide(i);$('#thumbs').append(btn)
-});
-$('#prev').onclick=()=>slide(current-1);$('#next').onclick=()=>slide(current+1);
-$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
-$('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)};
-if(motion){
-for(let n=0;n<34;n++)$('#dust').insertAdjacentHTML('beforeend','<i style="left:'+Math.random()*95+'%;top:'+Math.random()*115+'%;animation-delay:-'+Math.random()*12+'s"></i>');
-$('#home').onpointermove=e=>$('#scenes').style.setProperty('--ry',(e.clientX/innerWidth-.5)*4+'deg');
-addEventListener('scroll',()=>$('#scenes').style.setProperty('--zoom',1+Math.min(1,scrollY/innerHeight)*.14),{passive:true});
-const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.animate([{opacity:0,transform:'perspective(950px) translateY(35px) rotateX(8deg)'},{opacity:1,transform:'none'}],{duration:750,easing:'ease-out'});observer.unobserve(target)}}));
-all('h2:not(#studioTitle,#workTitle),details,form').forEach(el=>observer.observe(el))
+function wire(root,fn){
+ const area=$(root);
+ area.querySelectorAll('.arrows button').forEach((b,i)=>b.onclick=()=>fn(i?1:-1));
+ let x,y;
+ area.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ area.addEventListener('touchend',e=>{
+ const dx=x-e.changedTouches[0].clientX;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(y-e.changedTouches[0].clientY)*1.5)fn(Math.sign(dx));
+ },{passive:true});
 }
-// Portfolio viewer
-const collection=[
- ['151974.jpg','Weddings','A sunlit embrace with a bridal bouquet'],
- ['pre-wedding.png','Pre-weddings','A couple walking beside the lake'],
- ['151128.jpg','Celebrations','Newlyweds surrounded by roses and balloons'],
- ['candid.png','Candid moments','A bride walking with her family'],
- ['wedding.png','Rituals','A couple during the wedding ceremony'],
- ['151922.jpg','Details','Flowers on the reception table'],
- ['151189.jpg','Family','Family silhouettes on the beach at sunset']
+wire('.stage',slide);
+const photos=[
+ ['portrait.webp','The ceremony','A couple beneath the flower canopy'],
+ ['pre-wedding.png','Before the vows','A lakeside walk'],
+ ['151128.jpg','Celebrations','Newlyweds under rose petals'],
+ ['candid.png','Family','Bride surrounded by family'],
+ ['151974.jpg','The embrace','Wedding bouquet in the evening light'],
+ ['wedding.png','Rituals','A moment during the wedding ceremony'],
+ ['151922.jpg','The table','Flowers set out for the reception'],
+ ['151189.jpg','Afterglow','A family silhouetted against the sunset']
 ];
-const work=$('#work'),rail=$('#gallery'),dialog=$('#viewer'),info=$('#studioInfo'),count=collection.length;
-const num=n=>String(n).padStart(2,'0');
-const wrap=n=>(n+count)%count;
-let selected=0,photoTimer=null;
-const titles=collection.map(([src,name,alt],i)=>{
- const card=document.createElement('button');
- card.setAttribute('aria-label','View '+name);
- card.innerHTML='<span class="photo"><img loading="lazy" src="'+src+'" alt="'+alt+'"><i aria-hidden="true">↗</i></span><span class="legend"><small>'+num(i+1)+'</small>'+name+'</span>';
- card.onclick=()=>openStory(i);
- rail.append(card);
- return card
+photos.forEach(([src,name,alt],i)=>{
+ const el=document.createElement('figure');
+ el.innerHTML='<button aria-label="View '+name+'"><img loading="lazy" src="'+src+'" alt="'+alt+'"></button><figcaption>'+name+'<span>'+number(i)+'</span></figcaption>';
+ el.querySelector('button').onclick=()=>openPhoto(i,false);
+ $('#gallery').append(el);
 });
-if(motion){
- const revealPhoto=new IntersectionObserver(entries=>{
-  entries.filter(x=>x.isIntersecting).forEach(({target},i)=>{
-   revealPhoto.unobserve(target);
-   target.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'none'}],{duration:750,delay:i*85,easing:'cubic-bezier(.18,.82,.32,1)',fill:'backwards'})
-  })
- },{threshold:.08});
- titles.forEach(card=>revealPhoto.observe(card))
-}
-function playback(on){
- clearInterval(photoTimer);
- photoTimer=on?setInterval(()=>{if(dialog.open)openStory(selected+1);else playback(false)},4500):null;
- $('#autoPhoto').textContent=on?'Pause':'Play';
- $('#autoPhoto').setAttribute('aria-label',on?'Pause collection':'Play collection');
- dialog.classList.toggle('playing',on)
-}
-$('#showReel').onclick=()=>{openStory(0);playback(true)};
-$('#autoPhoto').onclick=()=>playback(!photoTimer);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&photoTimer)playback(false)});
-$('#infoOpen').onclick=()=>info.showModal();
-info.onclick=e=>{if(e.target.closest('a,button'))info.close()};
-const [closeBtn,left,right]=all('#viewer button:not(#autoPhoto)');
-function openStory(i){
- selected=wrap(i);
- const [src,title,alt]=collection[selected],img=$('#viewer img');
+let current=0,timer;
+function show(i){
+ current=(i+photos.length)%photos.length;
+ const [src,name,alt]=photos[current],img=$('#viewer img');
  img.src=src;img.alt=alt;
- $('#viewer span').textContent=num(selected+1)+' / '+num(count)+'  ·  '+title;
- if(!dialog.open)dialog.showModal();
- if(photoTimer)playback(true);
- if(motion)img.animate([{opacity:.2,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:480})
+ $('#viewer small').textContent=number(current)+' / '+name;
+ if(motion)img.animate([{opacity:.2,scale:.96},{opacity:1,scale:1}],{duration:650});
 }
-closeBtn.onclick=()=>dialog.close();
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
-dialog.onclose=()=>playback(false);
-left.onclick=()=>openStory(selected-1);
-right.onclick=()=>openStory(selected+1);
-document.onkeydown=e=>{
- const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
- if(!d||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('form')||info.open)return;
- if(dialog.open)openStory(selected+d);
- else if(rail.contains(document.activeElement)){
-  const n=titles.indexOf(document.activeElement);
-  titles[wrap(n+d)].focus()
- }else if(scrollY<innerHeight*.7)slide(current+d);
- else return;
- e.preventDefault()
-};
-let startTouch;
-dialog.addEventListener('touchstart',e=>{startTouch=e.touches.length===1?e.touches[0]:null},{passive:true});
-dialog.addEventListener('touchend',e=>{
- if(!startTouch)return;
- const dx=e.changedTouches[0].clientX-startTouch.clientX,dy=e.changedTouches[0].clientY-startTouch.clientY;
- startTouch=null;
- if(Math.abs(dx)>42&&Math.abs(dx)>1.4*Math.abs(dy))openStory(selected+(dx<0?1:-1))
-},{passive:true});
-const tabs=all('#tabs button');tabs.forEach((t,i)=>t.onclick=()=>{tabs.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j);all('.plans')[j].hidden=i!==j})});tabs[0].click();
-all('[data-package]').forEach(a=>a.onclick=()=>{const f=$('form').elements;f.event.value=a.dataset.event;f.message.value='Package: '+a.dataset.package+' ('+a.dataset.event+')\n'+f.message.value.replace(/^Package: .*\n/,'')});
-const WHATSAPP_NUMBER='917798754405';
-document.getElementById("enquiryForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const details = [
-    "Hello SnapMoments Films! I'd like to enquire about a booking.",
-    `Name: ${form.get("name")}`,
-    `Phone: ${form.get("phone")}`,
-    `Occasion: ${form.get("event")}`,
-    `Event date: ${form.get("date") || "Not decided"}`,
-    `Details: ${form.get("message") || "Not provided"}`
-  ].join("\n");
-
-  if (!WHATSAPP_NUMBER) {
-    alert("Please add the business WhatsApp number in script.js before using the enquiry form.");
-    return;
-  }
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(details)}`, "_blank", "noopener");
+function play(on){
+ clearInterval(timer);
+ timer=on?setInterval(()=>show(current+1),4800):null;
+ $('#toggle').textContent=on?'Pause':'Play';
+}
+function openPhoto(i,auto){viewer.showModal();show(i);play(auto)}
+function step(d){play(false);show(current+d)}
+wire('#viewer',step);
+$('#play').onclick=()=>openPhoto(0,true);
+$('#toggle').onclick=()=>play(!timer);
+viewer.onclose=()=>play(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||menu.open||e.target.closest('form'))return;
+ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+ if(d&&viewer.open)step(d);
+ else if(d&&scrollY<innerHeight*.4)slide(d);
 });
-
-// Optional desktop slideshow. Normal visits stay on the bridal portrait.
-const home=$('#home'), desktop=matchMedia('(min-width:951px)');
-let screening=false,playing=false,elapsed=0,last=0,frame=0,returnSlide=0;
-const chapters=['Wedding','Celebration','Embrace'].map((title,i)=>{
- const button=document.createElement('button');
- button.innerHTML='0'+(i+1)+' &nbsp; '+title+'<i></i>';
- button.onclick=()=>slide(i);
- $('#timeline').append(button);
- return button
+const tabs=all('#tabs button'),plans=all('.plans');
+tabs.forEach((b,i)=>b.onclick=()=>{
+ tabs.forEach((t,j)=>{t.setAttribute('aria-pressed',i===j);plans[j].hidden=i!==j});
 });
-function updateChapters(){
- elapsed=0;last=performance.now();
- chapters.forEach((button,i)=>{
-  button.classList.toggle('on',i===current);
-  button.setAttribute('aria-pressed',i===current);
-  button.style.removeProperty('--progress');
-  if(screening)button.style.setProperty('--progress',i<current?'100%':'0%')
- })
-}
-function tick(now){
- if(!playing)return;
- elapsed+=Math.max(0,now-last);last=now;
- if(elapsed>=6000){
-  if(current===2){finish();return}
-  slide(current+1)
- }
- chapters[current].style.setProperty('--progress',elapsed/60+'%');
- frame=requestAnimationFrame(tick)
-}
-function play(value){
- playing=value;cancelAnimationFrame(frame);
- home.classList.toggle('paused',screening&&!value);
- $('#playback').setAttribute('aria-label',value?'Pause slideshow':'Resume slideshow');
- if(value){last=performance.now();frame=requestAnimationFrame(tick)}
-}
-function mode(active){
- screening=active;
- home.classList.toggle('reel',active);
- $('header').inert=$('.intro').inert=active;
-}
-function finish(){
- if(!screening)return;
- mode(false);play(false);slide(returnSlide);
- $('#watch').focus({preventScroll:true})
-}
-$('#watch').onclick=()=>{
- returnSlide=current;
- home.scrollIntoView({behavior:'instant'});
- mode(true);slide(current);play(true);
- $('#playback').focus({preventScroll:true})
+tabs[0].click();
+const form=$('form'),fields=form.elements;
+all('#services details').forEach((d,i)=>{
+ d.name='services';
+ d.querySelector('a').dataset.event=['Wedding','Pre-wedding shoot','Cinematic film','Other celebration'][i];
+});
+all('[data-event]').forEach(a=>a.onclick=()=>{
+ fields.event.value=a.dataset.event;
+ fields.message.value=(a.dataset.package?'Package: '+a.dataset.package+' ('+a.dataset.event+')\n':'')+fields.message.value.replace(/^Package: .*\n/,'');
+});
+fields.event.onchange=()=>fields.message.value=fields.message.value.replace(/^Package: .*\n/,'');
+form.onsubmit=e=>{
+ e.preventDefault();
+ const data=new FormData(form);
+ const content=['Hello SnapMoments Films!',...['name','phone','event','date','message'].map((key,i)=>['Name','Phone','Occasion','Date','Details'][i]+': '+(data.get(key)||'Undecided'))].join('\n');
+ window.open('https://wa.me/917798754405?text='+encodeURIComponent(content),'_blank','noopener');
 };
-$('#exitReel').onclick=finish;
-$('#playback').onclick=()=>play(!playing);
-desktop.addEventListener('change',finish);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')finish()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&screening)play(false)});
-addEventListener('scroll',()=>{if(screening&&scrollY>100)finish()},{passive:true});
-slide(0);
-
-// Reveal the biography as the reader reaches each passage.
-const art=$('.storyPortrait'),prints=all('.storyPortrait img');
-let activePrint=0;
-function swapPrint(n){
- activePrint=n%prints.length;
- prints.forEach((img,i)=>{img.classList.toggle('active',i===activePrint);img.setAttribute('aria-hidden',i!==activePrint)});
- $('.storyPortrait span').textContent=num(activePrint+1)+' / '+num(prints.length)+'   →';
- const inset=$('.printPortrait img'),other=prints[1-activePrint];
- inset.src=other.src;inset.alt=other.alt;
- if(motion&&inset.complete)inset.animate([{opacity:.4},{opacity:1}],{duration:450})
+const stage=$('.stage'),home=$('#home'),pan=$('.panorama'),header=$('header');
+let last=0,queued=false;
+const clamp=v=>Math.max(0,Math.min(1,v));
+function scrollScene(){
+ queued=false;
+ const y=scrollY,h=stage.offsetHeight;
+ header.classList.toggle('away',y>h*.18&&y>last&&!menu.open);
+ header.classList.toggle('scrolled',y>h*.2);
+ document.querySelector(".controls").inert=motion&&y>(home.offsetHeight-h)*.57;
+ last=y;
+ if(!motion)return;
+ const p=clamp(y/Math.max(1,home.offsetHeight-h));
+ stage.style.setProperty('--scale',1+p*.2);
+ stage.style.setProperty('--alpha',clamp(1-p*1.6));
+ stage.style.setProperty('--rise',-p*15+'vh');
+ stage.style.setProperty('--x',p*7+'%');
+ stage.style.setProperty('--y',p*5+'%');
+ const rect=pan.getBoundingClientRect();
+ pan.style.setProperty('--offset',(-20+20*clamp((innerHeight-rect.top)/(innerHeight+rect.height)))+'%');
 }
-swapPrint(0);
-art.onclick=$('.printPortrait').onclick=()=>swapPrint(activePrint+1);
+function queue(){if(!queued){queued=true;requestAnimationFrame(scrollScene)}}
+addEventListener('scroll',queue,{passive:true});
+addEventListener('resize',queue);scrollScene();
 if(motion){
- const reveal=new IntersectionObserver(entries=>{
-  entries.forEach(({target,isIntersecting})=>{
-   if(!isIntersecting)return;
-   reveal.unobserve(target);
-   const easing='cubic-bezier(.19,1,.22,1)';
-   if(target.hasAttribute('data-words')){
-    const line=target.textContent.trim();
-    target.setAttribute('aria-label',line);
-    target.replaceChildren();
-    line.split(/\s+/).forEach((word,i)=>{
-     const mask=document.createElement('span'),piece=document.createElement('i');
-     mask.className='maskWord';mask.setAttribute('aria-hidden','true');
-     piece.textContent=word;mask.append(piece);target.append(mask,' ');
-     piece.animate([{transform:'translateY(118%)'},{transform:'translateY(0)'}],{duration:800,delay:i*23,fill:'backwards',easing})
-    })
-   }else{
-    target.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:1300,easing})
-   }
-  })
- },{threshold:.12});
- all('[data-words],.storyPortrait,.storyInset img').forEach(el=>reveal.observe(el))
+ const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ if(!isIntersecting)return;
+ observer.unobserve(target);
+ const photo=target.matches('figure,.portrait');
+ target.animate([{opacity:0,transform:'translateY(35px)',clipPath:photo?'inset(9% 4%)':'inset(0 0 100%)'},{opacity:1,transform:'none',clipPath:'inset(-8%)'}],{duration:1150,easing:'cubic-bezier(.2,.75,.2,1)'});
+ }),{threshold:.07});
+ all('figure,h2,.portrait').forEach(el=>observer.observe(el));
 }
-
-// Keep one service open and match the adjacent photograph to it.
-const services=all('#services details');
-const serviceImages=[
- ['151128.jpg','Wedding guests celebrating with the couple'],
- ['pre-wedding.png','A couple on a lakeside walk'],
- ['151974.jpg','A sunlit wedding portrait'],
- ['151189.jpg','A family together at sunset']
-];
-services.forEach((detail,i)=>{
- detail.name='studio-services';
- detail.addEventListener('toggle',()=>{
-  if(!detail.open)return;
-  const photo=$('.serviceImage img');
-  [photo.src,photo.alt]=serviceImages[i];
-  if(motion)photo.animate([{opacity:.4,scale:1.06},{opacity:1,scale:1}],{duration:670,easing:'ease-out'})
- });
- detail.querySelector('a').onclick=()=>{
-  const fields=$('#enquiryForm').elements;
-  fields.event.value=['Wedding','Pre-wedding shoot','Cinematic film',''][i];
-  fields.message.value=fields.message.value.replace(/^Package: .*\n/,'')
- }
-});
-services[0].open=true;
-all('.plans article').forEach(card=>{
- const link=card.querySelector('a');
- link.setAttribute('aria-label','Enquire about '+link.dataset.event+' '+link.dataset.package);
-});
-const navMenu=$('nav');
-function closeNavigation(){
- navMenu.classList.remove('open');
- $('#menu').setAttribute('aria-expanded','false')
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navMenu.classList.contains('open'))closeNavigation()});
-document.addEventListener('click',e=>{if(!e.target.closest('nav,#menu'))closeNavigation()});

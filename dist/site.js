@@ -79,15 +79,30 @@ all('#services details').forEach((d,i)=>{
 });
 all('[data-event]').forEach(a=>a.onclick=()=>{
  fields.event.value=a.dataset.event;
+ fields.message.setCustomValidity('');
  fields.message.value=(a.dataset.package?'Package: '+a.dataset.package+' ('+a.dataset.event+')\n':'')+fields.message.value.replace(/^Package: .*\n/,'');
 });
 fields.event.onchange=()=>fields.message.value=fields.message.value.replace(/^Package: .*\n/,'');
+const nameField=fields.namedItem('name');
+const phoneField=fields.namedItem('phone');
+for(const field of [nameField,phoneField,fields.message]){
+ field.addEventListener('input',()=>field.setCustomValidity(''));
+}
 form.onsubmit=e=>{
  e.preventDefault();
+ const phone=phoneField.value.trim();
+ const digits=phone.replace(/\D/g,'');
+ nameField.value=nameField.value.trim();
+ nameField.setCustomValidity(!nameField.value?'Enter your name.':'');
+ const validPhone=/^\+?[\d ().-]+$/.test(phone)&&digits.length>=7&&digits.length<=15;
+ phoneField.setCustomValidity(validPhone?'':'Enter a phone number with 7 to 15 digits, including your country code if needed.');
+ fields.message.setCustomValidity(fields.message.value.length>500?'Shorten your message to 500 characters.':'');
+ if(!form.reportValidity())return;
  const data=new FormData(form);
  const content=['Hello SnapMoments Films!',...['name','phone','event','date','message'].map((key,i)=>['Name','Phone','Occasion','Date','Details'][i]+': '+(data.get(key)||'Undecided'))].join('\n');
- window.open('https://wa.me/917798754405?text='+encodeURIComponent(content),'_blank','noopener');
+ window.open('https://wa.me/917798754405?text='+encodeURIComponent(content),'_blank','noopener,noreferrer');
 };
+form.querySelector('[type=submit]').disabled=false;
 const stage=$('.stage'),home=$('#home'),pan=$('.panorama'),header=$('header');
 let last=0,queued=false;
 const clamp=v=>Math.max(0,Math.min(1,v));

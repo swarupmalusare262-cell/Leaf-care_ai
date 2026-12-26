@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff6500">
+<title>Mapro — Water Got Company.</title>
+<meta name="description" content="Meet Mapro's fruit crew, shop the crushes and discover nine ways to serve them. An interactive storefront demo.">
+<link rel="preload" as="font" href="display.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="title.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="crew.webp">
+<link rel="preload" as="image" href="fruit.webp">
+<link rel="preload" as="image" href="packaging.webp">
+<link rel="stylesheet" href="store.css">
+<script>
+try { if(!location.hash&&!sessionStorage.getItem('seenIntro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('arriving') } catch{}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="wave" d="M0 3H1200V22Q1186 29 1172 27L1069 15Q1057 14 1040 17L1014 16Q936 21 912 30Q875 35 835 32Q821 27 805 29L708 33C656 37 635 27 595 26Q518 17 484 29L468 28Q421 40 360 30L289 26C238 27 245 42 177 37L132 35Q83 39 48 29Q7 22 0 24Z"/>
+<path id="star" d="M0 -39 Q5 -5 26 0Q4 2 0 38Q-3 4 -25 0Q-4 -3 0 -39" fill="#111"/>
+<path id="shout" d="M0 0Q33 3 51 23Q24 16 0 0 M-12 31Q24 29 45 40Q12 40 -12 31 M1 66Q26 49 50 53Q29 65 1 66"/>
+<path id="zig" d="M0 4Q3 0 7 0L65 14L48 29L102 46L91 55L150 79L77 59L88 49L31 31L49 17Z"/>
+<g id="door">
+<path d="M1 498L2 2L279 0L281 497Z" stroke="black" stroke-width="4" fill="#fffbef"/>
+<path d="M20 497L20 22L257 21L260 498Z" fill="#090908" stroke="black" stroke-width="3"/>
+<path d="M1 3L22 22H258L279 1M25 498V26L253 25V499" stroke="black" fill="none" stroke-width="2"/>
+<path d="M31 491V31L249 29V490Z M64 58L221 55V226H65ZM65 268L220 266V453L66 456Z" fill="none" stroke="#fffaf0" stroke-width="3"/>
+<path d="M36 490V36L244 33M68 61L218 60V222H69ZM81 79L201 76V206L84 207ZM69 272H217V449H70ZM86 288L201 286V433L85 435ZM64 58L81 79M201 76L221 55M64 226L84 207M201 206L221 226M69 272L86 288M85 435L69 449M201 286L217 272M201 433L217 449" stroke="#fffbef" stroke-width="1" fill="none"/>
+<path d="M88 202L91 107L91 200L172 202ZM97 82L197 80L196 149L194 84ZM89 292L182 291L93 295L91 319ZM118 430L194 428L196 365L197 431Z" fill="#eae3d5"/>
+<g fill="#fffbef" stroke="#10100e" stroke-width="2"><path d="M42 222H62V309H42Z"/><circle cx="52" cy="274" r="16"/><circle cx="52" cy="234" r="7"/><path d="M251 79H260V117H251ZM251 373H260V410H251Z"/></g>
+<path d="M49 305L51 298Q45 291 52 291Q59 292 54 298L56 305Z"/>
+</g>
+<symbol id="arrow" viewBox="0 0 60 28"><path d="M3 15L54 14M41 3L55 14L41 25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="bagIcon" viewBox="0 0 24 28"><path d="M4 9H20L23 26H1ZM7 10V7C7 -1 17 -1 17 7V10H15V7C15 2 9 2 9 7V10Z"/><circle cx="8" cy="13" r="1" fill="white"/><circle cx="16" cy="13" r="1" fill="white"/></symbol>
+<symbol id="rays" viewBox="0 0 54 67"><use href="#shout" x="10"/></symbol>
+</defs>
+</svg>
+<div id="intro">
+  <div class="entrance">
+    <div class="knocker"><i data-art="pal2"></i></div>
+    <div class="frame"><div class="inside"></div><svg viewBox="0 0 282 500"><use href="#door"/></svg></div>
+    <svg class="knocks" viewBox="0 0 54 67"><use href="#rays"/></svg>
+  </div>
+  <button id="skip">SKIP INTRO</button>
+</div>
+<nav id="nav" aria-label="Main">
+  <a href="#home" aria-label="Mapro home" class="logo">MAPRO<sup>TM</sup></a>
+  <button class="bag-launch" data-open="bag" aria-label="Open bag"><svg><use href="#bagIcon"/></svg> <span>BAG (<span class="count">0</span>)</span></button>
+  <button class="hamburger" aria-label="Open menu" data-open="menu"><span></span></button>
+</nav>
+<header id="home">
+  <h1 aria-label="Water got company.">
+    <svg viewBox="0 0 1150 139" aria-hidden="true" class="desktop-title">
+      <text x="16" y="128" textLength="1118" lengthAdjust="spacingAndGlyphs" class="before">SAME OLD WATER?</text>
+      <text x="16" y="128" textLength="1118" lengthAdjust="spacingAndGlyphs" class="after">WATER GOT COMPANY.</text>
+    </svg>
+    <span class="phone-title">WATER GOT<br>COMPANY.</span>
+  </h1>
+  <div class="comic" role="img" aria-label="A tray of plain water, a mango carrying Mapro Mango Crush through the door, and the guava, mango and strawberry crew with their fruit coolers.">
+    <svg class="plain" viewBox="0 0 315 332" aria-hidden="true">
+      <path d="M5 7L280 5L310 330H6Z" fill="#ff6800" stroke="white" stroke-width="10"/>
+      <path d="M10 12L277 10L304 328H9Z" fill="none" stroke="#111" stroke-width="3.5"/>
+      <text x="94" y="67" transform="rotate(-3 94 67)" text-anchor="middle" font-size="31">SAME OLD<tspan x="94" dy="32">WATER?</tspan></text>
+      <svg x="18" y="123" width="266" height="154" viewBox="10 311 687 365"><image href="crew.webp" width="2172" height="724"/></svg>
+      <path d="M33 267L216 272L94 272L170 276L74 272L41 269L79 269ZM219 269L276 264L252 269L259 269L219 274L244 270Z"/>
+    </svg>
+    <svg class="party" viewBox="0 0 393 332" aria-hidden="true">
+      <path d="M29 6L387 3L388 332H2Z" stroke="white" stroke-width="10" fill="#ff6800"/>
+      <path d="M33 10L382 9L383 329H8Z" stroke="#111" stroke-width="3.5" fill="none"/>
+      <g class="before"><text x="207" y="60" font-size="32" text-anchor="middle">PRETTY PLAIN,<tspan dy="33" x="207">RIGHT?</tspan></text>
+      <svg x="33" y="137" width="334" height="169" viewBox="10 311 687 365"><image href="crew.webp" width="2172" height="724"/></svg></g>
+      <g class="after">
+        <text x="143" y="45" font-size="28" transform="rotate(-4 143 45)" text-anchor="middle">THAT'S MORE<tspan x="143" dy="27">LIKE IT.</tspan></text>
+        <svg x="29" y="80" width="349" height="237" viewBox="1400 60 772 660" preserveAspectRatio="none"><image href="crew.webp" width="2172" height="724"/></svg>
+        <use href="#star" transform="translate(326 49) scale(.54)"/><use href="#star" transform="translate(345 58) scale(.22)"/>
+      </g>
+    </svg>
+    <svg class="action" viewBox="0 0 498 332" aria-hidden="true">
+      <defs><clipPath id="middle"><path d="M10 10Q235 2 488 10L462 326H37Z"/></clipPath></defs>
+      <path d="M10 10Q235 2 488 10L462 326H37Z" stroke="white" stroke-width="18"/>
+      <g clip-path="url(#middle)">
+        <path d="M0 0H498V332H0Z" fill="#ffcb08"/>
+        <path d="M0 303Q255 285 499 300V332H0Z" stroke="#10100e" stroke-width="4" fill="#ff6901"/>
+        <path d="M50 326L128 299L86 319L193 301L108 320L133 317L93 330ZM385 299L492 317L461 317L480 326L396 302L441 310ZM219 304L232 298L227 304L244 301L232 306Z"/>
+        <g class="before">
+          <use href="#door" transform="translate(151 10) scale(.69 .57)"/>
+          <use href="#shout" transform="translate(84 85) scale(1.4 1.9)"/><use href="#shout" transform="translate(419 85) scale(-1.4 1.9)"/>
+        </g>
+        <g class="after">
+          <path d="M25 12L231 154L107 5L233 126L174 0L256 127L241 8L266 88L304 0L284 103L362 0L298 135L452 6L335 143L494 77L338 171L496 143L342 195L472 236L328 216L431 294L301 239L320 298L265 247L232 300L226 238L129 296L196 215L44 267L175 194L24 184L183 166L54 95L182 139Z" fill="#ffec7d"/>
+          <path d="M15 5L110 56L130 292L25 333Z" fill="#111" stroke="white" stroke-width="7"/>
+          <use href="#door" transform="matrix(.32 .18 .043 .46 12 5)"/>
+          <path d="M46 71L89 95L95 155L52 149ZM60 215L103 212L109 279L65 295Z" stroke="#fffaf0" stroke-width="2" fill="#070707"/>
+          <ellipse cx="56" cy="184" rx="10" ry="13" fill="white" stroke="#111" stroke-width="3"/>
+          <use href="#shout" transform="translate(108 126) rotate(6) scale(1 1.65)"/><use href="#shout" transform="translate(443 154) scale(-1.1 1.75)"/>
+          <text x="288" y="54" font-size="47" transform="rotate(-8 310 65) skewX(-6)">ENTER<tspan x="296" dy="41">THE CREW.</tspan></text>
+        </g>
+      </g>
+      <path d="M10 10Q235 2 488 10L462 326H37Z" fill="none" stroke="#111" stroke-width="3.5"/>
+      <g class="after"><svg x="124" y="-35" width="286" height="354" viewBox="748 0 562 718"><image href="crew.webp" width="2172" height="724"/></svg></g>
+    </svg>
+  </div>
+  <div class="invitation">
+    <a href="#food" aria-label="Shop the three fruit crushes" class="trio"><i data-art="b0"></i><i data-art="b1"></i><i data-art="b2"></i></a>
+    <p>Three crushes.<br><span>Plenty to talk about.<svg viewBox="0 0 51 68"><use href="#rays"/></svg></span></p>
+    <a class="cta drops" href="#food">INVITE THE CREW <svg><use href="#arrow"/></svg></a>
+  </div>
+  <button class="watch" data-open="film"><span>▶</span> PLAY 3D POSTER</button>
+  <div class="edge"><svg viewBox="0 0 1200 42"><use href="#wave"/></svg><i></i><i></i><i></i><i></i></div>
+</header>
+<main>
+<section id="ingredients" aria-label="Meet the crew">
+  <article class="story">
+    <div class="words"><p>THE MAPRO WAY</p><h2>BIG FLAVOUR.<br>BETTER<br>COMPANY.</h2>
+    <div>Pass the ice and pull up a chair. <br>A splash of pink guava, a squeeze of lime <br>and a pinch of salt make a pitcher worth sharing.</div></div>
+    <div class="fruit"><b>PINK GUAVA</b><i data-art="f0"></i><i data-art="pal0"></i></div>
+  </article>
+  <article class="story mango">
+    <svg class="top-edge" viewBox="0 0 1200 42"><use href="#wave"/></svg>
+    <div class="words"><p>A LITTLE SWEET. A LITTLE WILD.</p><h2>GOOD FOOD.<br>GOOD MOOD.</h2>
+    <div>A sunny Alphonso is hard to beat. <br>Try a swirl in thick curd with cardamom, <br>or spoon it straight over vanilla ice cream.</div></div>
+    <div class="fruit"><b>ALPHONSO MANGO</b><i data-art="f1"></i><i data-art="pal1"></i></div>
+    <svg class="bottom-edge" viewBox="0 0 1200 42"><use href="#wave"/></svg>
+  </article>
+  <article class="story">
+    <div class="words"><p>FRESH FROM THE HILLS</p><h2>WATER GOT<br>COMPANY.</h2>
+    <div>Our story started with strawberry jam in Panchgani in 1959. Now those berries turn a glass of soda into the first sip of summer.</div>
+    <a class="cta drops" href="#food">MEET THE CREW <svg><use href="#arrow"/></svg></a></div>
+    <div class="fruit"><b>STRAWBERRY</b><i data-art="f2"></i><i data-art="pal2"></i></div>
+  </article>
+</section>
+<section id="food" aria-label="Shop the fruit crushes">
+ <div class="stage">
+  <svg class="top-edge" viewBox="0 0 1200 42"><use href="#wave"/></svg>
+  <div class="display">
+    <div class="product">
+      <div id="poster"></div>
+      <div class="info">
+        <div id="feature" aria-live="polite"></div>
+        <div class="qty"><label>QUANTITY TO ADD</label><button id="less" aria-label="Decrease quantity">−</button><span id="qty">1</span><button id="more" aria-label="Increase quantity">+</button></div>
+        <button class="cta drops" id="add"></button>
+      </div>
+    </div>
+    <div id="flavours" aria-label="Choose a flavour"></div>
+    <button class="all" data-open="catalog">SHOP ALL 16 PRODUCTS <span>→</span></button>
+  </div>
+  <div class="edge"><svg viewBox="0 0 1200 42"><use href="#wave"/></svg><i></i><i></i><i></i><i></i></div>
+ </div>
+</section>
+<section id="recipes">
+  <h2><svg viewBox="0 0 54 67"><use href="#rays"/></svg>THE GOOD FOOD CLUB.<svg viewBox="0 0 54 67"><use href="#rays"/></svg></h2>
+  <p>Nine ways to serve your favourite fruit. Pick one.</p>
+  <div id="filter" aria-label="Filter recipes by fruit"></div>
+  <div class="recipe-body">
+    <button id="preview"></button>
+    <div id="dishes"></div>
+  </div>
+</section>
+</main>
+<footer id="contact">
+  <svg class="top-edge" viewBox="0 0 1200 42"><use href="#wave"/></svg>
+  <div class="end">
+    <div>
+      <p>STAY IN THE LOOP</p>
+      <h2>STAY<br>JUICY.</h2>
+      <svg class="swoop" viewBox="0 0 300 145"><path d="M257 4C311 61 282 109 225 111Q198 111 126 108Q85 107 15 125L34 108M16 125L43 130" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      <form id="signup"><input aria-label="Your email" type="email" placeholder="YOUR EMAIL" required><button>COUNT ME IN <span>→</span></button></form>
+      <small id="reply" role="status"></small>
+    </div>
+    <div class="links"></div>
+  </div>
+  <a href="#home" aria-label="Back to top"><svg class="big-logo" viewBox="0 0 1100 190"><text x="0" y="176" textLength="1060" lengthAdjust="spacingAndGlyphs">MAPRO</text><text x="1066" y="23" font-size="18" font-family="Arial">TM</text></svg></a>
+  <div class="legal"><span><a href="https://www.mapro.com/policies/privacy-policy">PRIVACY</a>　/　<a href="https://www.mapro.com/policies/terms-of-service">TERMS</a></span><button id="rerun">REPLAY INTRO</button><span>MAPRO STOREFRONT DEMO</span></div>
+</footer>
+<dialog id="film" aria-label="Mapro animated posters">
+  <video id="movie" muted playsinline controls loop preload="none" poster="milkshake.jpg" src="milkshake.mp4" aria-label="Strawberry crush and milk mix into a pink milkshake with whipped cream."></video>
+  <div class="clips" role="group" aria-label="Choose a poster">
+    <button data-clip="milkshake" aria-pressed="true">MILKSHAKE</button>
+    <button data-clip="fruit-crush" aria-pressed="false">FRUIT CRUSH</button>
+  </div>
+  <button class="close" data-close aria-label="Close poster">×</button>
+</dialog>
+<dialog id="menu" aria-label="Site menu">
+ <div class="toolbar"><a class="logo" href="#home">MAPRO<sup>TM</sup></a><button class="bag-launch" data-open="bag"><svg><use href="#bagIcon"/></svg> <span>BAG (<span class="count">0</span>)</span></button><button class="close" aria-label="Close menu" data-close>×</button></div>
+ <div class="links"></div>
+ <i data-art="pal2"></i><p>WATER GOT COMPANY.</p>
+</dialog>
+<dialog id="catalog" aria-label="Mapro collection">
+ <div class="toolbar"><a class="logo" href="#home">MAPRO<sup>TM</sup></a><button class="bag-launch" data-open="bag"><svg><use href="#bagIcon"/></svg> <span>BAG (<span class="count">0</span>)</span></button><button class="close" aria-label="Close collection" data-close>×</button></div>
+ <h2>SHOP ALL</h2>
+ <div id="categories"></div><div id="grid"></div>
+</dialog>
+<dialog id="bag" aria-label="Shopping bag">
+ <div class="toolbar"><a class="logo" href="#home">MAPRO<sup>TM</sup></a><button class="close" aria-label="Close bag" data-close>×</button></div>
+ <div id="bagBody">
+  <h2>OPEN<br><span>THE BAG.</span></h2>
+  <div id="carton"></div>
+  <p>Pick your crushes. Fill the carton.</p>
+  <div id="others"></div>
+  <div class="summary"><span>YOUR BAG · <span class="count">0</span> ITEMS</span><span id="total"></span></div>
+  <button id="checkout" class="cta">DEMO CHECKOUT <svg><use href="#arrow"/></svg></button>
+  <small>No payment or order will be placed.</small>
+ </div>
+ <div hidden id="thanks"><h2>CHEERS!</h2><i data-art="pal2"></i><p>Demo checkout complete. No order was placed.</p><button class="cta" data-close>KEEP SHOPPING →</button></div>
+</dialog>
+<dialog id="recipe" aria-label="Recipe"><button class="close" aria-label="Close recipe" data-close>×</button><div id="sheet"></div></dialog>
+<dialog id="story" aria-label="Our story"><button class="close" aria-label="Close story" data-close>×</button>
+ <i data-art="f2"></i><p>THE MAPRO STORY</p><h2>FROM<br>PANCHGANI.</h2><p>In 1959, a pharmacist named Kishore Vora began making strawberry jam in the hills of Panchgani. The name Mapro came from Mahabaleshwar Products.</p><p>Strawberries are still at the heart of the range, alongside the mangoes and pink guavas in our fruit crew.</p><a href="https://www.mapro.com/pages/about-us" class="cta">MORE ABOUT MAPRO →</a>
+</dialog>
+<script src="store.js"></script>
+</body></html>

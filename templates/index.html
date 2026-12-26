@@ -198,6 +198,7 @@
     <div class="panel">
       <div class="panel-title"><div><h3>All scans</h3><p id="historyCount">0 records</p></div><div class="history-actions"><button class="secondary" id="exportHistory" type="button">↓ Export CSV</button><button class="text-button" id="clearHistory">Delete all history</button></div></div>
       <div class="history-filters"><input id="historySearch" type="search" placeholder="Search crop or disease…" aria-label="Search scan history"><select id="historyStatus" aria-label="Filter by health status"><option value="all">All statuses</option><option value="Healthy">Healthy</option><option value="Needs attention">Needs attention</option><option value="Uncertain">Uncertain</option></select></div>
+      <button type="button" class="secondary" id="moreScans" hidden>Load older scans</button>
       <div id="historyTable" class="empty-state"><div class="empty-icon">▤</div><b>No scan records</b><p>Complete your first scan to build your history.</p></div>
     </div>
   </section>
@@ -407,22 +408,24 @@
   <button type="button" data-mobile-target="feedback" aria-label="Feedback"><span aria-hidden="true">✉</span><small data-app-nav-label="feedback">Feedback</small></button>
   <button type="button" id="mobileVoiceNav" aria-label="Assistant"><span aria-hidden="true">♩</span><small data-app-nav-label="voice">Assistant</small></button>
 </nav>
+<script id="scanSummary" type="application/json">{{ scan_summary|tojson }}</script>
 <script id="initialScans" type="application/json">{{ scans|tojson }}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='language.js', v='language-20261216') }}"></script>
 <script src="{{ url_for('static', filename='disease-names.js', v='mr-1') }}"></script>
 <script src="{{ url_for('static', filename='crop-library.js', v='india-49-auto-7') }}"></script>
-<script src="{{ url_for('static', filename='app.js', v='theme-20261214-r2-plant-scan-1-auto-7') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='screening-20261226-1') }}"></script>
 <script src="{{ url_for('static', filename='weather.js', v='gps-1') }}"></script>
 <script src="{{ url_for('static', filename='soil-ph.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='soil-sensor.js', v='1') }}"></script>
 <script src="{{ url_for('static', filename='water-ph.js', v='water-56') }}"></script>
 <script src="{{ url_for('static', filename='feedback-main.js', v='1') }}"></script>
-<script src="{{ url_for('static', filename='robot.js', v='robot-58') }}"></script>
+<script src="{{ url_for('static', filename='robot.js', v='robot-59') }}"></script>
 <script src="{{ url_for('static', filename='pwa.js', v='feedback-main-54-plant-scan-1') }}"></script>
   <script src="{{ url_for('static', filename='immersive.js', v='cinema-2') }}" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
   <script src="{{ url_for('static', filename='live-leaf.js', v='3d-mobile-2') }}" defer></script>
 </body>
 </html>
+
 

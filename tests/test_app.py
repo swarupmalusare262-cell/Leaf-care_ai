@@ -609,7 +609,7 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/dashboard")
         dashboard = self.client.get("/dashboard")
-        self.assertIn(b"Good day, Asha Farmer", dashboard.data)
+        self.assertIn(b"Good day, Asha Farmer", re.sub(rb"<[^>]+>", b"", dashboard.data))
 
         logout = self.client.post("/logout")
         self.assertEqual(logout.status_code, 302)
@@ -690,6 +690,7 @@ class LeafCareAppTests(unittest.TestCase):
 
         payload = response.get_json()
         self.assertEqual(response.status_code, 200, payload)
+        self.assertEqual(set(payload["advice_i18n"]), {"en","hi","mr"})
         self.assertEqual(payload["disease"], "Tomato___Leaf_Mold")
         self.assertEqual(payload["health_status"], "Needs attention")
         self.assertEqual(payload["top_predictions"], [{"label": "Tomato___Early_Blight"}])
@@ -721,6 +722,23 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertEqual(payload["sickness"], "")
         self.assertEqual(payload["is_sick"], "")
         self.assertEqual(payload["top_predictions"], [])
+
+    def test_history_batches_and_totals(self):
+        self.register()
+        with self.app.app_context():
+            for i in range(31):
+                db.session.add(ScanHistory(user_id=1, plant_name="Tomato", disease_name=str(i),
+                                           health_status="Healthy", treatment_advice="Sample"))
+            db.session.commit()
+        html = self.client.get("/dashboard").data
+        summary = json.loads(re.search(rb'<script id="scanSummary" type="application/json">(.*?)</script>', html).group(1))
+        self.assertEqual(summary, {"total":31, "healthy":31, "crops":["Tomato"]})
+        first = self.client.get("/api/history").get_json()
+        last = self.client.get("/api/history?offset=25").get_json()
+        self.assertTrue(first["more"])
+        self.assertFalse(last["more"])
+        self.assertEqual(len(first["scans"]),25)
+        self.assertEqual(len({row["id"] for row in first["scans"]+last["scans"]}),31)
 
     def test_busy_scanner_returns_retry_hint_without_saving(self):
         self.register()
@@ -952,14 +970,14 @@ class LeafCareAppTests(unittest.TestCase):
         self.assertIn(b'id="authThemeToggle"', login.data)
         self.assertIn(b'leafcare-theme', login.data)
         self.assertIn(b'prefers-color-scheme', login.data)
-        self.assertIn(b'theme-20261214-r2', login.data)
+        self.assertIn(b'style.css?v=language-ui-20261216', login.data)
         register = self.client.get("/register")
         self.assertIn(b'id="authThemeToggle"', register.data)
         self.register()
         dashboard = self.client.get("/dashboard")
         self.assertIn(b'id="themeToggle"', dashboard.data)
         self.assertIn(b'prefers-color-scheme', dashboard.data)
-        self.assertIn(b'theme-20261214-r2', dashboard.data)
+        self.assertIn(b'style.css?v=language-ui-20261216', dashboard.data)
 
     def test_theme_stylesheet_has_both_palettes(self):
         css = (Path(__file__).resolve().parents[1] / "static" / "style.css").read_text(encoding="utf-8")
@@ -1015,3 +1033,4 @@ class LeafCareAppTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

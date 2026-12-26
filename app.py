@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import threading
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as PredictionTimeout
 import uuid
 import warnings
 from datetime import datetime, timezone
@@ -52,6 +53,44 @@ logging.basicConfig(level=logging.INFO)
 _gradio_client = None
 _client_lock = threading.Lock()
 _prediction_lock = threading.Lock()
+_prediction_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="screening")
+
+
+def run_screening(path):
+    # The worker owns both the temporary file and the inference slot, even
+    # when the web request stops waiting. Late results cannot write history.
+    try:
+        client = get_model_client()
+        image = handle_file(str(path))
+        if not hasattr(type(client), "submit"):
+            return client.predict(image, api_name=API_NAME)
+        task = client.submit(image, api_name=API_NAME)
+        try:
+            return task.result(timeout=42)
+        except PredictionTimeout:
+            task.cancel()
+            raise
+    finally:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            logging.warning("Could not remove temporary screening image")
+        finally:
+            _prediction_lock.release()
+
+
+def result_languages(crop, status, season, conditions, unverified, mismatch=False, label=""):
+    translations = {}
+    for lang in ("en", "hi", "mr"):
+        if mismatch:
+            base = localized_guidance(lang, status, True, crop) or crop_mismatch_guidance(crop, label)
+        elif status == "Uncertain":
+            base = uncertain_guidance(lang)
+        else:
+            base = localized_guidance(lang, status) or general_guidance(status)
+        note = indian_field_guidance(crop, season, conditions, lang, model_unverified=unverified)
+        translations[lang] = (base + " " + note).strip()
+    return translations
 
 
 def is_production():
@@ -599,9 +638,15 @@ def create_app(test_config=None):
         scans = (
             ScanHistory.query
             .filter_by(user_id=current_user.id)
-            .order_by(ScanHistory.scanned_at.desc())
-            .all()
+            .order_by(ScanHistory.scanned_at.desc(), ScanHistory.id.desc())
+            .limit(25).all()
         )
+        totals = db.session.query(ScanHistory.plant_name, ScanHistory.health_status,
+                                  db.func.count(ScanHistory.id)).filter_by(user_id=current_user.id).group_by(
+                                      ScanHistory.plant_name, ScanHistory.health_status).all()
+        summary = dict(total=sum(row[2] for row in totals),
+                       healthy=sum(row[2] for row in totals if row[1] == "Healthy"),
+                       crops=sorted({row[0] for row in totals}))
         recent_feedback = (
             Feedback.query.filter_by(user_id=current_user.id)
             .order_by(Feedback.created_at.desc(), Feedback.id.desc())
@@ -616,6 +661,7 @@ def create_app(test_config=None):
         return render_template(
             "index.html",
             scans=[serialize_scan(scan) for scan in scans],
+            scan_summary=summary,
             crop_profiles=profiles,
             recent_feedback=recent_feedback,
         )
@@ -627,6 +673,15 @@ def create_app(test_config=None):
             crops=[entry.to_dict() for entry in CropProfile.query.order_by(CropProfile.name_en).all()],
             notes="Reference profiles are not labeled model training images or confirmed disease diagnoses.",
         )
+
+    @app.get("/api/history")
+    @login_required
+    def history_page():
+        offset = max(0, request.args.get("offset", 0, type=int))
+        rows = (ScanHistory.query.filter_by(user_id=current_user.id)
+                .order_by(ScanHistory.scanned_at.desc(), ScanHistory.id.desc())
+                .offset(offset).limit(26).all())
+        return jsonify(scans=[serialize_scan(row) for row in rows[:25]], more=len(rows) > 25)
 
     @app.delete("/api/history")
     @login_required
@@ -789,6 +844,7 @@ def create_app(test_config=None):
                     model_coverage="unverified",
                     top_predictions=[],
                     advice=advice,
+                    advice_i18n=result_languages(crop, "Uncertain", season, field_conditions, True),
                     scan=serialize_scan(scan),
                 )
 
@@ -798,16 +854,18 @@ def create_app(test_config=None):
                         return incomplete_identification(review=review, reason=vision_failure or "classifier_unavailable")
                     return jsonify(error="The AI scanner is busy. Please try again shortly."), 503, {"Retry-After": "5"}
                 try:
-                    model_started = time.monotonic()
-                    try:
-                        raw_result = get_model_client().predict(
-                            handle_file(str(saved_path)),
-                            api_name=API_NAME,
-                        )
-                    finally:
-                        app.logger.info("Hosted plant model request duration: %.2fs", time.monotonic() - model_started)
-                finally:
+                    job = _prediction_pool.submit(run_screening, saved_path)
+                except Exception:
                     _prediction_lock.release()
+                    raise
+                saved_path = None
+                started = time.monotonic()
+                try:
+                    raw_result = job.result(timeout=50)
+                except PredictionTimeout:
+                    return jsonify(error="The scanner timed out. Please retry shortly.", code="scan_timeout"), 504
+                finally:
+                    app.logger.info("Screening wait %.2fs", time.monotonic() - started)
                 predicted_class, is_sick, sickness, raw_top_predictions = (
                     normalize_prediction_result(raw_result)
                 )
@@ -862,30 +920,11 @@ def create_app(test_config=None):
                     return incomplete_identification(disease, raw_top_predictions, review=review, reason="symptom_disagreement")
                 if health_status == "Uncertain":
                     return incomplete_identification(disease, raw_top_predictions, review=review, reason="disease_uncertain")
-            advice = (
-                crop_mismatch_guidance(crop, disease)
-                if crop_mismatch
-                else general_guidance(health_status)
-            )
-            requested_language = request.form.get("language", "en")
-            translated_advice = localized_guidance(
-                requested_language,
-                health_status,
-                crop_mismatch=crop_mismatch,
-                crop=crop,
-            )
-            if translated_advice:
-                advice = translated_advice
-            if health_status == "Uncertain" and not crop_mismatch:
-                advice = uncertain_guidance(requested_language)
+            translations = result_languages(crop, health_status, season, field_conditions,
+                                            model_unverified, crop_mismatch, disease)
+            advice = translations.get(request.form.get("language"), translations["en"])
             if health_status == "Uncertain":
                 disease = "Inconclusive"
-            field_note = indian_field_guidance(
-                crop, season, field_conditions, requested_language,
-                model_unverified=model_unverified,
-            )
-            if field_note:
-                advice = (advice + " " + field_note).strip()
             scan = ScanHistory(
                 user_id=current_user.id,
                 plant_name=crop,
@@ -918,6 +957,7 @@ def create_app(test_config=None):
                     if legacy_model_label_matches(crop, item["label"])
                 ],
                 advice=advice,
+                advice_i18n=translations,
                 scan=serialize_scan(scan),
             )
         except (
@@ -1126,3 +1166,4 @@ if __name__ == "__main__":
         port=port,
         debug=os.environ.get("FLASK_ENV", "development").lower() == "development",
     )
+

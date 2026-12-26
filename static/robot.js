@@ -94,7 +94,7 @@
       const response=await fetch('/api/analyze',{method:'POST',headers:{'X-CSRFToken':csrf},body:form});
       const result=await response.json();
       if(!response.ok||!result.scan)throw new Error(result.error||'Screening unavailable.');
-      if(typeof scans!=='undefined'&&Array.isArray(scans)){scans.unshift(result.scan);if(typeof updateDashboard==='function')updateDashboard();}
+      if(typeof recordScan==='function')recordScan(result.scan);
       if(gen!==generation)return;
       text('robotScanDisease',result.disease+' · '+result.health_status);
       text('robotScanAdvice',result.advice||'No guidance returned.');

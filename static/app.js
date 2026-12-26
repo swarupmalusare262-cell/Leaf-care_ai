@@ -81,6 +81,18 @@ function leafcareSpeechPlayer(message, {lang='en',locale,voice,rate=.92,onEnd=()
   }
   return {start:next,cancel(){cancelled=true;clearTimeout(timer);utterance=null;engine.cancel();}};
 }
+function voiceParts(text){
+  const parts=[];
+  while(text.length>900){
+    const windowText=text.slice(0,900);
+    const boundary=Math.max(...['. ','! ','? ','। '].map(mark=>windowText.lastIndexOf(mark)));
+    const space=windowText.lastIndexOf(' ');
+    const end=boundary>480?boundary+1:space>480?space:900;
+    parts.push(text.slice(0,end).trim());text=text.slice(end).trimStart();
+  }
+  if(text)parts.push(text);
+  return parts;
+}
 function leafcareAutoVoiceMode(permission,engine){
   return permission==='allow' && (engine==='azure'||engine==='groq')?'online':'device';
 }
@@ -93,6 +105,33 @@ let limitedOnce = false;
 let cameraRequest = 0;
 let scanSequence = 0;
 let scans = JSON.parse($('initialScans').textContent || '[]');
+const summary = JSON.parse($('scanSummary').textContent);
+let historyGeneration=0, nextBatch=null;
+async function loadOlder(all=false){
+  const generation=historyGeneration;
+  try {
+    while(scans.length<summary.total){
+      if(!nextBatch){
+        const offset=scans.length;
+        nextBatch=fetch('/api/history?offset='+offset,{cache:'no-store'}).then(async response=>{
+          if(!response.ok)throw Error();
+          const data=await response.json();
+          if(generation!==historyGeneration)return;
+          const ids=new Set(scans.map(row=>row.id));
+          const added=data.scans.filter(row=>!ids.has(row.id));
+          scans.push(...added);
+          if(!data.more||!added.length)summary.total=scans.length;
+        }).finally(()=>{if(generation===historyGeneration)nextBatch=null;});
+      }
+      await nextBatch;
+      if(generation!==historyGeneration)return false;
+      if(!all)break;
+    }
+    renderHistory();
+    return true;
+  } catch(e){toast('Could not load older scans. Please retry.');return false;}
+}
+$('moreScans').onclick=()=>loadOlder();
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'webp']);
 const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -156,13 +195,11 @@ function resetScanResult(){
 }
 function prepareNewScan(){
   resetScanResult();
-  $('crop').value='Auto';
+  // Keep the explicitly chosen crop when attaching or replacing an image.
   $('crop').dispatchEvent(new Event('change',{bubbles:true}));
   $('cropSearch').value='';
   $('cropSearch').dispatchEvent(new Event('input',{bubbles:true}));
-  // An explicit limited scan applies only to one request. A new image
-  // defaults to independent review; a user may opt out for that image.
-  $('visionFallback').checked=true;
+  // Preserve the user’s cross-check preference between photos.
 }
 
 function setFile(file) {
@@ -384,6 +421,7 @@ $('analyzeBtn').onclick = async () => {
       if(data.code==='crop_identification_uncertain') {
         $('crop').focus();
       }
+      if(data.code==='scan_timeout')throw new Error(({en:'Scanner timed out. Retry shortly.',hi:'जाँच में देर हो गई। थोड़ी देर बाद दोबारा कोशिश करें।',mr:'तपासणीसाठी वेळ संपला. थोड्या वेळाने पुन्हा प्रयत्न करा.'})[window.leafcareLanguage?.()||'en']);
       throw new Error(data.error || `Analysis failed (HTTP ${response.status}). Please try again.`);
     }
     if(data?.identification_pending===true){renderIdentificationReview(data);return;}
@@ -391,8 +429,7 @@ $('analyzeBtn').onclick = async () => {
       throw new Error('The model returned an incomplete result. Please try again.');
     }
     displayResult(data);
-    scans.unshift(data.scan);
-    updateDashboard();
+    recordScan(data.scan);
     toast(data.model_coverage === 'unverified' ? 'Crop reference note saved. Photo diagnosis is not verified for this crop.' : 'AI screening complete. Your result has been saved.');
   } catch (error) {
     $('analysisError').textContent = error.name==='AbortError'
@@ -488,7 +525,7 @@ function displayResult(data) {
   const statusBadge = $('healthStatus');
   statusBadge.textContent = status;
   statusBadge.className = `health-status ${status === 'Healthy' ? 'healthy' : status === 'Needs attention' ? 'attention' : 'uncertain'}`;
-  $('adviceText').textContent = data.advice || 'Follow up with a local agricultural expert to confirm the result.';
+  $('adviceText').textContent = data.advice_i18n?.[window.leafcareLanguage?.()||'en'] || data.advice || 'Follow up with a local agricultural expert to confirm the result.';
   renderFertilizerGuide(data.crop || $('crop').value, status);
 
   const topPredictions = $('topPredictions');
@@ -514,11 +551,20 @@ function isAttentionScan(scan) {
   return scan.health_status !== 'Healthy';
 }
 
+function recordScan(scan){
+    historyGeneration++;nextBatch=null;
+    scans.unshift(scan);
+    summary.total++;
+    if(scan.health_status==='Healthy')summary.healthy++;
+    if(!summary.crops.includes(scan.crop))summary.crops.push(scan.crop);
+    if($('history').classList.contains('active-page'))renderHistory();
+    updateDashboard();
+}
 function updateDashboard() {
-  $('totalScans').textContent = scans.length;
-  $('healthyCount').textContent = scans.filter(scan => scan.health_status === 'Healthy').length;
-  $('attentionCount').textContent = scans.filter(isAttentionScan).length;
-  $('cropCount').textContent = new Set(scans.map(scan => scan.crop)).size;
+  $('totalScans').textContent = summary.total;
+  $('healthyCount').textContent = summary.healthy;
+  $('attentionCount').textContent = summary.total-summary.healthy;
+  $('cropCount').textContent = summary.crops.length;
   const recentList = $('recentList');
   if (!scans.length) {
     recentList.className = 'empty-state';
@@ -538,7 +584,9 @@ function renderHistory() {
     const matchesQuery = [scan.crop, scan.disease, window.leafcareDiseaseName?.(scan.disease), window.leafcareCropName?.(scan.crop), scan.advice, scan.time].some(value => String(value || '').toLowerCase().includes(query));
     return matchesQuery && (status === 'all' || scan.health_status === status);
   });
-  $('historyCount').textContent = `${filtered.length} of ${scans.length} records`;
+  $('moreScans').hidden=scans.length>=summary.total;
+  $('moreScans').textContent=({en:'Load older scans',hi:'पुरानी जाँचें देखें',mr:'जुन्या तपासण्या पहा'})[window.leafcareLanguage?.()||'en'];
+  $('historyCount').textContent = `${filtered.length} / ${summary.total}`;
   const historyTable = $('historyTable');
   if (!scans.length || !filtered.length) {
     historyTable.className = 'empty-state';
@@ -562,10 +610,11 @@ function renderHistory() {
 }
 
 
-$('historySearch').addEventListener('input', renderHistory);
-$('historyStatus').addEventListener('change', renderHistory);
+$('historySearch').addEventListener('input', ()=>loadOlder(true));
+$('historyStatus').addEventListener('change', ()=>loadOlder(true));
 
-$('exportHistory').onclick = () => {
+$('exportHistory').onclick = async () => {
+  if(!await loadOlder(true))return;
   if (!scans.length) { toast('There are no scans to export yet.'); return; }
   const columns = ['Date & time', 'Crop', 'Disease', 'Health status', 'Suggested next steps'];
   const rows = scans.map(scan => [scan.time, window.leafcareCropName?.(scan.crop) || scan.crop, window.leafcareDiseaseName?.(scan.disease) || scan.disease, scan.health_status, scan.advice]);
@@ -605,6 +654,7 @@ $('clearHistory').onclick = async () => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Scan history could not be deleted.');
+    historyGeneration++;nextBatch=null;summary.total=summary.healthy=0;summary.crops=[];
     scans = [];
     updateDashboard();
     renderHistory();
@@ -728,33 +778,50 @@ $('voiceNav').onclick = () => {
     });
   }
   function speakOnline(message){
+    const parts=voiceParts(leafcareSpeechText(message,lang));
+    function playPart(index){
+    const started=Date.now();
     const controller=new AbortController();let audio=null,url=null,done=false;
     const timeout=setTimeout(()=>controller.abort(),38000);
     const player={cancel(){done=true;clearTimeout(timeout);controller.abort();if(audio){audio.pause();audio.removeAttribute('src');audio.load();}if(url)URL.revokeObjectURL(url);}};
     activeSpeech=player;phase('thinking');state.textContent=neuralLabels.loading;voiceMode.textContent=neuralLabels.loading;
-    function fallback(){if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;voiceMode.textContent=neuralLabels.fallback;speakDevice(message,true);}
+    function fallback(){if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;voiceMode.textContent=neuralLabels.fallback;speakDevice(parts.slice(index).join(" "),true);}
     (async()=>{
       try{
-        const clean=leafcareSpeechText(message,lang);
-        if(clean.length>1200)throw Error('too long');
+        const clean=parts[index];
         const response=await fetch('/api/assistant/speech',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:JSON.stringify({text:clean,language:lang,consent:true}),signal:controller.signal});
         if(!response.ok||!response.headers.get('Content-Type')?.startsWith('audio/'))throw Error('voice unavailable');
         const blob=await response.blob();if(done||activeSpeech!==player)return;
         clearTimeout(timeout);url=URL.createObjectURL(blob);audio=new Audio(url);
         audio.playbackRate=1;
-        audio.onended=()=>{if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;phase('idle');state.textContent=t[14];resume();};
+        audio.onended=()=>{if(done||activeSpeech!==player)return;player.cancel();activeSpeech=null;
+          if(index+1<parts.length){
+            const timer=setTimeout(()=>{if(activeSpeech===pause&&d.open)playPart(index+1);},Math.max(0,8300-(Date.now()-started)));
+            const pause={cancel(){clearTimeout(timer);}};activeSpeech=pause;return;
+          }
+          phase('idle');state.textContent=t[14];resume();};
         audio.onerror=fallback;
         await audio.play();if(done||activeSpeech!==player)return;
         phase('speaking');state.textContent=copy[3];voiceMode.textContent=neuralLabels.playing;
       }catch(e){fallback();}
     })();
+    }
+    if(parts.length)playPart(0);else speakDevice(message,true);
   }
-  function speakDevice(message, isFallback=false){
+  function speakDevice(message, isFallback=false, waited=false){
     if(!isFallback)voiceMode.textContent=neuralLabels.device;
     function voiceFailed(){activeSpeech=null;handsFree=false;check.checked=false;phase('idle');if(d.open)state.textContent=voiceNotice;}
     if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiceFailed();return;}
     const voices=leafcareVoices(locale);
     const voice=voices[0];
+    if(!voice && !window.speechSynthesis.getVoices().length && !waited){
+      const wait={cancel(){clearTimeout(timer);speechSynthesis.removeEventListener?.('voiceschanged',retryVoice);}};
+      function retryVoice(){if(activeSpeech!==wait)return;wait.cancel();activeSpeech=null;speakDevice(message,isFallback,true);}
+      activeSpeech=wait;
+      const timer=setTimeout(retryVoice,1500);
+      speechSynthesis.addEventListener?.('voiceschanged',retryVoice);
+      return;
+    }
     if(!voice){voiceFailed();return;}
     activeSpeech?.cancel();
     const player=leafcareSpeechPlayer(message,{lang,locale,voice,rate:naturalRate,
@@ -963,6 +1030,8 @@ document.addEventListener('leafcare:languagechange', () => {
   if(pendingIdentification&&!$('identificationReview').hidden)renderIdentificationReview(pendingIdentification);
   if (typeof spokenScan !== 'undefined' && spokenScan && !$('resultContent').hidden) {
     const language = window.leafcareLanguage?.() || 'en';
+    $('adviceText').textContent=spokenScan.advice_i18n?.[language]||spokenScan.advice;
+    renderFertilizerGuide(spokenScan.crop,spokenScan.health_status);
     renderDetectedPlant(spokenScan);
     renderVisualSigns(spokenScan,'resultVisualSigns');
     $('resultDisease').textContent = window.leafcareDiseaseName?.(spokenScan.disease,language) || spokenScan.disease;
@@ -998,3 +1067,4 @@ if (homeSensorShortcut) {
   document.addEventListener('leafcare:languagechange',updateHomeSensorLabel);
   updateHomeSensorLabel();
 }
+

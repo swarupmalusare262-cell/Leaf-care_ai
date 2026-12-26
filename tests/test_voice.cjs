@@ -28,3 +28,21 @@ assert.equal(context.leafcareAutoVoiceMode('unset','groq'),'device');
 assert.equal(context.leafcareAutoVoiceMode('device','azure'),'device');
 assert.equal(context.leafcareAutoVoiceMode('allow',null),'device');
 console.log('Voice segmentation, locale selection, pauses, cancellation and automatic selection passed.');
+
+const longText='One complete sentence. '.repeat(120).trim();
+const parts=context.voiceParts(longText);
+assert.ok(parts.length>1 && parts.every(p=>p.length<=900));
+assert.equal(parts.join(' '),longText);
+const js=fs.readFileSync('static/app.js','utf8');
+const start=js.indexOf("document.addEventListener('leafcare:languagechange', () => {");
+const elements={resultContent:{hidden:false},resultDisease:{},adviceText:{textContent:'original'}};
+let refreshed=false;
+vm.runInNewContext(js.slice(start,js.indexOf('\n});',start)+4),{
+ document:{addEventListener:(name,fn)=>fn(),querySelectorAll:()=>[]},
+ window:{leafcareLanguage:()=> 'mr'},pendingIdentification:null,
+ spokenScan:{crop:'Tomato',health_status:'Healthy',advice_i18n:{mr:'मराठी सूचना'}},
+ $:id=>elements[id],renderDetectedPlant(){},renderVisualSigns(){},updateDashboard(){},renderHistory(){},
+ renderFertilizerGuide(){refreshed=true;}
+});
+assert.equal(elements.adviceText.textContent,'मराठी सूचना');
+assert.ok(refreshed);
